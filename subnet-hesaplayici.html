@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subnet Hesaplayıcı — Ahmet Arıcı</title>
+<meta name="description" content="IPv4 subnet hesaplayıcı: ağ adresi, yayın adresi, host aralığı, wildcard maskesi, binary görünüm ve alt ağlara bölme.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://arcahmet.github.io/subnet-hesaplayici.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Subnet Hesaplayıcı — Ahmet Arıcı">
+<meta property="og:description" content="IPv4 subnet hesaplayıcı: ağ adresi, yayın adresi, host aralığı, wildcard maskesi, binary görünüm ve alt ağlara bölme.">
+<meta property="og:url" content="https://arcahmet.github.io/subnet-hesaplayici.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --bg: #0e0e0e; --surface: #161616; --card: #1c1c1c;
+    --border: #2a2a2a; --border-hover: #3f3f3f;
+    --text: #f0ece4; --muted: #888; --accent: #c8f35a;
+    --accent-dim: rgba(200, 243, 90, 0.08);
+    --blue: #7cc7ff; --orange: #f0a500; --red: #ff6b6b;
+    --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; padding: 0 1.25rem 4rem; }
+.wrap { max-width: 860px; margin: 0 auto; }
+header { padding: 4.5rem 0 2rem; }
+.tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; }
+h1 { font-family: var(--mono); font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.03em; line-height: 1.1; }
+h1 span { color: var(--accent); }
+.sub { color: var(--muted); font-weight: 300; margin-top: .8rem; line-height: 1.6; font-size: 15px; max-width: 560px; }
+h2 { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; font-weight: 400; }
+
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem; }
+
+.input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.grow { flex: 1; min-width: 220px; }
+.field label { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+input[type=text], select {
+    font-family: var(--mono); font-size: 16px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; outline: none; transition: border-color .15s;
+}
+input[type=text]:focus, select:focus { border-color: var(--accent); }
+input.bad { border-color: var(--red); }
+select { cursor: pointer; }
+.err { color: var(--red); font-size: 13px; margin-top: 10px; min-height: 1em; font-family: var(--mono); }
+.examples { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+.chip { font-family: var(--mono); font-size: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 99px; padding: 4px 10px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+
+.badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+.badge { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 4px; background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(200,243,90,.2); }
+.badge.warn { background: rgba(240,165,0,.08); color: var(--orange); border-color: rgba(240,165,0,.25); }
+.badge.info { background: rgba(124,199,255,.08); color: var(--blue); border-color: rgba(124,199,255,.25); }
+
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.res { background: var(--card); padding: 12px 14px; cursor: pointer; position: relative; transition: background .15s; }
+.res:hover { background: #212121; }
+.res:hover::after { content: 'kopyala'; position: absolute; top: 10px; right: 12px; font-family: var(--mono); font-size: 10px; color: var(--accent); }
+.res .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.res .v { font-family: var(--mono); font-size: 15px; overflow-wrap: break-word; }
+.res.hl .v { color: var(--accent); }
+
+.note { margin-top: 1rem; font-size: 13px; line-height: 1.6; color: var(--muted); border-left: 2px solid var(--orange); padding: 8px 12px; background: rgba(240,165,0,.05); border-radius: 0 6px 6px 0; }
+.note:empty { display: none; }
+.note b { color: var(--text); }
+.note code { font-family: var(--mono); font-size: 12px; color: var(--text); background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+
+.bin { font-family: var(--mono); font-size: 13px; overflow-x: auto; }
+.bin table { border-collapse: collapse; min-width: 560px; }
+.bin td { padding: 5px 12px 5px 0; white-space: nowrap; }
+.bin td:first-child { color: var(--muted); font-size: 12px; font-family: var(--sans); padding-right: 18px; }
+.bin .n { color: var(--accent); } .bin .h { color: var(--blue); }
+.legend { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+.split-ctrl { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem; }
+.split-info { font-size: 13px; color: var(--muted); font-family: var(--mono); padding-bottom: 12px; }
+.tbl-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+table.list { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
+table.list th { position: sticky; top: 0; background: var(--surface); text-align: left; font-weight: 400; color: var(--muted); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+table.list th, table.list td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.list tr:last-child td { border-bottom: 0; }
+table.list tbody tr:hover td { background: #212121; }
+table.list tr.current td { color: var(--accent); }
+table.list tr.click { cursor: pointer; }
+.more { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: var(--mono); }
+
+.need { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.need input { width: 160px; }
+.need-out { font-family: var(--mono); font-size: 14px; padding-bottom: 12px; }
+.need-out b { color: var(--accent); }
+
+.btn { font-family: var(--mono); font-size: 12px; font-weight: 700; border-radius: 8px; padding: 12px 16px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+.head-row h2 { margin: 0; }
+
+details summary { cursor: pointer; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: '▸ '; color: var(--accent); }
+details[open] summary::before { content: '▾ '; }
+details[open] summary { margin-bottom: 1rem; }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--accent); color: #0e0e0e; font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 10px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">// araç</div>
+    <h1>Subnet <span>Hesaplayıcı</span></h1>
+    <p class="sub">IPv4 adresi ve maske gir; ağ adresini, host aralığını, wildcard maskesini ve binary görünümü anında gör. Ağı alt ağlara böl.</p>
+  </header>
+
+  <section class="panel">
+    <div class="input-row">
+      <div class="field grow">
+        <label for="ip">IP adresi</label>
+        <input type="text" id="ip" value="192.168.1.10/24" spellcheck="false" autocomplete="off" inputmode="decimal"
+               placeholder="192.168.1.10/24 veya 10.0.0.5 255.255.255.0">
+      </div>
+      <div class="field">
+        <label for="prefix">Maske</label>
+        <select id="prefix"></select>
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="examples">Örnekler:
+      <button class="chip" data-ex="192.168.1.10/24">192.168.1.10/24</button>
+      <button class="chip" data-ex="10.20.30.40 255.255.252.0">10.20.30.40 255.255.252.0</button>
+      <button class="chip" data-ex="172.16.5.130/26">172.16.5.130/26</button>
+      <button class="chip" data-ex="169.254.12.7/16">169.254.12.7/16</button>
+      <button class="chip" data-ex="10.0.0.0/31">10.0.0.0/31</button>
+    </div>
+  </section>
+
+  <section class="panel" id="out">
+    <div class="head-row">
+      <h2>Sonuç</h2>
+      <button class="btn" id="copyAll" title="Tüm sonucu metin olarak kopyala (çağrı kaydı veya dokümantasyon için)">Özeti kopyala</button>
+    </div>
+    <div class="badges" id="badges"></div>
+    <div class="results" id="results"></div>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Binary görünüm</h2>
+    <div class="bin" id="bin"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Ağ bitleri</span><span><i style="background:var(--blue)"></i>Host bitleri</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Alt ağlara böl</h2>
+    <div class="split-ctrl">
+      <div class="field">
+        <label for="splitPrefix">Yeni maske</label>
+        <select id="splitPrefix"></select>
+      </div>
+      <div class="split-info" id="splitInfo"></div>
+    </div>
+    <div class="tbl-wrap"><table class="list" id="splitTbl"></table></div>
+    <div class="more" id="splitMore"></div>
+  </section>
+
+  <section class="panel">
+    <h2>İhtiyaca göre maske</h2>
+    <div class="need">
+      <div class="field">
+        <label for="hosts">Gereken host sayısı</label>
+        <input type="text" id="hosts" value="50" inputmode="numeric">
+      </div>
+      <div class="need-out" id="needOut"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>CIDR tablosu</summary>
+      <div class="tbl-wrap" style="max-height:none">
+        <table class="list" id="cidrTbl"></table>
+      </div>
+    </details>
+  </section>
+</div>
+
+<div class="toast" id="toast">Kopyalandı</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const MAX_ROWS = 256;
+
+  // ---- 32-bit yardımcılar ----
+  const u32 = n => n >>> 0;
+  const maskOf = p => p === 0 ? 0 : u32(0xFFFFFFFF << (32 - p));
+  const toIp = n => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+  const fmt = n => n.toLocaleString('tr-TR');
+
+  function parseIp(s) {
+    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s.trim());
+    if (!m) return null;
+    const p = m.slice(1).map(Number);
+    if (p.some(x => x > 255)) return null;
+    if (m.slice(1).some(x => x.length > 1 && x[0] === '0')) return null; // 010 gibi belirsiz yazımları reddet
+    return u32((p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3]);
+  }
+
+  function prefixFromMask(n) {
+    // Maske ardışık 1'lerden oluşmalı
+    const inv = u32(~n);
+    if ((inv & (inv + 1)) !== 0) return -1;
+    let p = 0; while (p < 32 && (n & u32(0x80000000 >>> p))) p++;
+    return p;
+  }
+
+  function hostCount(p) {
+    if (p === 32) return 1;
+    if (p === 31) return 2; // RFC 3021: noktadan noktaya bağlantı
+    return 2 ** (32 - p) - 2;
+  }
+
+  function calc(ip, p) {
+    const mask = maskOf(p), wild = u32(~mask);
+    const net = u32(ip & mask), bc = u32(net | wild);
+    const first = p >= 31 ? net : u32(net + 1);
+    const last = p >= 31 ? bc : u32(bc - 1);
+    return { ip, p, mask, wild, net, bc, first, last, total: 2 ** (32 - p), hosts: hostCount(p) };
+  }
+
+  function addrType(ip) {
+    const inR = (base, p) => u32(ip & maskOf(p)) === parseIp(base);
+    if (inR('10.0.0.0', 8) || inR('172.16.0.0', 12) || inR('192.168.0.0', 16)) return ['Özel ağ (RFC 1918)', ''];
+    if (inR('127.0.0.0', 8)) return ['Loopback', 'info'];
+    if (inR('169.254.0.0', 16)) return ['Link-local / APIPA', 'warn'];
+    if (inR('100.64.0.0', 10)) return ['CGNAT (RFC 6598)', 'info'];
+    if (inR('0.0.0.0', 8)) return ['"Bu ağ" (0.0.0.0/8)', 'warn'];
+    if (inR('192.0.2.0', 24) || inR('198.51.100.0', 24) || inR('203.0.113.0', 24)) return ['Dokümantasyon (TEST-NET)', 'info'];
+    if (inR('198.18.0.0', 15)) return ['Test ağı (RFC 2544)', 'info'];
+    if (inR('224.0.0.0', 4)) return ['Multicast', 'info'];
+    if (ip === 0xFFFFFFFF) return ['Sınırlı yayın', 'warn'];
+    if (inR('240.0.0.0', 4)) return ['Ayrılmış (Sınıf E)', 'warn'];
+    return ['Genel (public)', 'info'];
+  }
+
+  function ipClass(ip) {
+    const a = ip >>> 24;
+    if (a < 128) return 'A'; if (a < 192) return 'B'; if (a < 224) return 'C'; if (a < 240) return 'D'; return 'E';
+  }
+
+  // ---- Girdi ----
+  const prefixSel = $('prefix');
+  for (let p = 32; p >= 0; p--) prefixSel.add(new Option(`/${p}  —  ${toIp(maskOf(p))}`, p));
+
+  function parseInput() {
+    const raw = $('ip').value.trim().replace(/\s+/g, ' ');
+    let ipStr = raw, p = +prefixSel.value;
+    if (raw.includes('/')) {
+      const [a, b] = raw.split('/');
+      ipStr = a.trim();
+      const bt = b.trim();
+      if (/^\d{1,2}$/.test(bt) && +bt <= 32) p = +bt;
+      else {
+        const mn = parseIp(bt); if (mn === null) return { err: 'Geçersiz maske. /0 ile /32 arası bir değer gir.' };
+        p = prefixFromMask(mn); if (p < 0) return { err: 'Maske geçersiz: 1 bitleri ardışık olmalı (örn. 255.255.255.0).' };
+      }
+    } else if (raw.includes(' ')) {
+      const [a, b] = raw.split(' ');
+      ipStr = a;
+      const mn = parseIp(b); if (mn === null) return { err: 'Geçersiz maske: ' + b };
+      p = prefixFromMask(mn); if (p < 0) return { err: 'Maske geçersiz: 1 bitleri ardışık olmalı (örn. 255.255.255.0).' };
+    }
+    const ip = parseIp(ipStr);
+    if (ip === null) return { err: 'Geçersiz IP adresi. Her bölüm 0–255 arasında olmalı (örn. 192.168.1.10).' };
+    return { ip, p };
+  }
+
+  // ---- Görüntüleme ----
+  let cur = null;
+
+  function render() {
+    const r = parseInput();
+    $('ip').classList.toggle('bad', !!r.err);
+    $('err').textContent = r.err || '';
+    if (r.err) return;
+    prefixSel.value = r.p;
+    cur = calc(r.ip, r.p);
+    history.replaceState(null, '', '#' + toIp(cur.ip) + '/' + cur.p);
+    renderResults(); renderBinary(); renderSplitOptions(); renderSplit(); renderNeed();
+  }
+
+  function rows() {
+    const c = cur;
+    return [
+      ['Ağ adresi', toIp(c.net) + '/' + c.p, true],
+      ['Yayın adresi (broadcast)', c.p >= 31 ? 'yok' : toIp(c.bc)],
+      ['İlk host', toIp(c.first)],
+      ['Son host', toIp(c.last)],
+      ['Kullanılabilir host', fmt(c.hosts), true],
+      ['Toplam adres', fmt(c.total)],
+      ['Alt ağ maskesi', toIp(c.mask)],
+      ['Wildcard maskesi', toIp(c.wild)],
+      ['CIDR', '/' + c.p],
+      ['Host aralığı', toIp(c.first) + ' – ' + toIp(c.last)],
+      ['IP (hex)', '0x' + c.ip.toString(16).toUpperCase().padStart(8, '0')],
+      ['Sınıf (eski)', ipClass(c.ip)],
+    ];
+  }
+
+  function renderResults() {
+    const c = cur;
+    const [type, cls] = addrType(c.ip);
+    const badges = [[type, cls]];
+    if (c.ip === c.net && c.p < 31) badges.push(['Bu bir ağ adresi', 'warn']);
+    else if (c.ip === c.bc && c.p < 31) badges.push(['Bu bir yayın adresi', 'warn']);
+    else badges.push(['Geçerli host adresi', '']);
+    $('badges').innerHTML = badges.map(([t, k]) => `<span class="badge ${k}">${t}</span>`).join('');
+
+    $('results').innerHTML = rows().map(([k, v, hl]) =>
+      `<div class="res${hl ? ' hl' : ''}" data-v="${v}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('results').querySelectorAll('.res').forEach(el => el.onclick = () => copy(el.dataset.v));
+
+    const notes = [];
+    if (type.startsWith('Link-local')) notes.push('<b>169.254.x.x (APIPA):</b> Windows bu adresi genelde DHCP sunucusuna ulaşamadığında kendisi atar. Kabloyu, switch portunu, VLAN ayarını ve DHCP sunucusunu kontrol et. <code>ipconfig /release</code> ve <code>ipconfig /renew</code> ile yeniden dene.');
+    if (c.p === 31) notes.push('<b>/31:</b> Noktadan noktaya bağlantılar (router arası) için kullanılır (RFC 3021). Ağ ve yayın adresi yoktur, iki adres de kullanılabilir. Bazı eski cihazlar desteklemez.');
+    if (c.p === 32) notes.push('<b>/32:</b> Tek bir host adresidir. Genelde loopback arayüzleri, statik rotalar ve güvenlik duvarı kurallarında kullanılır.');
+    if (c.ip === c.net && c.p < 31) notes.push('<b>Dikkat:</b> Girdiğin adres ağ adresi. Bir cihaza bu adres verilmemeli.');
+    if (c.ip === c.bc && c.p < 31) notes.push('<b>Dikkat:</b> Girdiğin adres yayın adresi. Bir cihaza bu adres verilmemeli.');
+    $('note').innerHTML = notes.join('<br><br>');
+  }
+
+  function bits(n, p) {
+    const s = n.toString(2).padStart(32, '0');
+    let out = '';
+    for (let i = 0; i < 32; i++) {
+      if (i && i % 8 === 0) out += '.';
+      out += `<span class="${i < p ? 'n' : 'h'}">${s[i]}</span>`;
+    }
+    return out;
+  }
+  function renderBinary() {
+    const c = cur;
+    $('bin').innerHTML = '<table>' + [
+      ['IP adresi', c.ip, toIp(c.ip)], ['Maske', c.mask, toIp(c.mask)],
+      ['Ağ adresi', c.net, toIp(c.net)], ['Yayın', c.bc, toIp(c.bc)]
+    ].map(([k, n, d]) => `<tr><td>${k}</td><td>${bits(n, c.p)}</td><td style="color:var(--muted)">${d}</td></tr>`).join('') + '</table>';
+  }
+
+  // ---- Alt ağlara bölme ----
+  const splitSel = $('splitPrefix');
+  function renderSplitOptions() {
+    const prev = +splitSel.value;
+    splitSel.innerHTML = '';
+    for (let p = cur.p + 1; p <= 32; p++) {
+      const n = 2 ** (p - cur.p);
+      splitSel.add(new Option(`/${p}  —  ${fmt(n)} alt ağ, ${fmt(hostCount(p))} host`, p));
+    }
+    splitSel.disabled = cur.p >= 32;
+    if (prev > cur.p && prev <= 32) splitSel.value = prev;
+    else if (cur.p < 32) splitSel.value = Math.min(32, cur.p + 2);
+  }
+  function renderSplit() {
+    const tbl = $('splitTbl');
+    if (cur.p >= 32) { tbl.innerHTML = ''; $('splitInfo').textContent = '/32 daha fazla bölünemez.'; $('splitMore').textContent = ''; return; }
+    const np = +splitSel.value, count = 2 ** (np - cur.p), size = 2 ** (32 - np);
+    $('splitInfo').textContent = `${fmt(count)} alt ağ × ${fmt(hostCount(np))} host`;
+    const shown = Math.min(count, MAX_ROWS);
+    let html = '<thead><tr><th>#</th><th>Ağ</th><th>Host aralığı</th><th>Yayın</th></tr></thead><tbody>';
+    for (let i = 0; i < shown; i++) {
+      const s = calc(u32(cur.net + i * size), np);
+      const here = cur.ip >= s.net && cur.ip <= s.bc;
+      html += `<tr class="click${here ? ' current' : ''}" data-cidr="${toIp(s.net)}/${np}"><td>${i + 1}</td><td>${toIp(s.net)}/${np}</td>` +
+              `<td>${toIp(s.first)} – ${toIp(s.last)}</td><td>${np >= 31 ? '—' : toIp(s.bc)}</td></tr>`;
+    }
+    tbl.innerHTML = html + '</tbody>';
+    tbl.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { $('ip').value = tr.dataset.cidr; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('splitMore').textContent = count > MAX_ROWS ? `İlk ${MAX_ROWS} alt ağ gösteriliyor (toplam ${fmt(count)}).` : 'Bir satıra tıklarsan o alt ağ hesaplanır. Yeşil satır, girdiğin IP\'nin bulunduğu alt ağ.';
+  }
+
+  // ---- İhtiyaca göre maske ----
+  function renderNeed() {
+    const raw = $('hosts').value.replace(/[.\s]/g, '');
+    const n = +raw;
+    if (!/^\d+$/.test(raw) || n < 1) { $('needOut').textContent = 'Pozitif bir sayı gir.'; return; }
+    let p = 32;
+    while (p >= 0 && hostCount(p) < n) p--;
+    if (p < 0) { $('needOut').textContent = 'IPv4 için çok büyük.'; return; }
+    // Uç bağlantı (/31) yalnızca tam 2 host için anlamlı; normal LAN için /30 öner
+    if (p === 31 && n === 2) p = 30;
+    const waste = hostCount(p) - n;
+    $('needOut').innerHTML = `En küçük uygun maske: <b>/${p}</b> (${toIp(maskOf(p))}) → ${fmt(hostCount(p))} host, ${fmt(waste)} boşta`;
+  }
+
+  // ---- CIDR tablosu ----
+  (function cidrTable() {
+    let html = '<thead><tr><th>CIDR</th><th>Maske</th><th>Wildcard</th><th>Toplam adres</th><th>Kullanılabilir host</th></tr></thead><tbody>';
+    for (let p = 8; p <= 32; p++) {
+      html += `<tr class="click" data-p="${p}"><td>/${p}</td><td>${toIp(maskOf(p))}</td><td>${toIp(u32(~maskOf(p)))}</td><td>${fmt(2 ** (32 - p))}</td><td>${fmt(hostCount(p))}</td></tr>`;
+    }
+    $('cidrTbl').innerHTML = html + '</tbody>';
+    $('cidrTbl').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => {
+      $('ip').value = toIp(cur.ip) + '/' + tr.dataset.p; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+
+  // ---- Kopyalama ----
+  let tt;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1400); }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    toast('Kopyalandı');
+  }
+  $('copyAll').onclick = () => {
+    const w = Math.max(...rows().map(r => r[0].length));
+    const txt = [`IP: ${toIp(cur.ip)}/${cur.p}  (${addrType(cur.ip)[0]})`, '']
+      .concat(rows().map(([k, v]) => k.padEnd(w + 2) + v)).join('\n');
+    copy(txt);
+  };
+
+  // ---- Olaylar ----
+  $('ip').addEventListener('input', render);
+  prefixSel.addEventListener('change', () => {
+    // Açılır listeden seçilince girdideki maskeyi güncelle
+    const ipPart = $('ip').value.trim().split(/[\/\s]/)[0];
+    $('ip').value = ipPart + '/' + prefixSel.value; render();
+  });
+  splitSel.addEventListener('change', renderSplit);
+  $('hosts').addEventListener('input', renderNeed);
+  document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('ip').value = b.dataset.ex; render(); });
+
+  // URL'den başlat: #10.0.0.1/8
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h) $('ip').value = h;
+  render();
+  window.addEventListener('hashchange', () => {
+    const v = decodeURIComponent(location.hash.slice(1));
+    if (v && v !== toIp(cur.ip) + '/' + cur.p) { $('ip').value = v; render(); }
+  });
+
+  // test için
+  window.__subnet = { calc, parseIp, toIp, prefixFromMask, hostCount, addrType };
+})();
+</script>
+
+<!-- ahm-home: ana sayfa butonu -->
+<a href="./" class="ahm-home" aria-label="Ana sayfaya dön">&larr; ana sayfa</a>
+<style>
+.ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;
+letter-spacing:.04em;color:#f0ece4;background:rgba(14,14,14,.82);border:1px solid #2a2a2a;border-radius:6px;
+padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;
+-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}
+@media print{.ahm-home{display:none}}
+</style>
+</body>
+</html>
