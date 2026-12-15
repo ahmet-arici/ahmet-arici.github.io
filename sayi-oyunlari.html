@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sayı Oyunları — Ahmet Arıcı</title>
+<meta name="description" content="Hedef Sayı: altı sayıyı dört işlemle kullanarak hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı en az denemede bul.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/sayi-oyunlari.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Sayı Oyunları — Ahmet Arıcı">
+<meta property="og:description" content="Hedef Sayı: altı sayıyı dört işlemle kullanarak hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı en az denemede bul.">
+<meta property="og:url" content="https://arcahmet.github.io/sayi-oyunlari.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.wrap { max-width: 620px; }
+.page-head { padding: 4rem 0 1.2rem; }
+.target { text-align: center; margin: .4rem 0 1rem; }
+.target .lbl-sm { display: block; margin-bottom: 4px; }
+.target .n { font-family: var(--mono); font-size: clamp(48px, 14vw, 72px); font-weight: 700; color: var(--accent); line-height: 1; letter-spacing: -.02em; }
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+@media (max-width: 460px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+.tile { font-family: var(--mono); font-size: clamp(18px, 5vw, 24px); font-weight: 700; padding: 14px 0; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+.tile:hover:not(:disabled) { border-color: var(--border-hover); }
+.tile.sel { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); transform: translateY(-2px); }
+.tile.new { animation: pop .2s ease-out; }
+.tile:disabled { opacity: .25; cursor: default; }
+@keyframes pop { from { transform: scale(.7); } }
+.ops { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.op { width: 56px; height: 48px; font-family: var(--mono); font-size: 22px; font-weight: 700; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+.op.sel { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.op:hover { border-color: var(--border-hover); }
+.steps { font-family: var(--mono); font-size: 14px; min-height: 2em; margin-top: 8px; }
+.steps div { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+.steps div:last-child { border: 0; }
+.steps .res { color: var(--accent); font-weight: 700; }
+.msg { text-align: center; font-family: var(--mono); font-size: 14px; min-height: 1.6em; margin-top: 10px; }
+.msg.win { color: var(--accent); font-size: 18px; font-weight: 700; }
+.msg.bad { color: var(--red); }
+.timer-bar { height: 4px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.timer-bar i { display: block; height: 100%; background: var(--accent-fill); width: 100%; transition: width .25s linear; }
+.timer-bar.low i { background: var(--red); }
+.settings { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.settings select { width: auto; font-size: 13px; padding: 8px 10px; }
+.solution { margin-top: 12px; }
+
+/* Sayı tahmin */
+.guess-row { display: flex; gap: 10px; }
+.guess-row input { font-size: 22px; text-align: center; }
+.feedback { font-family: var(--mono); font-size: 20px; text-align: center; min-height: 1.6em; margin: 14px 0 6px; }
+.feedback.up { color: var(--blue); } .feedback.down { color: var(--orange); } .feedback.win { color: var(--accent); }
+.range-bar { position: relative; height: 10px; background: var(--surface); border-radius: 99px; margin: 14px 0 4px; overflow: hidden; }
+.range-bar i { position: absolute; top: 0; bottom: 0; background: var(--accent-line); border-radius: 99px; transition: left .25s, width .25s; }
+.range-lbl { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.hist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.hist span { font-family: var(--mono); font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
+.hist .up { color: var(--blue); } .hist .down { color: var(--orange); } .hist .win { color: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <div class="tag">// oyun</div>
+    <h1>Sayı <span>Oyunları</span></h1>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-sec="hedef">🎯 Hedef Sayı</button>
+    <button class="tab" data-sec="tahmin">🔢 Sayı Tahmin</button>
+  </div>
+
+  <!-- ===== Hedef Sayı ===== -->
+  <section data-sec="hedef">
+    <div class="panel">
+      <div class="settings">
+        <div class="chips">
+          <select id="bigCount" aria-label="Büyük sayı adedi">
+            <option value="0">Büyük sayı: 0</option><option value="1" selected>Büyük sayı: 1</option>
+            <option value="2">Büyük sayı: 2</option><option value="3">Büyük sayı: 3</option><option value="4">Büyük sayı: 4</option>
+          </select>
+          <select id="timeLimit" aria-label="Süre">
+            <option value="0">Süresiz</option><option value="60">60 sn</option><option value="90" selected>90 sn</option><option value="120">120 sn</option>
+          </select>
+        </div>
+        <button class="btn sm primary" id="newPuzzle">Yeni bulmaca</button>
+      </div>
+      <div class="timer-bar" id="timerBar"><i></i></div>
+
+      <div class="target"><span class="lbl-sm">Hedef</span><div class="n" id="target">—</div></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="ops" id="ops">
+        <button class="op" data-op="+">+</button><button class="op" data-op="-">−</button>
+        <button class="op" data-op="*">×</button><button class="op" data-op="/">÷</button>
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn sm" id="undo">↶ Geri al</button>
+        <button class="btn sm" id="resetPuzzle">Baştan</button>
+        <button class="btn sm" id="showSol">Çözümü göster</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="steps" id="steps"></div>
+      <div class="solution" id="solution"></div>
+    </div>
+    <div class="panel tips">
+      <h2>Nasıl oynanır?</h2>
+      <ul>
+        <li>Bir sayı seç, bir işlem seç, sonra ikinci sayıyı seç. İki sayı birleşir ve sonuç yeni bir sayı olur.</li>
+        <li>Her sayıyı en fazla bir kez kullanabilirsin. Hepsini kullanmak zorunda değilsin.</li>
+        <li>Sonuçlar pozitif tam sayı olmalı: negatif sonuç ve kesirli bölme yok.</li>
+        <li>Hedefe tam ulaşamazsan en yakın sonucun puanlanır. Her bulmacanın en az bir tam çözümü vardır.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Sayı Tahmin ===== -->
+  <section data-sec="tahmin" hidden>
+    <div class="panel">
+      <div class="settings" style="margin-bottom:1rem">
+        <select id="gRange" aria-label="Aralık">
+          <option value="100" selected>1 – 100 (7 hak)</option>
+          <option value="1000">1 – 1000 (10 hak)</option>
+          <option value="10000">1 – 10000 (14 hak)</option>
+        </select>
+        <button class="btn sm primary" id="gNew">Yeni oyun</button>
+      </div>
+      <p class="hint" id="gIntro" style="margin-bottom:12px"></p>
+      <div class="guess-row">
+        <input type="text" id="gIn" inputmode="numeric" autocomplete="off" aria-label="Tahminin" placeholder="?">
+        <button class="btn primary" id="gBtn">Tahmin et</button>
+      </div>
+      <div class="feedback" id="gFb"></div>
+      <div class="range-bar"><i id="gBar"></i></div>
+      <div class="range-lbl"><span id="gLo">1</span><span id="gLeft"></span><span id="gHi">100</span></div>
+      <div class="hist" id="gHist"></div>
+    </div>
+    <div class="panel tips">
+      <h2>İpucu</h2>
+      <ul>
+        <li>En iyi strateji <b>ikili arama</b>dır: her seferinde kalan aralığın tam ortasını tahmin et. 1–100 arasında bu yöntemle en fazla 7 denemede bulursun.</li>
+        <li>Aynı mantık, bir sorunu ararken de işe yarar: 100 satırlık bir yapılandırmada hatayı bulmak için yarısını devre dışı bırak, sorun devam ediyor mu bak, sonra kalan yarıyla aynısını yap.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rand = n => { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; };
+  const SYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+  // ================= Çözücü =================
+  // Sayılar listesinden hedefe en yakın sonucu bulur. Aynı sayı kümesi tekrar
+  // denenmesin diye ziyaret edilen durumlar saklanır.
+  function solve(nums, target, limitMs = 3000) {
+    let best = { diff: Infinity, steps: null, value: null };
+    const seen = new Set(), t0 = performance.now();
+    function rec(items, steps) {
+      for (const it of items) {
+        const d = Math.abs(it.v - target);
+        if (d < best.diff || (d === best.diff && best.steps && steps.length < best.steps.length)) best = { diff: d, steps: steps.slice(), value: it.v };
+      }
+      if (best.diff === 0 && best.steps.length <= steps.length) return;
+      if (items.length < 2 || performance.now() - t0 > limitMs) return;
+      const key = items.map(x => x.v).sort((a, b) => a - b).join(',');
+      if (seen.has(key)) return; seen.add(key);
+      for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+        let a = items[i], b = items[j];
+        if (a.v < b.v) [a, b] = [b, a];
+        const rest = items.filter((_, k) => k !== i && k !== j);
+        const tryOp = (op, v) => {
+          steps.push([a.v, op, b.v, v]);
+          rec([...rest, { v }], steps);
+          steps.pop();
+        };
+        tryOp('+', a.v + b.v);
+        if (a.v !== b.v) tryOp('-', a.v - b.v);
+        if (b.v > 1) tryOp('*', a.v * b.v);
+        if (b.v > 1 && a.v % b.v === 0) tryOp('/', a.v / b.v);
+        if (best.diff === 0 && best.steps.length <= 2) return;
+      }
+    }
+    rec(nums.map(v => ({ v })), []);
+    return best;
+  }
+
+  // ================= Hedef Sayı =================
+  let start = [], tiles = [], moveLog = [], target = 0, selA = null, selOp = null, done = false, timerId = null, tEnd = 0, solution = null;
+
+  function generate() {
+    const big = +$('bigCount').value;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const bigPool = [25, 50, 75, 100], smallPool = [1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10];
+      const nums = [];
+      for (let i = 0; i < big; i++) nums.push(bigPool.splice(rand(bigPool.length), 1)[0]);
+      while (nums.length < 6) nums.push(smallPool.splice(rand(smallPool.length), 1)[0]);
+      const tgt = 101 + rand(899);
+      const s = solve(nums, tgt, 1500);
+      if (s.diff === 0) return { nums, tgt, sol: s };
+    }
+    // Çok nadir: bulunamazsa ulaşılabilir bir sonucu hedef yap
+    const nums = [100, 5, 3, 7, 2, 9], tgt = 100 * 7 + 5 * 9 - 3 - 2;
+    return { nums, tgt, sol: solve(nums, tgt) };
+  }
+
+  function newPuzzle() {
+    const g = generate();
+    start = g.nums.map((v, i) => ({ v, id: 's' + i })); target = g.tgt; solution = g.sol;
+    resetPuzzle();
+    $('target').textContent = target;
+    startTimer();
+  }
+  function resetPuzzle() {
+    tiles = start.map(t => ({ ...t, used: false })); moveLog = []; selA = null; selOp = null; done = false;
+    $('solution').innerHTML = ''; $('msg').textContent = ''; $('msg').className = 'msg';
+    render();
+  }
+
+  let uid = 0;
+  function render(newId) {
+    $('tiles').innerHTML = tiles.map((t, i) => `<button class="tile${selA === i ? ' sel' : ''}${t.id === newId ? ' new' : ''}" data-i="${i}" ${t.used || done ? 'disabled' : ''}>${t.v}</button>`).join('');
+    $('tiles').querySelectorAll('.tile').forEach(b => b.onclick = () => pickTile(+b.dataset.i));
+    $('ops').querySelectorAll('.op').forEach(b => b.classList.toggle('sel', b.dataset.op === selOp));
+    $('steps').innerHTML = moveLog.map(h => `<div>${h.a} ${SYM[h.op]} ${h.b} = <span class="res">${h.r}</span></div>`).join('');
+    $('undo').disabled = !moveLog.length || done;
+  }
+
+  function pickTile(i) {
+    if (done || tiles[i].used) return;
+    if (selA === null || selOp === null) { selA = selA === i ? null : i; render(); return; }
+    if (i === selA) { selA = null; selOp = null; render(); return; }
+    const a = tiles[selA].v, b = tiles[i].v;
+    let r;
+    if (selOp === '+') r = a + b;
+    else if (selOp === '-') r = a - b;
+    else if (selOp === '*') r = a * b;
+    else r = a / b;
+    if (r <= 0) return flash('Sonuç pozitif olmalı. Büyük sayıdan küçüğü çıkar.');
+    if (!Number.isInteger(r)) return flash(`${a} ÷ ${b} tam bölünmüyor.`);
+    const id = 'n' + (++uid);
+    moveLog.push({ a, b, op: selOp, r, ia: selA, ib: i, id });
+    tiles[selA].used = true; tiles[i].used = true;
+    tiles.push({ v: r, id, used: false });
+    selA = null; selOp = null;
+    $('msg').textContent = ''; $('msg').className = 'msg';
+    render(id);
+    if (r === target) finish(true);
+  }
+  function flash(t) { $('msg').textContent = t; $('msg').className = 'msg bad'; }
+
+  function undo() {
+    const h = moveLog.pop(); if (!h) return;
+    tiles = tiles.filter(t => t.id !== h.id);
+    tiles[h.ia].used = false; tiles[h.ib].used = false;
+    selA = null; selOp = null; render();
+  }
+
+  function closest() {
+    let best = null;
+    for (const t of tiles) if (!t.used || t.id.startsWith('s')) {
+      const d = Math.abs(t.v - target);
+      if (!best || d < best.d) best = { v: t.v, d };
+    }
+    return best;
+  }
+  function finish(won) {
+    done = true; clearInterval(timerId); timerId = null;
+    if (won) { $('msg').textContent = '🎯 Tam isabet! Hedefe ulaştın.'; $('msg').className = 'msg win'; }
+    else {
+      const c = closest();
+      const pts = c.d === 0 ? 10 : c.d <= 5 ? 7 : c.d <= 10 ? 5 : 0;
+      $('msg').textContent = `Süre doldu. En yakın sonucun: ${c.v} (fark ${c.d}) · ${pts} puan`;
+      $('msg').className = 'msg';
+    }
+    render();
+    showSolution();
+  }
+  function showSolution() {
+    if (!solution || !solution.steps) return;
+    $('solution').innerHTML = '<div class="note info"><b>Örnek çözüm:</b><br>' +
+      solution.steps.map(([a, op, b, r]) => `${a} ${SYM[op]} ${b} = ${r}`).join('<br>') + '</div>';
+  }
+
+  function startTimer() {
+    clearInterval(timerId); timerId = null;
+    const lim = +$('timeLimit').value;
+    const bar = $('timerBar');
+    bar.hidden = !lim;
+    if (!lim) return;
+    tEnd = Date.now() + lim * 1000;
+    const upd = () => {
+      const left = Math.max(0, tEnd - Date.now()) / 1000;
+      bar.firstElementChild.style.width = (left / lim * 100) + '%';
+      bar.classList.toggle('low', left < 10);
+      if (left <= 0 && !done) finish(false);
+    };
+    upd(); timerId = setInterval(upd, 250);
+  }
+
+  $('ops').querySelectorAll('.op').forEach(b => b.onclick = () => {
+    if (done || selA === null) { if (selA === null) flash('Önce bir sayı seç.'); return; }
+    selOp = selOp === b.dataset.op ? null : b.dataset.op; render();
+  });
+  $('newPuzzle').onclick = newPuzzle;
+  $('resetPuzzle').onclick = () => { if (!done) resetPuzzle(); };
+  $('undo').onclick = undo;
+  $('showSol').onclick = () => { if (!done) { done = true; clearInterval(timerId); $('msg').textContent = 'Çözüm gösterildi.'; $('msg').className = 'msg'; render(); } showSolution(); };
+  $('bigCount').onchange = newPuzzle; $('timeLimit').onchange = newPuzzle;
+  document.addEventListener('keydown', e => {
+    if (document.querySelector('section[data-sec="hedef"]').hidden || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    const k = { '+': '+', '-': '-', '*': '*', 'x': '*', '/': '/' }[e.key];
+    if (k && selA !== null && !done) { selOp = k; render(); }
+    if (e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undo(); }
+  });
+
+  // ================= Sayı Tahmin =================
+  let gMax, gSecret, gLo, gHi, gTries, gLimit, gOver;
+  function gNew() {
+    gMax = +$('gRange').value; gLimit = Math.ceil(Math.log2(gMax + 1));
+    gSecret = 1 + rand(gMax); gLo = 1; gHi = gMax; gTries = []; gOver = false;
+    $('gIntro').textContent = `1 ile ${gMax.toLocaleString('tr-TR')} arasında bir sayı tuttum. ${gLimit} hakkın var.`;
+    $('gFb').textContent = ''; $('gFb').className = 'feedback'; $('gHist').innerHTML = ''; $('gIn').value = ''; $('gIn').disabled = false; $('gBtn').disabled = false;
+    gRender(); $('gIn').focus();
+  }
+  function gRender() {
+    $('gLo').textContent = gLo.toLocaleString('tr-TR'); $('gHi').textContent = gHi.toLocaleString('tr-TR');
+    $('gLeft').textContent = gOver ? '' : `kalan hak: ${gLimit - gTries.length}`;
+    const bar = $('gBar'); bar.style.left = ((gLo - 1) / gMax * 100) + '%'; bar.style.width = ((gHi - gLo + 1) / gMax * 100) + '%';
+  }
+  function gGuess() {
+    if (gOver) return;
+    const v = parseInt($('gIn').value.replace(/\D/g, ''), 10);
+    if (!(v >= 1 && v <= gMax)) { $('gFb').textContent = `1 ile ${gMax} arasında bir sayı gir.`; $('gFb').className = 'feedback'; return; }
+    gTries.push(v);
+    let cls;
+    if (v === gSecret) { cls = 'win'; gOver = true; $('gFb').textContent = `🎉 Bildin! ${gTries.length}. denemede.`; }
+    else if (v < gSecret) { cls = 'up'; gLo = Math.max(gLo, v + 1); $('gFb').textContent = `${v} → daha BÜYÜK ↑`; }
+    else { cls = 'down'; gHi = Math.min(gHi, v - 1); $('gFb').textContent = `${v} → daha KÜÇÜK ↓`; }
+    $('gFb').className = 'feedback ' + cls;
+    $('gHist').insertAdjacentHTML('beforeend', `<span class="${cls}">${v}${cls === 'up' ? ' ↑' : cls === 'down' ? ' ↓' : ' ✓'}</span>`);
+    if (!gOver && gTries.length >= gLimit) { gOver = true; $('gFb').textContent = `Hakkın bitti. Sayı ${gSecret} idi.`; $('gFb').className = 'feedback'; }
+    if (gOver) { $('gIn').disabled = true; $('gBtn').disabled = true; if (cls === 'win') { gLo = gHi = gSecret; } }
+    $('gIn').value = ''; gRender(); if (!gOver) $('gIn').focus();
+  }
+  $('gBtn').onclick = gGuess;
+  $('gIn').addEventListener('keydown', e => { if (e.key === 'Enter') gGuess(); });
+  $('gNew').onclick = gNew; $('gRange').onchange = gNew;
+
+  // ================= Sekmeler =================
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    document.querySelectorAll('section[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t.dataset.sec);
+    window.history.replaceState(null, '', '#' + t.dataset.sec);
+    if (t.dataset.sec === 'tahmin' && gMax === undefined) gNew();
+  });
+  newPuzzle();
+  if (location.hash === '#tahmin') document.querySelector('#tabs .tab[data-sec="tahmin"]').click();
+  window.__num = { solve, generate, state: () => ({ target, tiles, moveLog, done }), pickTile, gSecret: () => gSecret }; // test için
+})();
+</script>
+</body>
+</html>

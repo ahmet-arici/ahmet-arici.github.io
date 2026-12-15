@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Türkçe 10 Parmak Hız Testi — Ahmet Arıcı</title>
+<meta name="description" content="Türkçe kelimelerle klavye hız testi: dakikadaki kelime (WPM), doğruluk ve hata analizi.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/klavye-hiz.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Türkçe 10 Parmak Hız Testi — Ahmet Arıcı">
+<meta property="og:description" content="Türkçe kelimelerle klavye hız testi: dakikadaki kelime (WPM), doğruluk ve hata analizi.">
+<meta property="og:url" content="https://arcahmet.github.io/klavye-hiz.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.wrap { max-width: 820px; }
+.page-head { padding: 4rem 0 1.2rem; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.controls .chips .chip { font-size: 12px; }
+.typing { position: relative; cursor: text; }
+.words { height: calc(3 * 2.2em); overflow: hidden; font-family: var(--mono); font-size: clamp(18px, 3.4vw, 24px); line-height: 2.2em; color: var(--muted); user-select: none; }
+.words-inner { display: flex; flex-wrap: wrap; column-gap: .6em; transition: transform .15s; }
+.w { position: relative; white-space: nowrap; }
+.w .c { color: var(--text); }
+.w .x { color: var(--red); }
+.w .xe { color: var(--red); opacity: .7; text-decoration: underline; }
+.w.err { text-decoration: underline wavy var(--red); text-underline-offset: 6px; }
+.w.cur { color: var(--muted); }
+.caret { position: absolute; width: 2px; height: 1.2em; background: var(--accent); top: .5em; transition: left .08s; animation: blink 1s step-end infinite; }
+.typing.active .caret { animation: none; }
+@keyframes blink { 50% { opacity: 0; } }
+#hidden { position: absolute; opacity: 0; left: 0; top: 0; width: 240px; height: 1.5em; pointer-events: none; font-size: 16px; }
+.focus-hint { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 85%, transparent); font-family: var(--mono); font-size: 13px; color: var(--muted); border-radius: var(--radius); }
+.timer { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--accent); min-width: 70px; }
+.result { display: none; }
+.result.show { display: block; }
+.big-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: baseline; margin-bottom: 1rem; }
+.big-row .n { font-family: var(--mono); font-size: 48px; font-weight: 700; color: var(--accent); line-height: 1; }
+.big-row .l { font-size: 12px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.level { font-size: 14px; color: var(--muted); margin-top: .6rem; }
+.level b { color: var(--text); }
+.missed { margin-top: .8rem; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.missed span { color: var(--red); margin-right: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <div class="tag">// oyun</div>
+    <h1>10 Parmak <span>Hız Testi</span></h1>
+  </header>
+
+  <div class="controls">
+    <div class="chips" id="durations">
+      <button class="chip" data-s="15">15 sn</button>
+      <button class="chip active" data-s="30">30 sn</button>
+      <button class="chip" data-s="60">60 sn</button>
+      <button class="chip" data-s="120">2 dk</button>
+    </div>
+    <label class="inl" style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer">
+      <span class="switch"><input type="checkbox" id="trChars" checked><span></span></span> Türkçe karakterler
+    </label>
+  </div>
+
+  <section class="panel">
+    <div class="head-row" style="margin-bottom:.6rem">
+      <div class="timer" id="timer">30</div>
+      <div class="stats">
+        <div class="stat"><div class="k">WPM</div><div class="v" id="liveWpm">0</div></div>
+        <div class="stat"><div class="k">Doğruluk</div><div class="v" id="liveAcc">—</div></div>
+        <div class="stat"><div class="k">En iyi</div><div class="v" id="best">—</div></div>
+      </div>
+      <button class="btn sm" id="restart" title="Yeniden başla (Tab)">↻ Yeniden</button>
+    </div>
+    <div class="typing" id="typing">
+      <div class="words"><div class="words-inner" id="words"></div></div>
+      <div class="caret" id="caret"></div>
+      <input id="hidden" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Yazma alanı">
+      <div class="focus-hint" id="focusHint">Başlamak için buraya tıkla ve yazmaya başla</div>
+    </div>
+  </section>
+
+  <section class="panel result" id="result"></section>
+
+  <section class="panel tips">
+    <h2>Nasıl çalışır?</h2>
+    <ul>
+      <li>İlk tuşa bastığında süre başlar. Her kelimeden sonra <span class="kbd">Boşluk</span> tuşuna bas. <span class="kbd">Tab</span> ile testi yeniden başlatabilirsin.</li>
+      <li><b>WPM</b> (dakikadaki kelime), standart olarak 5 karakter = 1 kelime kabul edilerek hesaplanır. Sadece doğru yazılan kelimeler sayılır.</li>
+      <li>Ortalama yazma hızı 35–40 WPM civarındadır. Ofis işleri için 50+ WPM iyi, 70+ WPM çok iyi kabul edilir.</li>
+      <li>Klavyen İngilizce düzendeyse (Q-US) "Türkçe karakterler" seçeneğini kapat.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const WORDS = `ve bir bu da için ile olarak daha çok gibi ama kadar sonra en her şey ben sen o biz siz onlar var yok değil mi ne nasıl neden nerede
+    zaman gün yıl hafta ay saat dakika iş ev okul yol su yemek çay kahve ekmek kitap kalem masa sandalye kapı pencere araba otobüs şehir köy
+    insan çocuk anne baba kardeş arkadaş öğretmen doktor bilgisayar telefon ekran klavye fare yazıcı internet ağ sunucu dosya klasör şifre
+    kullanıcı sistem program uygulama güncelleme hata çözüm destek talep rapor toplantı proje plan bütçe müşteri ürün hizmet fiyat teklif
+    güzel büyük küçük yeni eski iyi kötü uzun kısa hızlı yavaş kolay zor sıcak soğuk açık kapalı doğru yanlış önemli gerekli mümkün farklı
+    gelmek gitmek yapmak etmek olmak bilmek görmek almak vermek söylemek bakmak çalışmak düşünmek istemek başlamak bitirmek anlamak açmak
+    göndermek kaydetmek silmek yazmak okumak dinlemek konuşmak sormak cevap soru haber bilgi konu sonuç durum karar fikir sorun yardım
+    sabah akşam gece öğle bugün yarın dün şimdi hemen bazen hep asla belki tabii evet hayır lütfen teşekkür merhaba görüşürüz kolay gelsin
+    deniz dağ orman nehir göl ağaç çiçek güneş ay yıldız bulut yağmur kar rüzgar hava toprak taş ateş ışık renk ses müzik şarkı film oyun
+    kırmızı mavi yeşil sarı siyah beyaz turuncu mor pembe gri kahverengi altın gümüş demir cam kağıt para banka kart hesap ödeme fatura
+    ülke dünya tarih kültür dil kelime cümle sayfa satır harf rakam sayı liste tablo grafik resim fotoğraf video mesaj e-posta adres numara
+    sağlık spor yürümek koşmak yüzmek uyumak uyanmak gülmek ağlamak sevmek beklemek hatırlamak unutmak öğrenmek öğretmek değiştirmek
+    şirket ofis müdür personel çalışan izin maaş mesai vardiya departman birim sorumlu görev yetki onay imza belge evrak arşiv kayıt
+    güvenlik yedek bağlantı kablo modem anahtar lisans sürüm kurulum ayar yönetici erişim oturum parola virüs koruma tarama ağ geçidi`
+    .trim().split(/\s+/);
+  const TR_MAP = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' };
+  const plain = w => w.replace(/[çğıöşü]/g, c => TR_MAP[c]);
+
+  let duration = 30, words = [], idx = 0, typed = [], started = false, finished = false, tStart = 0, timerId = null;
+  let keyOk = 0, keyBad = 0;
+  const wordsEl = $('words'), input = $('hidden');
+  const bestKey = () => `klavye-best-${duration}-${$('trChars').checked ? 'tr' : 'en'}`;
+
+  function pick(n) {
+    const out = [], r = new Uint32Array(n); crypto.getRandomValues(r);
+    for (let i = 0; i < n; i++) {
+      let w = WORDS[r[i] % WORDS.length];
+      if (i && w === out[i - 1]) w = WORDS[(r[i] + 1) % WORDS.length];
+      out.push($('trChars').checked ? w : plain(w));
+    }
+    return out;
+  }
+
+  function reset() {
+    clearInterval(timerId); timerId = null;
+    words = pick(400); idx = 0; typed = []; started = false; finished = false; keyOk = 0; keyBad = 0;
+    input.value = ''; prevVal = '';
+    wordsEl.style.transform = '';
+    wordsEl.innerHTML = words.map((w, i) => `<span class="w" data-i="${i}">${[...w].map(ch => `<span>${ch}</span>`).join('')}</span>`).join('');
+    $('timer').textContent = duration; $('liveWpm').textContent = 0; $('liveAcc').textContent = '—';
+    $('result').classList.remove('show');
+    $('typing').classList.remove('active');
+    const b = localStorage.getItem(bestKey()); $('best').textContent = b ? b : '—';
+    renderWord(0); placeCaret();
+    focus();
+  }
+
+  function renderWord(i) {
+    const el = wordsEl.children[i]; if (!el) return;
+    const target = words[i], val = i === idx ? input.value : (typed[i] ?? '');
+    let html = '';
+    for (let k = 0; k < target.length; k++) {
+      const ch = target[k];
+      if (k < val.length) html += `<span class="${val[k] === ch ? 'c' : 'x'}">${ch}</span>`;
+      else html += `<span>${ch}</span>`;
+    }
+    if (val.length > target.length) html += `<span class="xe">${val.slice(target.length).replace(/</g, '&lt;')}</span>`;
+    el.innerHTML = html;
+    el.classList.toggle('cur', i === idx);
+    el.classList.toggle('err', i < idx && typed[i] !== target);
+  }
+
+  function placeCaret() {
+    const el = wordsEl.children[idx]; if (!el) return;
+    const spans = el.children, n = input.value.length;
+    const box = $('typing').getBoundingClientRect();
+    let x;
+    if (n < spans.length) x = spans[n].getBoundingClientRect().left;
+    else { const r = spans[spans.length - 1].getBoundingClientRect(); x = r.right; }
+    // Satır kaydırma: geçerli kelime 2. satırdan aşağı inince yukarı kaydır
+    const lineH = parseFloat(getComputedStyle(wordsEl.parentElement).lineHeight);
+    const top = el.offsetTop;
+    const shift = Math.max(0, top - lineH);
+    wordsEl.style.transform = `translateY(${-shift}px)`;
+    const y = top - shift;
+    $('caret').style.left = (x - box.left) + 'px';
+    $('caret').style.top = `calc(${y}px + .5em)`;
+  }
+
+  function start() {
+    started = true; tStart = performance.now();
+    $('typing').classList.add('active');
+    timerId = setInterval(() => {
+      const left = Math.max(0, duration - (performance.now() - tStart) / 1000);
+      $('timer').textContent = Math.ceil(left);
+      const st = stats(); $('liveWpm').textContent = st.wpm; $('liveAcc').textContent = st.acc + '%';
+      if (left <= 0) finish();
+    }, 200);
+  }
+
+  function stats(final) {
+    const mins = final ? duration / 60 : Math.max(1 / 60, (performance.now() - tStart) / 60000);
+    let correctChars = 0, allChars = 0, okWords = 0, badWords = 0;
+    for (let i = 0; i < idx; i++) {
+      allChars += typed[i].length + 1;
+      if (typed[i] === words[i]) { correctChars += words[i].length + 1; okWords++; } else badWords++;
+    }
+    // Yarım kalan kelimenin doğru kısmı da sayılır
+    const cur = input.value, tgt = words[idx] || '';
+    if (cur && tgt.startsWith(cur)) correctChars += cur.length;
+    allChars += cur.length;
+    const keys = keyOk + keyBad;
+    return { wpm: Math.round(correctChars / 5 / mins), raw: Math.round(allChars / 5 / mins), acc: keys ? Math.round(keyOk / keys * 100) : 100, okWords, badWords };
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true; clearInterval(timerId); timerId = null;
+    $('typing').classList.remove('active');
+    input.blur();
+    const s = stats(true);
+    const prev = +(localStorage.getItem(bestKey()) || 0), isBest = s.wpm > prev;
+    if (isBest) localStorage.setItem(bestKey(), s.wpm);
+    $('best').textContent = Math.max(prev, s.wpm) || '—';
+    const lvl = s.wpm < 25 ? 'Başlangıç' : s.wpm < 40 ? 'Ortalama' : s.wpm < 55 ? 'İyi' : s.wpm < 70 ? 'Çok iyi' : s.wpm < 90 ? 'Hızlı' : 'Profesyonel';
+    const missed = [];
+    for (let i = 0; i < idx; i++) if (typed[i] !== words[i] && missed.length < 12) missed.push(words[i]);
+    $('result').innerHTML = `<h2>Sonuç</h2>
+      <div class="big-row">
+        <div><div class="n">${s.wpm}</div><div class="l">WPM</div></div>
+        <div><div class="n" style="color:var(--text)">${s.acc}%</div><div class="l">Doğruluk</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Ham WPM</div><div class="v">${s.raw}</div></div>
+        <div class="stat"><div class="k">Doğru kelime</div><div class="v">${s.okWords}</div></div>
+        <div class="stat"><div class="k">Hatalı kelime</div><div class="v">${s.badWords}</div></div>
+        <div class="stat"><div class="k">Tuş vuruşu</div><div class="v">${keyOk + keyBad}</div></div>
+      </div>
+      <p class="level">Seviye: <b>${lvl}</b>${isBest && s.wpm ? ' · yeni rekor! 🎉' : ''}</p>
+      ${missed.length ? `<div class="missed">Hatalı kelimeler: ${missed.map(w => `<span>${w}</span>`).join('')}</div>` : ''}
+      <div class="actions" style="margin-top:1rem"><button class="btn primary" id="again">Tekrar dene</button></div>`;
+    $('result').classList.add('show');
+    $('again').onclick = reset;
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  let prevVal = '';
+  input.addEventListener('input', () => {
+    if (finished) { input.value = ''; return; }
+    let v = input.value;
+    if (!started && v.trim()) start();
+    // Yeni yazılan karakteri doğruluk için say
+    if (v.length > prevVal.length) {
+      const k = v.length - 1, ch = v[k], tgt = words[idx];
+      if (ch === ' ') { if (v.trim()) (v.trim() === tgt ? keyOk++ : keyBad++); }
+      else (tgt[k] === ch ? keyOk++ : keyBad++);
+    }
+    if (v.endsWith(' ')) {
+      const w = v.trim();
+      if (!w) { input.value = ''; prevVal = ''; return; }   // baştaki boşluğu yok say
+      typed[idx] = w; idx++; input.value = '';
+      renderWord(idx - 1); renderWord(idx);
+    } else renderWord(idx);
+    prevVal = input.value;
+    caretToEnd();
+    placeCaret();
+  });
+  // İmleç her zaman sonda kalmalı (bazı tarayıcılarda/klavyelerde başa atlayabiliyor)
+  const caretToEnd = () => { const n = input.value.length; if (input.selectionStart !== n || input.selectionEnd !== n) input.setSelectionRange(n, n); };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); reset(); return; }
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) { e.preventDefault(); return; }
+    caretToEnd();
+  });
+  input.addEventListener('beforeinput', caretToEnd);
+  input.addEventListener('select', caretToEnd);
+  function focus() { input.focus({ preventScroll: true }); }
+  $('typing').addEventListener('click', focus);
+  input.addEventListener('focus', () => $('focusHint').hidden = true);
+  input.addEventListener('blur', () => { if (!finished) $('focusHint').hidden = false; });
+  $('restart').onclick = reset;
+  document.querySelectorAll('#durations .chip').forEach(c => c.onclick = () => {
+    duration = +c.dataset.s;
+    document.querySelectorAll('#durations .chip').forEach(x => x.classList.toggle('active', x === c));
+    reset();
+  });
+  $('trChars').onchange = reset;
+  window.addEventListener('resize', placeCaret);
+  document.fonts && document.fonts.ready.then(placeCaret);
+  reset();
+  window.__type = { words: () => words, stats, finish, state: () => ({ idx, typed, keyOk, keyBad, started, finished }) }; // test için
+})();
+</script>
+</body>
+</html>

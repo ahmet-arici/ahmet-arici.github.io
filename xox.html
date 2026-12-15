@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XOX — Ahmet Arıcı</title>
+<meta name="description" content="Bilgisayara karşı veya iki kişilik XOX (tic-tac-toe). Üç zorluk seviyesi; zor seviyede bilgisayar hiç kaybetmez.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/xox.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="XOX — Ahmet Arıcı">
+<meta property="og:description" content="Bilgisayara karşı veya iki kişilik XOX (tic-tac-toe). Üç zorluk seviyesi; zor seviyede bilgisayar hiç kaybetmez.">
+<meta property="og:url" content="https://arcahmet.github.io/xox.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.wrap { max-width: 460px; }
+.page-head { padding: 4rem 0 1.2rem; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.controls select { width: auto; font-size: 13px; padding: 8px 10px; }
+.score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.score .stat { text-align: center; }
+.score .stat.turn { border-color: var(--accent); }
+.status { text-align: center; font-family: var(--mono); font-size: 14px; color: var(--muted); min-height: 1.5em; margin-bottom: 12px; }
+.status b { color: var(--accent); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; aspect-ratio: 1; }
+.cell { background: var(--card); border: 1px solid var(--border); border-radius: 12px; font-family: var(--mono); font-size: clamp(42px, 16vw, 72px); font-weight: 700; cursor: pointer; display: grid; place-items: center; color: var(--text); transition: background .15s, border-color .15s; line-height: 1; }
+.cell:hover:not(:disabled) { background: var(--card-hover); border-color: var(--border-hover); }
+.cell:disabled { cursor: default; }
+.cell.x { color: var(--accent); }
+.cell.o { color: var(--blue); }
+.cell.win { background: var(--accent-dim); border-color: var(--accent); }
+.cell span { animation: pop .18s ease-out; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+.bottom { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <div class="tag">// oyun</div>
+    <h1><span>X</span>O<span>X</span></h1>
+  </header>
+
+  <div class="controls">
+    <select id="mode" aria-label="Oyun modu">
+      <option value="cpu" selected>Bilgisayara karşı</option>
+      <option value="pvp">İki kişilik</option>
+    </select>
+    <select id="level" aria-label="Zorluk">
+      <option value="easy">Kolay</option>
+      <option value="mid" selected>Orta</option>
+      <option value="hard">Zor (yenilmez)</option>
+    </select>
+  </div>
+
+  <div class="score">
+    <div class="stat" id="sx"><div class="k" id="lx">Sen (X)</div><div class="v" id="vx">0</div></div>
+    <div class="stat"><div class="k">Berabere</div><div class="v" id="vd">0</div></div>
+    <div class="stat" id="so"><div class="k" id="lo">Bilgisayar (O)</div><div class="v" id="vo">0</div></div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="grid3" id="grid" role="grid" aria-label="Oyun tahtası"></div>
+  <div class="bottom">
+    <button class="btn primary" id="next">Yeni el</button>
+    <button class="btn" id="resetScore">Skoru sıfırla</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  let board, turn, over, starter = 'X', busy = false, round = 0;
+  let score = JSON.parse(localStorage.getItem('xox-skor') || '{"X":0,"O":0,"D":0}');
+
+  function winner(b) {
+    for (const l of LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return { p: b[l[0]], line: l };
+    return b.every(Boolean) ? { p: 'D' } : null;
+  }
+
+  // Minimax (alfa-beta budamalı). Daha hızlı kazanmayı ve daha geç kaybetmeyi tercih eder.
+  function minimax(b, me, cur, depth, alpha, beta) {
+    const w = winner(b);
+    if (w) return w.p === 'D' ? 0 : (w.p === me ? 10 - depth : depth - 10);
+    const maxing = cur === me;
+    let best = maxing ? -Infinity : Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i]) continue;
+      b[i] = cur;
+      const v = minimax(b, me, cur === 'X' ? 'O' : 'X', depth + 1, alpha, beta);
+      b[i] = null;
+      if (maxing) { best = Math.max(best, v); alpha = Math.max(alpha, v); }
+      else { best = Math.min(best, v); beta = Math.min(beta, v); }
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+  function bestMoves(b, me) {
+    let best = -Infinity, moves = [];
+    for (let i = 0; i < 9; i++) {
+      if (b[i]) continue;
+      b[i] = me;
+      const v = minimax(b, me, me === 'X' ? 'O' : 'X', 1, -Infinity, Infinity);
+      b[i] = null;
+      if (v > best) { best = v; moves = [i]; } else if (v === best) moves.push(i);
+    }
+    return moves;
+  }
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const empty = b => b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  function findLine(b, p) {   // p'nin tek hamlede kazanacağı kare
+    for (const l of LINES) {
+      const vals = l.map(i => b[i]);
+      if (vals.filter(v => v === p).length === 2 && vals.includes(null)) return l[vals.indexOf(null)];
+    }
+    return -1;
+  }
+  function cpuMove(b, me, level) {
+    const opp = me === 'X' ? 'O' : 'X';
+    if (level === 'hard') return rnd(bestMoves(b, me));
+    if (level === 'mid') {
+      const w = findLine(b, me); if (w >= 0) return w;
+      const bl = findLine(b, opp); if (bl >= 0) return bl;
+      if (Math.random() < 0.5) return rnd(bestMoves(b, me));
+      return rnd(empty(b));
+    }
+    const w = findLine(b, me); if (w >= 0 && Math.random() < 0.5) return w;
+    return rnd(empty(b));
+  }
+
+  const isCpu = () => $('mode').value === 'cpu';
+  const CPU = 'O';
+
+  function newRound() {
+    board = Array(9).fill(null); over = false; turn = starter; busy = false; round++;
+    $('grid').innerHTML = board.map((_, i) => `<button class="cell" data-i="${i}" aria-label="Kare ${i + 1}"></button>`).join('');
+    $('grid').querySelectorAll('.cell').forEach(c => c.onclick = () => humanMove(+c.dataset.i));
+    updateUI();
+    if (isCpu() && turn === CPU) cpuTurn();
+  }
+
+  function place(i, p) {
+    board[i] = p;
+    const c = $('grid').children[i];
+    c.classList.add(p.toLowerCase()); c.innerHTML = `<span>${p}</span>`; c.disabled = true;
+    c.setAttribute('aria-label', `Kare ${i + 1}: ${p}`);
+    const w = winner(board);
+    if (w) {
+      over = true;
+      score[w.p]++; localStorage.setItem('xox-skor', JSON.stringify(score));
+      if (w.line) w.line.forEach(k => $('grid').children[k].classList.add('win'));
+      $('grid').querySelectorAll('.cell').forEach(c => c.disabled = true);
+      starter = starter === 'X' ? 'O' : 'X';   // sıradaki eli diğer oyuncu başlatır
+    } else turn = p === 'X' ? 'O' : 'X';
+    updateUI(w);
+  }
+
+  function humanMove(i) {
+    if (over || busy || board[i]) return;
+    if (isCpu() && turn === CPU) return;
+    place(i, turn);
+    if (!over && isCpu()) cpuTurn();
+  }
+  function cpuTurn() {
+    busy = true; updateUI();
+    const r = round;   // bu arada yeni el başlatılırsa eski hamle iptal edilir
+    setTimeout(() => { if (over || r !== round) return; place(cpuMove(board, CPU, $('level').value), CPU); busy = false; updateUI(winner(board)); }, 380);
+  }
+
+  function updateUI(w) {
+    const cpu = isCpu();
+    $('lx').textContent = cpu ? 'Sen (X)' : 'Oyuncu X';
+    $('lo').textContent = cpu ? 'Bilgisayar (O)' : 'Oyuncu O';
+    $('vx').textContent = score.X; $('vo').textContent = score.O; $('vd').textContent = score.D;
+    $('level').disabled = !cpu;
+    $('sx').classList.toggle('turn', !over && turn === 'X');
+    $('so').classList.toggle('turn', !over && turn === 'O');
+    let s;
+    if (w && w.p === 'D') s = 'Berabere!';
+    else if (w) s = cpu ? (w.p === CPU ? 'Bilgisayar kazandı.' : '<b>Kazandın! 🎉</b>') : `<b>${w.p} kazandı! 🎉</b>`;
+    else if (cpu) s = turn === CPU ? 'Bilgisayar düşünüyor…' : 'Sıra sende (<b>X</b>)';
+    else s = `Sıra: <b>${turn}</b>`;
+    $('status').innerHTML = s;
+  }
+
+  $('next').onclick = newRound;
+  $('resetScore').onclick = () => { score = { X: 0, O: 0, D: 0 }; localStorage.setItem('xox-skor', JSON.stringify(score)); starter = 'X'; newRound(); };
+  $('mode').onchange = () => { starter = 'X'; newRound(); };
+  $('level').onchange = newRound;
+  newRound();
+  window.__xox = { cpuMove, winner, bestMoves }; // test için
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarih Hesaplayıcı — Ahmet Arıcı</title>
+<meta name="description" content="İki tarih arasındaki gün ve iş günü sayısı (Türkiye resmi tatilleri dahil), tarihe gün/iş günü ekleme ve yıllık resmi tatil listesi.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/tarih-hesaplayici.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Tarih Hesaplayıcı — Ahmet Arıcı">
+<meta property="og:description" content="İki tarih arasındaki gün ve iş günü sayısı (Türkiye resmi tatilleri dahil), tarihe gün/iş günü ekleme ve yıllık resmi tatil listesi.">
+<meta property="og:url" content="https://arcahmet.github.io/tarih-hesaplayici.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.conv { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.conv .field { flex: 1 1 170px; }
+.conv .field.narrow { flex: 0 1 120px; }
+input[type=date] { font-size: 16px; }
+.opts-row { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+.opts-row label.inl { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.big { font-family: var(--mono); font-size: clamp(22px, 5.5vw, 32px); font-weight: 700; color: var(--accent); line-height: 1.2; }
+.big-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+.result-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 1rem 0; }
+.hol-list td.est { color: var(--orange); }
+.hol-list tr.half td { color: var(--muted); }
+.hol-list tr.weekend td:nth-child(2) { color: var(--muted); }
+.hol-list tr.past td { opacity: .55; }
+.year-nav { display: flex; gap: 8px; align-items: center; }
+.year-nav .yr { font-family: var(--mono); font-size: 18px; font-weight: 700; min-width: 64px; text-align: center; }
+.sum { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>Tarih <span>Hesaplayıcı</span></h1>
+    <p class="sub">İki tarih arasındaki gün ve iş günü sayısını hesapla, tarihe iş günü ekle, yılın resmi tatillerini gör. Türkiye resmi tatilleri dahildir.</p>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-sec="diff">İki tarih arası</button>
+    <button class="tab" data-sec="add">Tarihe ekle / çıkar</button>
+    <button class="tab" data-sec="hol">Resmi tatiller</button>
+  </div>
+
+  <!-- ===== İki tarih arası ===== -->
+  <section data-sec="diff">
+    <div class="panel">
+      <div class="conv">
+        <div class="field"><label for="d1">Başlangıç</label><input type="date" id="d1"></div>
+        <div class="field"><label for="d2">Bitiş</label><input type="date" id="d2"></div>
+        <button class="btn" id="todayBtn" title="Başlangıcı bugün yap">Bugün</button>
+      </div>
+      <div class="opts-row">
+        <label class="inl"><span class="switch"><input type="checkbox" id="incEnd" checked><span></span></span> Bitiş gününü dahil et</label>
+        <label class="inl"><span class="switch"><input type="checkbox" id="satWork"><span></span></span> Cumartesi iş günü</label>
+        <label class="inl"><span class="switch"><input type="checkbox" id="halfDays" checked><span></span></span> Arife günlerini yarım say</label>
+      </div>
+      <div class="err" id="diffErr"></div>
+      <div class="result-box">
+        <div class="big" id="diffBig"></div>
+        <div class="big-sub" id="diffSub"></div>
+      </div>
+      <div class="results" id="diffRes"></div>
+    </div>
+    <div class="panel" id="rangeHolPanel">
+      <h2 id="rangeHolTitle">Bu aralıktaki resmi tatiller</h2>
+      <div class="tbl-wrap"><table class="list hol-list" id="rangeHol"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== Tarihe ekle ===== -->
+  <section data-sec="add" hidden>
+    <div class="panel">
+      <div class="conv">
+        <div class="field"><label for="a0">Tarih</label><input type="date" id="a0"></div>
+        <div class="field narrow"><label for="aSign">İşlem</label><select id="aSign"><option value="1">+ ekle</option><option value="-1">− çıkar</option></select></div>
+        <div class="field narrow"><label for="aN">Miktar</label><input type="number" id="aN" value="10" min="0" max="100000"></div>
+        <div class="field"><label for="aU">Birim</label>
+          <select id="aU"><option value="bd" selected>iş günü</option><option value="d">gün</option><option value="w">hafta</option><option value="m">ay</option><option value="y">yıl</option></select></div>
+      </div>
+      <div class="opts-row">
+        <label class="inl"><span class="switch"><input type="checkbox" id="aSat"><span></span></span> Cumartesi iş günü</label>
+      </div>
+      <div class="result-box">
+        <div class="big" id="addBig"></div>
+        <div class="big-sub" id="addSub"></div>
+      </div>
+      <p class="hint">İş günü eklerken hafta sonları ve resmi tatiller atlanır. Arife günleri (yarım gün) iş günü sayılır. Ay eklerken ayın son günü korunur (31 Ocak + 1 ay = 28/29 Şubat).</p>
+    </div>
+  </section>
+
+  <!-- ===== Resmi tatiller ===== -->
+  <section data-sec="hol" hidden>
+    <div class="panel">
+      <div class="head-row">
+        <div class="year-nav">
+          <button class="btn sm" id="yPrev" aria-label="Önceki yıl">←</button>
+          <span class="yr" id="yLbl"></span>
+          <button class="btn sm" id="yNext" aria-label="Sonraki yıl">→</button>
+        </div>
+        <button class="btn sm" id="icsBtn" title="Takvim uygulamasına (Outlook, Google Takvim) aktarmak için">📅 Takvime aktar (.ics)</button>
+      </div>
+      <div class="sum" id="holSum"></div>
+      <div class="tbl-wrap"><table class="list hol-list" id="holTbl"></table></div>
+      <div class="note" id="estNote" style="margin-top:1rem"></div>
+    </div>
+    <div class="panel tips">
+      <h2>Bilmen gerekenler</h2>
+      <ul>
+        <li><b>Arife günleri</b> (Ramazan ve Kurban Bayramı arifesi ile 28 Ekim) saat 13:00'ten sonra tatildir. Bu yüzden yarım gün sayılır.</li>
+        <li><b>Köprü günleri ve idari izinler</b> her yıl Cumhurbaşkanlığı kararıyla ayrıca açıklanır. Bu listede yer almaz.</li>
+        <li>Dini bayram tarihleri Hicri takvime göre her yıl yaklaşık 11 gün öne kayar. Kesin tarihler için Diyanet takvimini kontrol et.</li>
+        <li>Özel sektörde hafta sonu ve tatil uygulaması iş sözleşmesine göre değişebilir.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const TR = 'tr-TR';
+  const DAY = 86400000;
+  const fmtN = n => n.toLocaleString(TR, { maximumFractionDigits: 1 });
+
+  // ---- Tarih yardımcıları (saat dilimi sorunlarını önlemek için hepsi UTC) ----
+  const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) : NaN; };
+  const iso = t => new Date(t).toISOString().slice(0, 10);
+  const ymd = (y, m, d) => Date.UTC(y, m - 1, d);
+  const dow = t => new Date(t).getUTCDay();   // 0 = Pazar
+  const fmtD = t => new Date(t).toLocaleDateString(TR, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+  const fmtW = t => new Date(t).toLocaleDateString(TR, { timeZone: 'UTC', weekday: 'long' });
+  const todayUTC = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+  // ---- Dini bayramlar ----
+  // Diyanet İşleri Başkanlığı'nın açıkladığı bayramın 1. günü (kesin)
+  const KNOWN = {
+    ramazan: { 2020: '2020-05-24', 2021: '2021-05-13', 2022: '2022-05-02', 2023: '2023-04-21', 2024: '2024-04-10', 2025: '2025-03-30', 2026: '2026-03-20' },
+    kurban:  { 2020: '2020-07-31', 2021: '2021-07-20', 2022: '2022-07-09', 2023: '2023-06-28', 2024: '2024-06-16', 2025: '2025-06-06', 2026: '2026-05-27' }
+  };
+  // Diğer yıllar: tarayıcının Hicri takviminden tahmin (Ramazan Bayramı = 1 Şevval, Kurban Bayramı = 10 Zilhicce)
+  const hijriFmt = (() => {
+    for (const cal of ['islamic-umalqura', 'islamic', 'islamic-civil']) {
+      try {
+        const f = new Intl.DateTimeFormat('en-u-ca-' + cal, { timeZone: 'UTC', day: 'numeric', month: 'numeric' });
+        if (f.resolvedOptions().calendar.startsWith('islamic')) return f;
+      } catch {}
+    }
+    return null;
+  })();
+  function hijriMD(t) {
+    const p = hijriFmt.formatToParts(new Date(t));
+    return [+p.find(x => x.type === 'month').value, +p.find(x => x.type === 'day').value];
+  }
+  function estimate(year, month, day) {
+    if (!hijriFmt) return null;
+    for (let t = ymd(year, 1, 1); t < ymd(year + 1, 1, 1); t += DAY) {
+      const [m, d] = hijriMD(t);
+      if (m === month && d === day) return t;
+    }
+    return null;
+  }
+  function feast(kind, year) {
+    if (KNOWN[kind][year]) return { t: parse(KNOWN[kind][year]), est: false };
+    const t = kind === 'ramazan' ? estimate(year, 10, 1) : estimate(year, 12, 10);
+    return t === null ? null : { t, est: true };
+  }
+
+  // Bir yılın tatilleri: { t, name, half, est }
+  const cache = {};
+  function holidays(year) {
+    if (cache[year]) return cache[year];
+    const L = [];
+    const add = (t, name, half = false, est = false) => L.push({ t, name, half, est });
+    add(ymd(year, 1, 1), 'Yılbaşı');
+    add(ymd(year, 4, 23), 'Ulusal Egemenlik ve Çocuk Bayramı');
+    add(ymd(year, 5, 1), 'Emek ve Dayanışma Günü');
+    add(ymd(year, 5, 19), 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı');
+    if (year >= 2017) add(ymd(year, 7, 15), 'Demokrasi ve Millî Birlik Günü');
+    add(ymd(year, 8, 30), 'Zafer Bayramı');
+    add(ymd(year, 10, 28), 'Cumhuriyet Bayramı Arifesi', true);
+    add(ymd(year, 10, 29), 'Cumhuriyet Bayramı');
+    const r = feast('ramazan', year);
+    if (r) {
+      add(r.t - DAY, 'Ramazan Bayramı Arifesi', true, r.est);
+      for (let i = 0; i < 3; i++) add(r.t + i * DAY, `Ramazan Bayramı ${i + 1}. gün`, false, r.est);
+    }
+    const k = feast('kurban', year);
+    if (k) {
+      add(k.t - DAY, 'Kurban Bayramı Arifesi', true, k.est);
+      for (let i = 0; i < 4; i++) add(k.t + i * DAY, `Kurban Bayramı ${i + 1}. gün`, false, k.est);
+    }
+    L.sort((a, b) => a.t - b.t);
+    // Aynı güne denk gelen tatillerde tam gün olanı tut
+    const byDay = new Map();
+    for (const h of L) { const e = byDay.get(h.t); if (!e || (e.half && !h.half)) byDay.set(h.t, h); else if (e && !e.half && !h.half) e.name += ' + ' + h.name; }
+    return cache[year] = [...byDay.values()].sort((a, b) => a.t - b.t);
+  }
+  function holidayMap(t1, t2) {
+    const m = new Map();
+    for (let y = new Date(t1).getUTCFullYear(); y <= new Date(t2).getUTCFullYear(); y++)
+      holidays(y).forEach(h => { if (h.t >= t1 && h.t <= t2) m.set(h.t, h); });
+    return m;
+  }
+  const isWeekend = (t, satWork) => { const d = dow(t); return d === 0 || (d === 6 && !satWork); };
+
+  // ---- Yıl / ay / gün farkı ----
+  // addMonths ile aynı kuralı kullanır (ay sonu korunur): 31 Ocak → 1 Mart = 1 ay 1 gün
+  function ymdDiff(a, b) {
+    const A = new Date(a), B = new Date(b);
+    let months = (B.getUTCFullYear() - A.getUTCFullYear()) * 12 + B.getUTCMonth() - A.getUTCMonth();
+    while (months > 0 && addMonths(a, months) > b) months--;
+    const d = Math.round((b - addMonths(a, months)) / DAY);
+    return [Math.floor(months / 12), months % 12, d];
+  }
+
+  // ---- İki tarih arası ----
+  function countRange(t1, t2, opts) {
+    let work = 0, weekend = 0, hol = 0, half = 0;
+    const hm = holidayMap(t1, t2);
+    for (let t = t1; t <= t2; t += DAY) {
+      if (isWeekend(t, opts.satWork)) { weekend++; continue; }
+      const h = hm.get(t);
+      if (h && h.half) { half++; work += opts.halfDays ? 0.5 : 1; }
+      else if (h) hol++;
+      else work++;
+    }
+    return { work, weekend, hol, half, list: [...hm.values()] };
+  }
+
+  function renderDiff() {
+    let t1 = parse($('d1').value), t2 = parse($('d2').value);
+    $('diffErr').textContent = '';
+    if (isNaN(t1) || isNaN(t2)) { $('diffBig').textContent = '—'; $('diffSub').textContent = ''; $('diffRes').innerHTML = ''; $('rangeHolPanel').hidden = true; return; }
+    const neg = t2 < t1; if (neg) [t1, t2] = [t2, t1];
+    const inc = $('incEnd').checked;
+    const days = Math.round((t2 - t1) / DAY) + (inc ? 1 : 0);
+    const endForCount = inc ? t2 : t2 - DAY;
+    if ((endForCount - t1) / DAY > 365 * 200) { $('diffErr').textContent = '200 yıldan uzun aralıklar desteklenmiyor.'; return; }
+    const c = endForCount >= t1 ? countRange(t1, endForCount, { satWork: $('satWork').checked, halfDays: $('halfDays').checked })
+                                : { work: 0, weekend: 0, hol: 0, half: 0, list: [] };
+    const [y, m, d] = ymdDiff(t1, t2 + (inc ? DAY : 0));
+    $('diffBig').textContent = `${fmtN(days)} gün · ${fmtN(c.work)} iş günü`;
+    $('diffSub').textContent = (neg ? 'Bitiş, başlangıçtan önce — tarihler yer değiştirilerek hesaplandı. ' : '') +
+      `${fmtD(t1)} (${fmtW(t1)}) → ${fmtD(t2)} (${fmtW(t2)})`;
+    const parts = [y && y + ' yıl', m && m + ' ay', (d || (!y && !m)) && d + ' gün'].filter(Boolean).join(' ');
+    const res = [
+      ['Toplam gün', fmtN(days), true], ['İş günü', fmtN(c.work), true],
+      ['Yıl / ay / gün', parts], ['Hafta', `${Math.floor(days / 7)} hafta ${days % 7} gün`],
+      ['Hafta sonu günü', fmtN(c.weekend)], ['Resmi tatil (iş gününe denk gelen)', fmtN(c.hol)],
+      ['Arife (yarım gün)', fmtN(c.half)], ['Saat', fmtN(days * 24)],
+    ];
+    $('diffRes').innerHTML = res.map(([k, v, hl]) => `<div class="res copyable${hl ? ' hl' : ''}" data-v="${v}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('diffRes').querySelectorAll('.res').forEach(e => e.onclick = () => Site.copy(e.dataset.v));
+    $('rangeHolPanel').hidden = !c.list.length;
+    $('rangeHolTitle').textContent = `Bu aralıktaki resmi tatiller (${c.list.length})`;
+    holTable($('rangeHol'), c.list, $('satWork').checked);
+    try { localStorage.setItem('tarih-hesap', JSON.stringify({ d1: $('d1').value, d2: $('d2').value })); } catch {}
+  }
+
+  function holTable(el, list, satWork) {
+    const now = todayUTC();
+    el.innerHTML = '<thead><tr><th>Tarih</th><th>Gün</th><th>Tatil</th><th></th></tr></thead><tbody>' + list.map(h =>
+      `<tr class="${h.half ? 'half ' : ''}${isWeekend(h.t, satWork) ? 'weekend ' : ''}${h.t < now ? 'past' : ''}">` +
+      `<td>${fmtD(h.t)}</td><td>${fmtW(h.t)}</td><td>${h.name}${h.half ? ' (½ gün)' : ''}</td>` +
+      `<td class="${h.est ? 'est' : ''}">${h.est ? 'tahmini' : ''}</td></tr>`).join('') + '</tbody>';
+  }
+
+  // ---- Tarihe ekle ----
+  function addMonths(t, n) {
+    const D = new Date(t), y = D.getUTCFullYear(), m = D.getUTCMonth() + n, d = D.getUTCDate();
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return Date.UTC(y, m, Math.min(d, last));
+  }
+  function addBusiness(t, n, sign, satWork) {
+    const hm = new Map();
+    let left = n, cur = t, guard = 0;
+    while (left > 0 && guard++ < 200000) {
+      cur += sign * DAY;
+      const y = new Date(cur).getUTCFullYear();
+      if (!hm.has(y)) hm.set(y, new Map(holidays(y).map(h => [h.t, h])));
+      const h = hm.get(y).get(cur);
+      if (isWeekend(cur, satWork) || (h && !h.half)) continue;
+      left--;
+    }
+    return cur;
+  }
+  function renderAdd() {
+    const t = parse($('a0').value), n = Math.max(0, Math.floor(+$('aN').value || 0)), sign = +$('aSign').value, u = $('aU').value;
+    if (isNaN(t)) { $('addBig').textContent = '—'; $('addSub').textContent = ''; return; }
+    let r;
+    if (u === 'd') r = t + sign * n * DAY;
+    else if (u === 'w') r = t + sign * n * 7 * DAY;
+    else if (u === 'm') r = addMonths(t, sign * n);
+    else if (u === 'y') r = addMonths(t, sign * n * 12);
+    else r = addBusiness(t, n, sign, $('aSat').checked);
+    $('addBig').textContent = fmtD(r);
+    const cal = Math.round((r - t) / DAY);
+    $('addSub').textContent = `${fmtW(r)} · ${iso(r)} · takvim günü farkı: ${cal > 0 ? '+' : ''}${cal}`;
+  }
+
+  // ---- Yıllık tatil listesi ----
+  let year = new Date().getFullYear();
+  function renderHol() {
+    $('yLbl').textContent = year;
+    const list = holidays(year);
+    holTable($('holTbl'), list, false);
+    const full = list.filter(h => !h.half), weekdayFull = full.filter(h => !isWeekend(h.t, false)).length;
+    const halfs = list.filter(h => h.half && !isWeekend(h.t, false)).length;
+    $('holSum').innerHTML = `<span class="badge">${full.length} tam gün tatil</span><span class="badge info">${weekdayFull} tanesi hafta içi</span><span class="badge warn">${halfs} yarım gün (hafta içi)</span>`;
+    const est = list.some(h => h.est);
+    $('estNote').innerHTML = est ? `<b>${year} için dini bayram tarihleri tahminidir.</b> Hicri takvimden hesaplanmıştır ve Diyanet'in açıklayacağı tarihten ±1 gün farklı olabilir.` : '';
+    if (!hijriFmt && !KNOWN.ramazan[year]) $('estNote').innerHTML = '<b>Tarayıcın Hicri takvimi desteklemiyor.</b> Bu yıl için dini bayramlar gösterilemiyor.';
+  }
+  $('yPrev').onclick = () => { year--; renderHol(); };
+  $('yNext').onclick = () => { year++; renderHol(); };
+  $('icsBtn').onclick = () => {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const ev = holidays(year).map((h, i) => [
+      'BEGIN:VEVENT', `UID:tr-tatil-${iso(h.t)}-${i}@arcahmet.github.io`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${iso(h.t).replace(/-/g, '')}`, `DTEND;VALUE=DATE:${iso(h.t + DAY).replace(/-/g, '')}`,
+      `SUMMARY:${h.name}${h.half ? ' (yarım gün)' : ''}${h.est ? ' (tahmini)' : ''}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n'));
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//arcahmet.github.io//Resmi Tatiller//TR', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:Resmi Tatiller ${year}`, ...ev, 'END:VCALENDAR'].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    const a = document.createElement('a'); a.href = url; a.download = `resmi-tatiller-${year}.ics`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  // ---- Başlangıç ----
+  const today = iso(todayUTC());
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('tarih-hesap') || '{}'); } catch {}
+  $('d1').value = saved.d1 || today;
+  $('d2').value = saved.d2 || iso(Date.UTC(new Date().getFullYear(), 11, 31));
+  $('a0').value = today;
+  $('todayBtn').onclick = () => { $('d1').value = today; renderDiff(); };
+  ['d1', 'd2', 'incEnd', 'satWork', 'halfDays'].forEach(id => $(id).addEventListener('input', renderDiff));
+  ['a0', 'aSign', 'aN', 'aU', 'aSat'].forEach(id => $(id).addEventListener('input', renderAdd));
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    document.querySelectorAll('section[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t.dataset.sec);
+    history.replaceState(null, '', '#' + t.dataset.sec);
+  });
+  const h = location.hash.slice(1); if (h) { const t = document.querySelector(`#tabs .tab[data-sec="${h}"]`); if (t) t.click(); }
+  renderDiff(); renderAdd(); renderHol();
+  window.__date = { holidays, countRange, addBusiness, estimate, parse, iso, ymdDiff, KNOWN, feast }; // test için
+})();
+</script>
+</body>
+</html>

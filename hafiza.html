@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hafıza Kartları — Ahmet Arıcı</title>
+<meta name="description" content="Kartları çevir, eşleri bul. Üç zorluk seviyesi ve dört kart teması ile hafıza oyunu.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/hafiza.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Hafıza Kartları — Ahmet Arıcı">
+<meta property="og:description" content="Kartları çevir, eşleri bul. Üç zorluk seviyesi ve dört kart teması ile hafıza oyunu.">
+<meta property="og:url" content="https://arcahmet.github.io/hafiza.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.wrap { max-width: 620px; }
+.page-head { padding: 4rem 0 1.2rem; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.controls .sel { display: flex; gap: 8px; flex-wrap: wrap; }
+.controls select { width: auto; font-size: 13px; padding: 8px 10px; }
+.board { display: grid; gap: 8px; margin-top: 12px; perspective: 900px; }
+.card { aspect-ratio: 3 / 4; position: relative; border: 0; background: none; cursor: pointer; padding: 0; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.4,.2,.2,1); }
+.card.up, .card.done { transform: rotateY(180deg); }
+.card .f, .card .b { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+.card .b { background: var(--surface); border: 1px solid var(--border); }
+.card .b::after { content: ''; width: 28%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--border-hover); }
+.card:hover .b { border-color: var(--accent-line); }
+.card .f { background: var(--card); border: 1px solid var(--border); transform: rotateY(180deg); font-size: clamp(22px, 7vw, 40px); }
+.card.done .f { border-color: var(--accent-line); background: var(--accent-dim); }
+.card.wrong .f { border-color: var(--red); animation: shake .35s; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+@keyframes shake { 25% { transform: rotateY(180deg) translateX(-4px); } 75% { transform: rotateY(180deg) translateX(4px); } }
+.win { text-align: center; margin-top: 1rem; }
+.win h3 { font-family: var(--mono); font-size: 22px; color: var(--accent); }
+.win p { color: var(--muted); margin: 6px 0 12px; }
+.stars { font-size: 26px; letter-spacing: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <div class="tag">// oyun</div>
+    <h1>Hafıza <span>Kartları</span></h1>
+  </header>
+
+  <div class="controls">
+    <div class="sel">
+      <select id="level" aria-label="Zorluk">
+        <option value="4x4">Kolay — 8 çift</option>
+        <option value="5x4" selected>Orta — 10 çift</option>
+        <option value="6x6">Zor — 18 çift</option>
+      </select>
+      <select id="theme" aria-label="Kart teması">
+        <option value="animals">🐶 Hayvanlar</option>
+        <option value="food">🍎 Yiyecek</option>
+        <option value="tech">💻 Bilişim</option>
+        <option value="flags">🚩 Bayraklar</option>
+      </select>
+    </div>
+    <button class="btn sm primary" id="newGame">Yeni oyun</button>
+  </div>
+  <div class="stats">
+    <div class="stat hl"><div class="k">Hamle</div><div class="v" id="moves">0</div></div>
+    <div class="stat"><div class="k">Süre</div><div class="v" id="time">0:00</div></div>
+    <div class="stat"><div class="k">Eşleşen</div><div class="v" id="pairs">0/0</div></div>
+    <div class="stat"><div class="k">En iyi</div><div class="v" id="best">—</div></div>
+  </div>
+
+  <div class="board" id="board" role="grid" aria-label="Hafıza kartları"></div>
+  <div class="win" id="win" hidden></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const THEMES = {
+    animals: '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦉 🐢 🐙 🦋 🐝 🐬'.split(' '),
+    food: '🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥝 🍍 🥥 🥑 🍆 🥕 🌽 🥐 🧀 🍕 🍔 🌮 🍩 🍪'.split(' '),
+    tech: '💻 🖥️ ⌨️ 🖱️ 🖨️ 💾 💿 📱 📡 🔋 🔌 ☁️ 🔒 🔑 🛡️ 🐛 📶 🧰 🗄️ 🎧 📷 🕹️ 📟 ⚙️'.split(' '),
+    flags: '🇹🇷 🇩🇪 🇫🇷 🇮🇹 🇪🇸 🇬🇧 🇺🇸 🇯🇵 🇰🇷 🇧🇷 🇦🇷 🇨🇦 🇳🇱 🇬🇷 🇸🇪 🇳🇴 🇫🇮 🇵🇹 🇮🇳 🇨🇳 🇲🇽 🇦🇺 🇦🇿 🇪🇬'.split(' ')
+  };
+
+  let cards = [], open = [], lock = false, moves = 0, matched = 0, total = 0, t0 = 0, timer = null;
+  const bestKey = () => 'hafiza-best-' + $('level').value;
+
+  function shuffle(a) {
+    const r = new Uint32Array(a.length); crypto.getRandomValues(r);
+    for (let i = a.length - 1; i > 0; i--) { const j = r[i] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function newGame() {
+    clearInterval(timer); timer = null; t0 = 0;
+    const [cols, rows] = $('level').value.split('x').map(Number);
+    total = cols * rows / 2;
+    const pool = shuffle([...THEMES[$('theme').value]]).slice(0, total);
+    cards = shuffle([...pool, ...pool]).map((e, i) => ({ e, i, state: 'down' }));
+    open = []; lock = false; moves = 0; matched = 0;
+    const board = $('board');
+    board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    board.innerHTML = cards.map((c, i) => `<button class="card" data-i="${i}" aria-label="Kapalı kart ${i + 1}"><span class="b"></span><span class="f">${c.e}</span></button>`).join('');
+    board.querySelectorAll('.card').forEach(el => el.onclick = () => flip(+el.dataset.i));
+    $('win').hidden = true;
+    updateStats(); showBest();
+  }
+
+  function el(i) { return $('board').children[i]; }
+
+  function flip(i) {
+    const c = cards[i];
+    if (lock || c.state !== 'down') return;
+    if (!timer) { t0 = Date.now(); timer = setInterval(tick, 500); }
+    c.state = 'up'; el(i).classList.add('up'); el(i).setAttribute('aria-label', 'Açık kart: ' + c.e);
+    open.push(i);
+    if (open.length < 2) return;
+    moves++;
+    const [a, b] = open; open = [];
+    if (cards[a].e === cards[b].e) {
+      [a, b].forEach(k => { cards[k].state = 'done'; el(k).classList.add('done'); el(k).disabled = true; });
+      matched++;
+      if (matched === total) win();
+    } else {
+      lock = true;
+      [a, b].forEach(k => el(k).classList.add('wrong'));
+      setTimeout(() => {
+        [a, b].forEach(k => { cards[k].state = 'down'; el(k).classList.remove('up', 'wrong'); el(k).setAttribute('aria-label', 'Kapalı kart ' + (k + 1)); });
+        lock = false;
+      }, 850);
+    }
+    updateStats();
+  }
+
+  const fmtT = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const elapsed = () => t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  function tick() { $('time').textContent = fmtT(elapsed()); }
+  function updateStats() { $('moves').textContent = moves; $('pairs').textContent = `${matched}/${total}`; tick(); }
+  function showBest() {
+    const b = JSON.parse(localStorage.getItem(bestKey()) || 'null');
+    $('best').textContent = b ? `${b.moves} h` : '—';
+  }
+
+  function win() {
+    clearInterval(timer); timer = null;
+    const secs = elapsed();
+    // Yıldız: en iyi olası hamle = çift sayısı
+    const ratio = moves / total;
+    const stars = ratio <= 1.4 ? 3 : ratio <= 2 ? 2 : 1;
+    const prev = JSON.parse(localStorage.getItem(bestKey()) || 'null');
+    const isBest = !prev || moves < prev.moves || (moves === prev.moves && secs < prev.secs);
+    if (isBest) localStorage.setItem(bestKey(), JSON.stringify({ moves, secs }));
+    showBest();
+    $('win').innerHTML = `<h3>Tebrikler!</h3><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` +
+      `<p>${moves} hamle · ${fmtT(secs)}${isBest ? ' · yeni rekor! 🎉' : ''}</p><button class="btn primary" id="again">Tekrar oyna</button>`;
+    $('win').hidden = false;
+    $('again').onclick = newGame;
+  }
+
+  $('newGame').onclick = newGame;
+  $('level').onchange = newGame;
+  $('theme').onchange = newGame;
+  newGame();
+  window.__mem = { cards: () => cards, flip, state: () => ({ moves, matched, total, lock }) }; // test için
+})();
+</script>
+</body>
+</html>

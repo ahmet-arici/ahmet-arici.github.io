@@ -6,6 +6,8 @@
 <title>Adam Asmaca</title>
 <meta name="description" content="Türkçe kelimelerle klasik adam asmaca oyunu.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://arcahmet.github.io/adam-asmaca.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="arcahmet.github.io">
@@ -343,15 +345,6 @@ document.getElementById('winCount').textContent = wins;
 document.getElementById('loseCount').textContent = losses;
 newGame();
 </script>
-<!-- ahm-home: ana sayfa butonu -->
-<a href="./" class="ahm-home" aria-label="Ana sayfaya dön">&larr; ana sayfa</a>
-<style>
-.ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;
-letter-spacing:.04em;color:#f0ece4;background:rgba(14,14,14,.82);border:1px solid #2a2a2a;border-radius:6px;
-padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;
--webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}
-@media print{.ahm-home{display:none}}
-</style>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

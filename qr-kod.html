@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Kod Üretici — Ahmet Arıcı</title>
+<meta name="description" content="Link, Wi-Fi, kartvizit (vCard), e-posta, telefon ve SMS için QR kod üret. PNG veya SVG indir, Wi-Fi kartı yazdır.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/qr-kod.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="QR Kod Üretici — Ahmet Arıcı">
+<meta property="og:description" content="Link, Wi-Fi, kartvizit (vCard), e-posta, telefon ve SMS için QR kod üret. PNG veya SVG indir, Wi-Fi kartı yazdır.">
+<meta property="og:url" content="https://arcahmet.github.io/qr-kod.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<script src="assets/vendor/qrcode.js"></script>
+<style>
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1rem; align-items: start; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .preview-panel { order: -1; } }
+.form-grid { display: grid; gap: 12px; }
+.form-grid .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .form-grid .two { grid-template-columns: 1fr; } }
+.preview-panel { position: sticky; top: 56px; text-align: center; }
+.qr-box { background: #fff; border-radius: 10px; padding: 0; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--border); }
+.qr-box canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; }
+.qr-empty { color: #888; font-family: var(--mono); font-size: 12px; padding: 2rem; }
+.qr-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); margin: 10px 0 12px; min-height: 1.2em; }
+.preview-panel .actions { justify-content: center; }
+.preview-panel .err { text-align: left; }
+.payload { margin-top: 12px; text-align: left; }
+.payload summary { cursor: pointer; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.payload pre { margin-top: 8px; font-family: var(--mono); font-size: 11px; white-space: pre-wrap; word-break: break-all; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; color: var(--text); max-height: 180px; overflow: auto; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: end; }
+.color-row { display: flex; gap: 8px; align-items: center; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 44px; }
+.pw-wrap button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 15px; padding: 6px; }
+
+/* Wi-Fi kartı (yalnızca yazdırırken) */
+#printCard { display: none; }
+@media print {
+  body { padding: 0; }
+  body > *:not(#printCard) { display: none !important; }
+  #printCard { display: flex !important; flex-direction: column; align-items: center; gap: 14px; padding: 2cm 1cm; font-family: var(--sans); color: #000; text-align: center; }
+  #printCard h3 { font-size: 26pt; font-weight: 500; }
+  #printCard img { width: 7cm; height: 7cm; image-rendering: pixelated; }
+  #printCard .pl { font-size: 11pt; color: #555; margin-top: 6px; }
+  #printCard .pv { font-family: 'Space Mono', monospace; font-size: 16pt; font-weight: 700; word-break: break-all; }
+  #printCard .foot { font-size: 10pt; color: #777; margin-top: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>QR Kod <span>Üretici</span></h1>
+    <p class="sub">Link, Wi-Fi, kartvizit, e-posta, telefon veya SMS için QR kod üret. Misafir Wi-Fi'ı için yazdırılabilir kart hazırla.</p>
+    <div class="privacy">🔒 QR kod tarayıcında üretilir. Wi-Fi şifren hiçbir yere gönderilmez.</div>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab active" data-type="text">Link / Metin</button>
+    <button class="tab" data-type="wifi">Wi-Fi</button>
+    <button class="tab" data-type="vcard">Kartvizit</button>
+    <button class="tab" data-type="email">E-posta</button>
+    <button class="tab" data-type="tel">Telefon</button>
+    <button class="tab" data-type="sms">SMS</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <!-- Link / metin -->
+        <div class="form-grid" data-form="text">
+          <div class="field"><label for="t_text">Link veya metin</label>
+            <textarea id="t_text" rows="4" placeholder="https://ornek.com">https://arcahmet.github.io</textarea></div>
+        </div>
+
+        <!-- Wi-Fi -->
+        <div class="form-grid" data-form="wifi" hidden>
+          <div class="field"><label for="w_ssid">Ağ adı (SSID)</label><input type="text" id="w_ssid" placeholder="Ofis-Misafir" autocomplete="off"></div>
+          <div class="two">
+            <div class="field"><label for="w_sec">Güvenlik</label>
+              <select id="w_sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (eski)</option><option value="nopass">Şifresiz</option></select></div>
+            <div class="field" id="w_pass_f"><label for="w_pass">Şifre</label>
+              <div class="pw-wrap"><input type="password" id="w_pass" autocomplete="off"><button type="button" id="w_eye" title="Şifreyi göster/gizle" aria-label="Şifreyi göster veya gizle">👁</button></div></div>
+          </div>
+          <div class="opt"><label for="w_hidden">Gizli ağ <small>SSID yayınlanmıyorsa aç</small></label><label class="switch"><input type="checkbox" id="w_hidden"><span></span></label></div>
+          <div class="actions"><button class="btn" id="printWifi">🖨 Wi-Fi kartını yazdır</button></div>
+          <p class="hint">iPhone (iOS 11+) ve Android (10+) kamerası bu QR kodu doğrudan tanır ve ağa bağlanmayı önerir.</p>
+        </div>
+
+        <!-- vCard -->
+        <div class="form-grid" data-form="vcard" hidden>
+          <div class="two">
+            <div class="field"><label for="v_first">Ad</label><input type="text" id="v_first" autocomplete="off"></div>
+            <div class="field"><label for="v_last">Soyad</label><input type="text" id="v_last" autocomplete="off"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="v_org">Kurum</label><input type="text" id="v_org"></div>
+            <div class="field"><label for="v_title">Unvan</label><input type="text" id="v_title"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="v_mobile">Cep telefonu</label><input type="tel" id="v_mobile" placeholder="+90 5xx xxx xx xx"></div>
+            <div class="field"><label for="v_work">İş telefonu</label><input type="tel" id="v_work"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="v_email">E-posta</label><input type="email" id="v_email"></div>
+            <div class="field"><label for="v_url">Web sitesi</label><input type="url" id="v_url" placeholder="https://"></div>
+          </div>
+          <div class="field"><label for="v_adr">Adres</label><input type="text" id="v_adr" placeholder="Sokak, No"></div>
+          <div class="two">
+            <div class="field"><label for="v_city">Şehir</label><input type="text" id="v_city"></div>
+            <div class="field"><label for="v_country">Ülke</label><input type="text" id="v_country" value="Türkiye"></div>
+          </div>
+        </div>
+
+        <!-- E-posta -->
+        <div class="form-grid" data-form="email" hidden>
+          <div class="field"><label for="e_to">Alıcı</label><input type="email" id="e_to" placeholder="destek@ornek.com"></div>
+          <div class="field"><label for="e_sub">Konu</label><input type="text" id="e_sub"></div>
+          <div class="field"><label for="e_body">Mesaj</label><textarea id="e_body" rows="3"></textarea></div>
+        </div>
+
+        <!-- Telefon -->
+        <div class="form-grid" data-form="tel" hidden>
+          <div class="field"><label for="p_num">Telefon numarası</label><input type="tel" id="p_num" placeholder="+90 212 xxx xx xx"></div>
+          <p class="hint">Ülke koduyla (+90) yazmak, yurt dışındaki telefonlarda da doğru aranmasını sağlar.</p>
+        </div>
+
+        <!-- SMS -->
+        <div class="form-grid" data-form="sms" hidden>
+          <div class="field"><label for="s_num">Telefon numarası</label><input type="tel" id="s_num"></div>
+          <div class="field"><label for="s_msg">Mesaj</label><textarea id="s_msg" rows="3"></textarea></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Görünüm</h2>
+        <div class="opts">
+          <div class="field"><label for="ecc">Hata düzeltme</label>
+            <select id="ecc">
+              <option value="L">L — %7</option>
+              <option value="M" selected>M — %15</option>
+              <option value="Q">Q — %25</option>
+              <option value="H">H — %30</option>
+            </select></div>
+          <div class="field"><label for="size">Boyut (px)</label>
+            <select id="size"><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
+          <div class="field"><label for="margin">Kenar boşluğu</label>
+            <select id="margin"><option value="0">Yok</option><option value="2">2 modül</option><option value="4" selected>4 modül (standart)</option></select></div>
+          <div class="field"><label>Renkler</label>
+            <div class="color-row"><input type="color" id="fg" value="#000000" aria-label="QR rengi"><input type="color" id="bg" value="#ffffff" aria-label="Arka plan rengi"><button class="btn sm" id="resetColors" title="Siyah-beyaza dön">↺</button></div></div>
+        </div>
+        <p class="hint">Hata düzeltme seviyesi yükseldikçe kod hasara ve kirlenmeye karşı dayanıklı olur ama daha yoğun görünür. Basılı etiketler için <b>Q</b> veya <b>H</b> seç.</p>
+        <div class="err" id="colorWarn"></div>
+      </section>
+    </div>
+
+    <aside class="panel preview-panel">
+      <div class="qr-box" id="qrBox"><div class="qr-empty">Bilgileri gir</div></div>
+      <div class="qr-meta" id="meta"></div>
+      <div class="actions">
+        <button class="btn primary" id="dlPng">PNG indir</button>
+        <button class="btn" id="dlSvg">SVG indir</button>
+        <button class="btn" id="copyImg" title="Görseli panoya kopyala">Kopyala</button>
+      </div>
+      <div class="err" id="err"></div>
+      <details class="payload"><summary>QR içeriği (ham metin)</summary><pre id="payload"></pre></details>
+    </aside>
+  </div>
+
+  <section class="panel tips">
+    <h2>İpuçları</h2>
+    <ul>
+      <li><b>Test et:</b> QR kodu basmadan veya paylaşmadan önce en az iki farklı telefonla okut.</li>
+      <li><b>Kontrast önemli:</b> Koyu renkli kod, açık zemin üzerinde olmalı. Ters renkler (açık kod, koyu zemin) bazı okuyucularda çalışmaz.</li>
+      <li><b>Kenar boşluğu bırak:</b> Kodun etrafında en az 4 modül boşluk olmalı. Kenar boşluğu olmayan kodlar, yazdırıldığında zor okunur.</li>
+      <li><b>Wi-Fi kartı:</b> Misafir ağı şifresi değişince kartı yeniden yazdırmayı unutma. Kurumsal (802.1X / kullanıcı adı ile giriş) ağlar QR ile desteklenmez.</li>
+      <li><b>Kısa tut:</b> İçerik uzadıkça kod yoğunlaşır. Uzun linkleri kısaltmak okunmayı kolaylaştırır.</li>
+    </ul>
+  </section>
+</div>
+
+<div id="printCard"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];   // Türkçe karakterler için
+
+  let type = 'text';
+  let qr = null;     // son üretilen QR
+  let payloadStr = '';
+
+  // ---- İçerik üreticiler ----
+  // Wi-Fi ve vCard formatında özel karakterler ters bölü ile kaçırılmalı
+  const escWifi = s => s.replace(/([\\;,:"])/g, '\\$1');
+  const escV = s => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const v = id => $(id).value.trim();
+  const tel = s => s.replace(/[^\d+*#]/g, '');
+
+  const builders = {
+    text: () => $('t_text').value,
+    wifi: () => {
+      const ssid = v('w_ssid'); if (!ssid) return '';
+      const sec = $('w_sec').value;
+      let s = `WIFI:T:${sec};S:${escWifi(ssid)};`;
+      if (sec !== 'nopass') s += `P:${escWifi($('w_pass').value)};`;
+      if ($('w_hidden').checked) s += 'H:true;';
+      return s + ';';
+    },
+    vcard: () => {
+      const f = v('v_first'), l = v('v_last');
+      if (!f && !l && !v('v_org')) return '';
+      const lines = ['BEGIN:VCARD', 'VERSION:3.0',
+        `N:${escV(l)};${escV(f)};;;`, `FN:${escV([f, l].filter(Boolean).join(' ') || v('v_org'))}`];
+      if (v('v_org')) lines.push('ORG:' + escV(v('v_org')));
+      if (v('v_title')) lines.push('TITLE:' + escV(v('v_title')));
+      if (v('v_mobile')) lines.push('TEL;TYPE=CELL:' + tel(v('v_mobile')));
+      if (v('v_work')) lines.push('TEL;TYPE=WORK,VOICE:' + tel(v('v_work')));
+      if (v('v_email')) lines.push('EMAIL;TYPE=INTERNET:' + v('v_email'));
+      if (v('v_url')) lines.push('URL:' + v('v_url'));
+      if (v('v_adr') || v('v_city') || v('v_country'))
+        lines.push(`ADR;TYPE=WORK:;;${escV(v('v_adr'))};${escV(v('v_city'))};;;${escV(v('v_country'))}`);
+      lines.push('END:VCARD');
+      return lines.join('\r\n');
+    },
+    email: () => {
+      const to = v('e_to'); if (!to) return '';
+      const q = [];
+      if (v('e_sub')) q.push('subject=' + encodeURIComponent(v('e_sub')));
+      if ($('e_body').value.trim()) q.push('body=' + encodeURIComponent($('e_body').value.trim()));
+      return 'mailto:' + to + (q.length ? '?' + q.join('&') : '');
+    },
+    tel: () => { const n = tel(v('p_num')); return n ? 'tel:' + n : ''; },
+    sms: () => { const n = tel(v('s_num')); return n ? `SMSTO:${n}:${$('s_msg').value}` : ''; },
+  };
+
+  // ---- Çizim ----
+  const box = $('qrBox');
+  function render() {
+    payloadStr = builders[type]();
+    $('payload').textContent = payloadStr || '—';
+    $('err').textContent = '';
+    qr = null;
+    if (!payloadStr) { box.innerHTML = '<div class="qr-empty">Bilgileri gir</div>'; $('meta').textContent = ''; toggleBtns(false); return; }
+    try {
+      qr = qrcode(0, $('ecc').value);
+      qr.addData(payloadStr, 'Byte');
+      qr.make();
+    } catch (e) {
+      qr = null;
+      box.innerHTML = '<div class="qr-empty">Sığmadı</div>';
+      $('err').textContent = 'İçerik bu hata düzeltme seviyesi için çok uzun. Metni kısalt veya seviyeyi düşür (L).';
+      $('meta').textContent = ''; toggleBtns(false); return;
+    }
+    const c = drawCanvas(Math.min(+$('size').value, 1024));
+    box.innerHTML = ''; box.appendChild(c);
+    const n = qr.getModuleCount(), ver = (n - 17) / 4;
+    const bytes = qrcode.stringToBytes(payloadStr).length;
+    $('meta').textContent = `Sürüm ${ver} · ${n}×${n} modül · ${bytes} bayt`;
+    toggleBtns(true);
+    checkColors();
+  }
+  function toggleBtns(on) { ['dlPng', 'dlSvg', 'copyImg'].forEach(id => $(id).disabled = !on); $('printWifi').disabled = !(on && type === 'wifi'); }
+
+  function drawCanvas(px) {
+    const n = qr.getModuleCount(), m = +$('margin').value, total = n + m * 2;
+    const scale = Math.max(1, Math.floor(px / total));
+    const c = document.createElement('canvas');
+    c.width = c.height = total * scale;
+    const g = c.getContext('2d');
+    g.fillStyle = $('bg').value; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = $('fg').value;
+    for (let r = 0; r < n; r++) for (let col = 0; col < n; col++)
+      if (qr.isDark(r, col)) g.fillRect((col + m) * scale, (r + m) * scale, scale, scale);
+    return c;
+  }
+
+  function svgString() {
+    const n = qr.getModuleCount(), m = +$('margin').value, total = n + m * 2;
+    let d = '';
+    for (let r = 0; r < n; r++) {
+      let run = 0;
+      for (let col = 0; col <= n; col++) {
+        if (col < n && qr.isDark(r, col)) { run++; continue; }
+        if (run) { d += `M${col - run + m} ${r + m}h${run}v1h-${run}z`; run = 0; }
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges">` +
+           `<rect width="100%" height="100%" fill="${$('bg').value}"/><path fill="${$('fg').value}" d="${d}"/></svg>`;
+  }
+
+  // Kontrast kontrolü (WCAG bağıl parlaklık)
+  function lum(hex) {
+    const c = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  }
+  function checkColors() {
+    const f = lum($('fg').value), b = lum($('bg').value);
+    const ratio = (Math.max(f, b) + .05) / (Math.min(f, b) + .05);
+    let w = '';
+    if (f > b) w = 'Uyarı: Kod rengi zeminden açık. Ters renkli QR kodları bazı okuyucular tanımaz.';
+    else if (ratio < 4) w = `Uyarı: Kontrast düşük (${ratio.toFixed(1)}:1). Okunabilirlik için koyu kod, açık zemin kullan.`;
+    $('colorWarn').textContent = w;
+  }
+
+  // ---- İndirme / kopyalama ----
+  const fileBase = () => 'qr-' + ({ text: 'link', wifi: 'wifi', vcard: 'kartvizit', email: 'eposta', tel: 'telefon', sms: 'sms' })[type];
+  function download(href, name) { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  $('dlPng').onclick = () => { if (!qr) return; download(drawCanvas(+$('size').value).toDataURL('image/png'), fileBase() + '.png'); };
+  $('dlSvg').onclick = () => {
+    if (!qr) return;
+    const url = URL.createObjectURL(new Blob([svgString()], { type: 'image/svg+xml' }));
+    download(url, fileBase() + '.svg'); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('copyImg').onclick = () => {
+    if (!qr) return;
+    if (!navigator.clipboard || !window.ClipboardItem) { Site.toast('Tarayıcın görsel kopyalamayı desteklemiyor'); return; }
+    drawCanvas(+$('size').value).toBlob(b => navigator.clipboard.write([new ClipboardItem({ 'image/png': b })])
+      .then(() => Site.toast('Görsel kopyalandı'), () => Site.toast('Kopyalanamadı')));
+  };
+
+  // ---- Wi-Fi kartı yazdırma ----
+  $('printWifi').onclick = () => {
+    if (!qr || type !== 'wifi') return;
+    const sec = $('w_sec').value;
+    const card = $('printCard');
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    card.innerHTML = `<h3>📶 Wi-Fi</h3><img alt="Wi-Fi QR" src="${drawCanvas(1024).toDataURL()}">` +
+      `<div><div class="pl">Ağ adı</div><div class="pv">${esc(v('w_ssid'))}</div></div>` +
+      (sec !== 'nopass' ? `<div><div class="pl">Şifre</div><div class="pv">${esc($('w_pass').value)}</div></div>` : '') +
+      `<div class="foot">Bağlanmak için telefonunun kamerasıyla kodu okut.</div>`;
+    setTimeout(() => window.print(), 50);
+  };
+
+  // ---- Olaylar ----
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    type = t.dataset.type;
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    document.querySelectorAll('[data-form]').forEach(f => f.hidden = f.dataset.form !== type);
+    render();
+  });
+  document.querySelectorAll('input, textarea, select').forEach(el => el.addEventListener('input', render));
+  $('w_sec').addEventListener('change', () => { $('w_pass_f').style.visibility = $('w_sec').value === 'nopass' ? 'hidden' : 'visible'; render(); });
+  $('w_eye').onclick = () => { const p = $('w_pass'); p.type = p.type === 'password' ? 'text' : 'password'; };
+  $('resetColors').onclick = () => { $('fg').value = '#000000'; $('bg').value = '#ffffff'; render(); };
+
+  render();
+  window.__qr = { builders, escWifi, escV, svgString: () => svgString(), payload: () => payloadStr }; // test için
+})();
+</script>
+</body>
+</html>

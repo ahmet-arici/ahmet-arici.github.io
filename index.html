@@ -1,248 +1,356 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ahmet Arıcı — Projeler</title>
-<meta name="description" content="Küçük ama işe yarayan projeler: tarayıcıda çalışan Türkçe oyunlar ve araçlar.">
+<meta name="description" content="Küçük ama işe yarayan projeler: tarayıcıda çalışan Türkçe oyunlar ve IT araçları. Telefona uygulama olarak kurulabilir, çevrimdışı çalışır.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://arcahmet.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="arcahmet.github.io">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Ahmet Arıcı — Projeler">
-<meta property="og:description" content="Küçük ama işe yarayan projeler: tarayıcıda çalışan Türkçe oyunlar ve araçlar.">
+<meta property="og:description" content="Küçük ama işe yarayan projeler: tarayıcıda çalışan Türkçe oyunlar ve IT araçları. Telefona uygulama olarak kurulabilir, çevrimdışı çalışır.">
 <meta property="og:url" content="https://arcahmet.github.io/">
 <meta property="og:image" content="https://arcahmet.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-    --bg: #0e0e0e;
-    --surface: #161616;
-    --card: #1c1c1c;
-    --border: #2a2a2a;
-    --border-hover: #3f3f3f;
-    --text-primary: #f0ece4;
-    --text-secondary: #888;
-    --accent: #c8f35a;
-    --accent-dim: rgba(200, 243, 90, 0.08);
-    --font-mono: 'Space Mono', monospace;
-    --font-sans: 'DM Sans', sans-serif;
-}
-body {
-    background: var(--bg);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    min-height: 100vh;
-    padding: 0 1.5rem;
-}
+body { padding: 0 1.5rem; }
 body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: var(--noise-opacity);
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.6;
 }
-.wrapper { max-width: 740px; margin: 0 auto; position: relative; z-index: 1; }
-header { padding: 5rem 0 4rem; border-bottom: 1px solid var(--border); animation: fadeUp 0.5s ease backwards; }
-.tag {
-    font-family: var(--font-mono); font-size: 11px; color: var(--accent);
-    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.5rem;
-    display: flex; align-items: center; gap: 8px;
-}
-.tag::before {
-    content: ''; display: inline-block; width: 6px; height: 6px;
-    border-radius: 50%; background: var(--accent); animation: pulse 2.4s ease-in-out infinite;
-}
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-h1 {
-    font-family: var(--font-mono); font-size: clamp(2.2rem, 5vw, 3.4rem);
-    font-weight: 700; line-height: 1.1; letter-spacing: -0.03em;
-    color: var(--text-primary); margin-bottom: 1rem;
-}
-h1 span { color: var(--accent); }
-.subtitle {
-    font-size: 15px; color: var(--text-secondary); font-weight: 300;
-    line-height: 1.6; max-width: 420px;
-}
-.section-label {
-    font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
-    letter-spacing: 0.1em; text-transform: uppercase; padding: 3rem 0 1.5rem;
-}
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1px; background: var(--border);
-    border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 3rem;
-}
-.card {
-    background: var(--card); padding: 1.6rem 1.5rem;
-    display: flex; flex-direction: column; gap: 10px; text-decoration: none;
-    color: inherit; transition: background 0.18s ease; position: relative; overflow: hidden;
-    animation: fadeUp 0.5s ease backwards;
-}
-.grid:first-of-type .card:nth-child(1) { animation-delay: 0.05s; }
-.grid:first-of-type .card:nth-child(2) { animation-delay: 0.1s; }
-.grid:first-of-type .card:nth-child(3) { animation-delay: 0.15s; }
-.grid:first-of-type .card:nth-child(4) { animation-delay: 0.2s; }
-.grid:first-of-type .card:nth-child(5) { animation-delay: 0.25s; }
-.grid:first-of-type .card:nth-child(6) { animation-delay: 0.3s; }
-.grid:last-of-type .card:nth-child(1) { animation-delay: 0.05s; }
-.grid:last-of-type .card:nth-child(2) { animation-delay: 0.1s; }
-.grid:last-of-type .card:nth-child(3) { animation-delay: 0.15s; }
-.grid:last-of-type .card:nth-child(4) { animation-delay: 0.2s; }
-.grid:last-of-type .card:nth-child(5) { animation-delay: 0.25s; }
-.grid:last-of-type .card:nth-child(6) { animation-delay: 0.3s; }
-.grid:last-of-type .card:nth-child(7) { animation-delay: 0.35s; }
-.grid:last-of-type .card:nth-child(8) { animation-delay: 0.4s; }
-.card:hover { background: #212121; }
-.card::after {
-    content: '↗'; position: absolute; top: 1.2rem; right: 1.4rem;
-    font-size: 18px; color: var(--accent); opacity: 0;
-    transform: translate(-4px, 4px); transition: opacity 0.18s ease, transform 0.18s ease;
-}
-.card:hover::after { opacity: 1; transform: translate(0, 0); }
+.wrapper { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
+header.hero { padding: 5rem 0 2.5rem; border-bottom: 1px solid var(--border); animation: fadeUp .5s ease backwards; }
+.tag { display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; }
+.tag::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 1rem; }
+.subtitle { font-size: 15px; color: var(--muted); font-weight: 300; line-height: 1.6; max-width: 440px; }
+
+/* Arama ve filtre */
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 1.6rem 0 .4rem; position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 82%, transparent); }
+.search { position: relative; flex: 1 1 240px; }
+.search input { padding-left: 38px; padding-right: 40px; font-family: var(--sans); font-size: 15px; background: var(--card); }
+.search::before { content: '⌕'; position: absolute; left: 13px; top: 50%; transform: translateY(-52%); color: var(--muted); font-size: 18px; pointer-events: none; }
+.search .kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.search input:focus + .kbd, .search input:not(:placeholder-shown) + .kbd { display: none; }
+.toolbar .chip { font-size: 12px; padding: 7px 13px; }
+
+.section-label { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; padding: 2rem 0 1rem; display: flex; justify-content: space-between; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1rem; box-shadow: var(--shadow); }
+.card { background: var(--card); padding: 1.5rem 1.4rem; display: flex; flex-direction: column; gap: 9px; text-decoration: none; color: inherit; transition: background .18s; position: relative; overflow: hidden; animation: fadeUp .45s ease backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+.card:hover, .card:focus-visible { background: var(--card-hover); }
+.card::after { content: '↗'; position: absolute; top: 1.1rem; right: 1.3rem; font-size: 18px; color: var(--accent); opacity: 0; transform: translate(-4px, 4px); transition: opacity .18s, transform .18s; }
+.card:hover::after { opacity: 1; transform: none; }
 .card-icon { font-size: 28px; line-height: 1; margin-bottom: 4px; }
-.card-title {
-    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
-    color: var(--text-primary); letter-spacing: -0.01em;
-}
-.card-desc {
-    font-size: 13px; color: var(--text-secondary); font-weight: 300; line-height: 1.5;
-}
-.card-tag {
-    font-family: var(--font-mono); font-size: 10px; color: var(--accent);
-    background: var(--accent-dim); border: 1px solid rgba(200, 243, 90, 0.15);
-    padding: 3px 8px; border-radius: 4px; display: inline-block; margin-top: auto; width: fit-content;
-}
-footer {
-    border-top: 1px solid var(--border); padding: 2rem 0 3rem;
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
-}
-.footer-name { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
-.footer-name strong { color: var(--text-primary); font-weight: 700; }
-.github-link {
-    font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
-    text-decoration: none; border: 1px solid var(--border);
-    padding: 6px 14px; border-radius: 6px;
-    transition: border-color 0.15s, color 0.15s; display: flex; align-items: center; gap: 6px;
-}
-.github-link:hover { border-color: var(--border-hover); color: var(--text-primary); }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.card-title { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+.card-desc { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.5; }
+.card-tag { font-family: var(--mono); font-size: 10px; color: var(--accent); background: var(--accent-dim); border: 1px solid var(--accent-line); padding: 3px 8px; border-radius: 4px; margin-top: auto; width: fit-content; }
+.new-badge { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-accent); background: var(--accent-fill); padding: 2px 6px; border-radius: 3px; }
+.card mark { background: var(--accent-dim); color: var(--accent); border-radius: 2px; }
+/* Filtrelenince boş hücre kalmasın diye gizli kartlar ızgaradan çıkar */
+.card[hidden] { display: none; }
+/* Ana sayfada tema düğmesi sayfayla birlikte kayar (yapışkan arama çubuğuyla çakışmasın) */
+.theme-toggle { position: absolute; }
+.empty { text-align: center; color: var(--muted); padding: 3rem 1rem; font-size: 14px; }
+.empty b { color: var(--text); }
+
+.install { display: none; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; background: var(--card); border: 1px solid var(--accent-line); border-radius: 12px; padding: 14px 16px; margin: 1.5rem 0 0; font-size: 13px; color: var(--muted); }
+.install.show { display: flex; }
+.install b { color: var(--text); }
+
+footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 3rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.footer-name { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.footer-name strong { color: var(--text); }
+.github-link { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 6px 14px; border-radius: 6px; transition: border-color .15s, color .15s; display: flex; align-items: center; gap: 6px; }
+.github-link:hover { border-color: var(--border-hover); color: var(--text); }
 </style>
 </head>
 <body>
 <div class="wrapper">
-  <header>
+  <header class="hero">
     <div class="tag">arcahmet.github.io</div>
     <h1>Ahmet<br><span>Arıcı</span></h1>
-    <p class="subtitle">Küçük ama işe yarayan projeler. Oyunlar, araçlar ve daha fazlası.</p>
+    <p class="subtitle">Küçük ama işe yarayan projeler. Oyunlar, IT araçları ve daha fazlası. Hepsi tarayıcında çalışır.</p>
+    <div class="install" id="install">
+      <span>📲 <b>Uygulama olarak kur:</b> ana ekranından aç, internet olmadan da kullan.</span>
+      <button class="btn sm primary" id="installBtn">Kur</button>
+    </div>
   </header>
-  <p class="section-label">// oyunlar</p>
-  <div class="grid">
-    <a class="card" href="tetris.html">
+
+  <div class="toolbar" role="search">
+    <div class="search">
+      <input type="text" id="q" placeholder="Ara: şifre, qr, sudoku…" aria-label="Projelerde ara" autocomplete="off">
+      <span class="kbd">/</span>
+    </div>
+    <div class="chips" id="filters" role="group" aria-label="Kategori">
+      <button class="chip active" data-f="all">Tümü</button>
+      <button class="chip" data-f="oyun">Oyunlar</button>
+      <button class="chip" data-f="arac">Araçlar</button>
+      <button class="chip" data-f="new">Yeni</button>
+    </div>
+  </div>
+
+  <section data-group="oyun">
+    <p class="section-label"><span>// oyunlar</span><span class="cnt" data-cnt="oyun">11</span></p>
+    <div class="grid">
+    <a class="card" href="yilan.html" data-cat="oyun" data-keys="snake yilan klasik arcade" data-added="2026-12-15">
+      <div class="card-icon">🐍</div>
+      <div class="card-title">Yılan</div>
+      <div class="card-desc">Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları.</div>
+      <span class="card-tag">oyun</span>
+    </a>
+    <a class="card" href="hafiza.html" data-cat="oyun" data-keys="memory eslestirme kart hafiza" data-added="2026-12-15">
+      <div class="card-icon">🃏</div>
+      <div class="card-title">Hafıza Kartları</div>
+      <div class="card-desc">Kartları çevir, eşleri bul. Üç zorluk, dört kart teması.</div>
+      <span class="card-tag">oyun</span>
+    </a>
+    <a class="card" href="klavye-hiz.html" data-cat="oyun" data-keys="typing klavye hiz wpm on parmak yazma" data-added="2026-12-15">
+      <div class="card-icon">⌨️</div>
+      <div class="card-title">10 Parmak Hız Testi</div>
+      <div class="card-desc">Türkçe kelimelerle yazma hızı (WPM) ve doğruluk testi.</div>
+      <span class="card-tag">oyun</span>
+    </a>
+    <a class="card" href="xox.html" data-cat="oyun" data-keys="tic tac toe xox iki kisilik" data-added="2026-12-15">
+      <div class="card-icon">❌</div>
+      <div class="card-title">XOX</div>
+      <div class="card-desc">Bilgisayara karşı veya iki kişilik. Zor seviyede bilgisayar yenilmez.</div>
+      <span class="card-tag">oyun</span>
+    </a>
+    <a class="card" href="sayi-oyunlari.html" data-cat="oyun" data-keys="islem hedef sayi tahmin matematik bulmaca" data-added="2026-12-15">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Sayı Oyunları</div>
+      <div class="card-desc">Hedef Sayı: 6 sayıyla hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı bul.</div>
+      <span class="card-tag">oyun</span>
+    </a>
+    <a class="card" href="tetris.html" data-cat="oyun" data-keys="tetris blok arcade retro">
       <div class="card-icon">🟦</div>
       <div class="card-title">Tetris</div>
       <div class="card-desc">Klasik Tetris oyununun retro tarzda browser versiyonu.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="minesweeper.html">
+    <a class="card" href="minesweeper.html" data-cat="oyun" data-keys="mayin tarlasi minesweeper">
       <div class="card-icon">💣</div>
       <div class="card-title">Void Sweeper</div>
       <div class="card-desc">Mayın tarlası; üç zorluk seviyeli, karanlık temalı.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="wordle.html">
+    <a class="card" href="wordle.html" data-cat="oyun" data-keys="wordle kelime bulmaca turkce">
       <div class="card-icon">🟩</div>
       <div class="card-title">Kelime</div>
       <div class="card-desc">Türkçe Wordle — 5 harfli kelimeyi 6 denemede bul.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="sudoku.html">
+    <a class="card" href="sudoku.html" data-cat="oyun" data-keys="sudoku bulmaca yazdir pdf">
       <div class="card-icon">🧩</div>
       <div class="card-title">Sudoku</div>
       <div class="card-desc">Sudoku üretici ve çözücü — dört zorluk seviyesi, yazdırılabilir sayfalar.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="2048.html">
+    <a class="card" href="2048.html" data-cat="oyun" data-keys="2048 kaydir birlestir">
       <div class="card-icon">🔢</div>
       <div class="card-title">2048</div>
-      <div class="card-desc">Klasik kaydır-birleştir oyunu. 2048'e ulaş!</div>
+      <div class="card-desc">Klasik kaydır-birleştir oyunu. 2048&#x27;e ulaş!</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="adam-asmaca.html">
+    <a class="card" href="adam-asmaca.html" data-cat="oyun" data-keys="adam asmaca hangman kelime">
       <div class="card-icon">🪢</div>
       <div class="card-title">Adam Asmaca</div>
       <div class="card-desc">Türkçe kelimelerle klasik adam asmaca oyunu.</div>
       <span class="card-tag">oyun</span>
     </a>
-  </div>
+    </div>
+  </section>
 
-  <p class="section-label">// araçlar</p>
-  <div class="grid">
-    <a class="card" href="dogum-haritasi.html">
-      <div class="card-icon">🪐</div>
-      <div class="card-title">Doğum Haritası</div>
-      <div class="card-desc">Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz.</div>
+  <section data-group="arac">
+    <p class="section-label"><span>// araçlar</span><span class="cnt" data-cnt="arac">12</span></p>
+    <div class="grid">
+    <a class="card" href="qr-kod.html" data-cat="arac" data-keys="qr kod wifi vcard kartvizit karekod" data-added="2026-12-15">
+      <div class="card-icon">📱</div>
+      <div class="card-title">QR Kod Üretici</div>
+      <div class="card-desc">Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="beck-testleri.html">
-      <div class="card-icon">🧠</div>
-      <div class="card-title">Beck Testleri</div>
-      <div class="card-desc">Beck Depresyon ve Anksiyete Envanterleri.</div>
+    <a class="card" href="metin-araclari.html" data-cat="arac" data-keys="base64 url encode json format hash md5 sha256 jwt buyuk kucuk harf satir sirala" data-added="2026-12-15">
+      <div class="card-icon">🔤</div>
+      <div class="card-title">Metin Araçları</div>
+      <div class="card-desc">Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash ve JWT.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="iq-test.html">
-      <div class="card-icon">📐</div>
-      <div class="card-title">IQ Test</div>
-      <div class="card-desc">Görsel mantık sorularından oluşan IQ testi.</div>
+    <a class="card" href="birim-cevirici.html" data-cat="arac" data-keys="birim cevirici mb gb gib mbps bant genisligi indirme suresi" data-added="2026-12-15">
+      <div class="card-icon">🧮</div>
+      <div class="card-title">Birim Çevirici</div>
+      <div class="card-desc">Veri boyutu (MB/GiB), bant genişliği (Mbps/MB/s) ve indirme süresi.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="pomodoro.html">
-      <div class="card-icon">🍅</div>
-      <div class="card-title">Pomodoro</div>
-      <div class="card-desc">Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik.</div>
+    <a class="card" href="tarih-hesaplayici.html" data-cat="arac" data-keys="tarih gun is gunu resmi tatil bayram takvim" data-added="2026-12-15">
+      <div class="card-icon">📅</div>
+      <div class="card-title">Tarih Hesaplayıcı</div>
+      <div class="card-desc">İki tarih arası gün ve iş günü, resmi tatiller, tarihe iş günü ekleme.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="bioritm.html">
-      <div class="card-icon">🌊</div>
-      <div class="card-title">Bioritm</div>
-      <div class="card-desc">Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="renk-paleti.html">
-      <div class="card-icon">🎨</div>
-      <div class="card-title">Renk Paleti</div>
-      <div class="card-desc">Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="sifre-uretici.html">
+    <a class="card" href="sifre-uretici.html" data-cat="arac" data-keys="sifre parola password guvenlik" data-added="2026-12-15">
       <div class="card-icon">🔐</div>
       <div class="card-title">Şifre Üretici</div>
       <div class="card-desc">Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="subnet-hesaplayici.html">
+    <a class="card" href="subnet-hesaplayici.html" data-cat="arac" data-keys="subnet ip cidr ag maske network" data-added="2026-12-15">
       <div class="card-icon">🌐</div>
       <div class="card-title">Subnet Hesaplayıcı</div>
       <div class="card-desc">IPv4 ağ adresi, host aralığı, wildcard, binary görünüm ve alt ağlara bölme.</div>
       <span class="card-tag">araç</span>
     </a>
-  </div>
+    <a class="card" href="pomodoro.html" data-cat="arac" data-keys="pomodoro zamanlayici odak verimlilik">
+      <div class="card-icon">🍅</div>
+      <div class="card-title">Pomodoro</div>
+      <div class="card-desc">Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="renk-paleti.html" data-cat="arac" data-keys="renk palet hex tasarim">
+      <div class="card-icon">🎨</div>
+      <div class="card-title">Renk Paleti</div>
+      <div class="card-desc">Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="dogum-haritasi.html" data-cat="arac" data-keys="astroloji dogum haritasi burc">
+      <div class="card-icon">🪐</div>
+      <div class="card-title">Doğum Haritası</div>
+      <div class="card-desc">Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="beck-testleri.html" data-cat="arac" data-keys="beck depresyon anksiyete test psikoloji">
+      <div class="card-icon">🧠</div>
+      <div class="card-title">Beck Testleri</div>
+      <div class="card-desc">Beck Depresyon ve Anksiyete Envanterleri.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="iq-test.html" data-cat="arac" data-keys="iq zeka test mantik">
+      <div class="card-icon">📐</div>
+      <div class="card-title">IQ Test</div>
+      <div class="card-desc">Görsel mantık sorularından oluşan IQ testi.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="bioritm.html" data-cat="arac" data-keys="bioritm grafik dongu">
+      <div class="card-icon">🌊</div>
+      <div class="card-title">Bioritm</div>
+      <div class="card-desc">Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    </div>
+  </section>
+
+  <div class="empty" id="empty" hidden></div>
+
   <footer>
     <span class="footer-name"><strong>Ahmet Arıcı</strong></span>
-    <a class="github-link" href="https://github.com/arcahmet" target="_blank">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.929.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+    <a class="github-link" href="https://github.com/arcahmet" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.929.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
       github.com/arcahmet
     </a>
   </footer>
 </div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const NEW_DAYS = 30;   // bu kadar gün "Yeni" etiketi gösterilir
+  const cards = [...document.querySelectorAll('.card')];
+  const today = Date.now();
+
+  // ---- "Yeni" etiketi: data-added tarihinden itibaren NEW_DAYS gün ----
+  cards.forEach((c, i) => {
+    c.style.setProperty('--i', i % 12);
+    c._title = c.querySelector('.card-title').textContent;
+    c._desc = c.querySelector('.card-desc').textContent;
+    const added = Date.parse(c.dataset.added || '');
+    c._isNew = !isNaN(added) && (today - added) / 864e5 <= NEW_DAYS;
+    if (c._isNew) c.querySelector('.card-title').insertAdjacentHTML('beforeend', '<span class="new-badge">yeni</span>');
+  });
+  if (!cards.some(c => c._isNew)) document.querySelector('[data-f="new"]').hidden = true;
+
+  // ---- Arama (Türkçe karakter ve büyük/küçük harf duyarsız) ----
+  const norm = s => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
+  // Kelime başından eşleşme: "ip" → "IP adresi" bulunur ama "takip" bulunmaz
+  cards.forEach(c => { c._words = norm(c._title + ' ' + c._desc + ' ' + (c.dataset.keys || '')).split(/[^a-z0-9]+/).filter(Boolean); });
+  const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  function highlight(text, q) {
+    if (!q) return esc(text);
+    const n = norm(text);        // NFD sonrası uzunluk aynı kalır (yalnızca birleşik işaretler silinir)
+    const i = n.indexOf(q);
+    if (i < 0 || n.length !== text.length) return esc(text);
+    return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+  }
+
+  let filter = 'all';
+  function apply() {
+    const raw = $('q').value.trim(), q = norm(raw);
+    const terms = q.split(/\s+/).filter(Boolean);
+    const counts = { oyun: 0, arac: 0 };
+    cards.forEach(c => {
+      const catOk = filter === 'all' || (filter === 'new' ? c._isNew : c.dataset.cat === filter);
+      const show = catOk && terms.every(t => c._words.some(w => w.startsWith(t)));
+      c.hidden = !show;
+      if (show) counts[c.dataset.cat]++;
+      const t = c.querySelector('.card-title'), badge = t.querySelector('.new-badge');
+      t.innerHTML = highlight(c._title, terms[0] || ''); if (badge) t.appendChild(badge);
+    });
+    document.querySelectorAll('section[data-group]').forEach(s => { s.hidden = !counts[s.dataset.group]; });
+    document.querySelectorAll('[data-cnt]').forEach(el => el.textContent = counts[el.dataset.cnt]);
+    const none = !counts.oyun && !counts.arac;
+    $('empty').hidden = !none;
+    if (none) $('empty').innerHTML = `<b>"${esc(raw)}"</b> için sonuç yok.<br>Başka bir kelime dene ya da filtreyi "Tümü" yap.`;
+    const u = new URL(location.href);
+    raw ? u.searchParams.set('q', raw) : u.searchParams.delete('q');
+    filter !== 'all' ? u.searchParams.set('f', filter) : u.searchParams.delete('f');
+    history.replaceState(null, '', u.pathname + u.search);
+  }
+
+  $('q').addEventListener('input', apply);
+  $('q').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $('q').value = ''; apply(); $('q').blur(); }
+    if (e.key === 'Enter') { const first = cards.find(c => !c.hidden); if (first) location.href = first.href; }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+  });
+  document.querySelectorAll('#filters .chip').forEach(ch => ch.onclick = () => {
+    filter = ch.dataset.f;
+    document.querySelectorAll('#filters .chip').forEach(x => x.classList.toggle('active', x === ch));
+    apply();
+  });
+
+  // URL'den durum: ?q=sifre&f=arac
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('q')) $('q').value = sp.get('q');
+  if (sp.get('f')) { const ch = document.querySelector(`#filters .chip[data-f="${sp.get('f')}"]`); if (ch && !ch.hidden) ch.click(); }
+  apply();
+
+  // ---- PWA kurulum düğmesi (Chrome/Edge/Android) ----
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').classList.add('show'); });
+  $('installBtn').onclick = async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice; deferred = null; $('install').classList.remove('show');
+  };
+  window.addEventListener('appinstalled', () => $('install').classList.remove('show'));
+})();
+</script>
 </body>
 </html>

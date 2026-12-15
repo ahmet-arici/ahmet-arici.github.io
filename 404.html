@@ -1,39 +1,56 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>404 — Sayfa bulunamadı</title>
-<meta name="robots" content="noindex">
+<meta name="description" content="Aradığın sayfa bulunamadı.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="404 — Sayfa bulunamadı">
+<meta property="og:description" content="Aradığın sayfa bulunamadı.">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/site.js" defer></script>
+<meta name="robots" content="noindex">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-    background: #0e0e0e; color: #f0ece4;
-    font-family: 'DM Sans', sans-serif;
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    padding: 1.5rem; text-align: center;
-}
-.code {
-    font-family: 'Space Mono', monospace; font-weight: 700;
-    font-size: clamp(5rem, 18vw, 9rem); line-height: 1; letter-spacing: -0.05em;
-}
-.code span { color: #c8f35a; }
-p { color: #888; font-weight: 300; margin: 1.2rem 0 2rem; line-height: 1.6; }
-a {
-    font-family: 'Space Mono', monospace; font-size: 12px; color: #0e0e0e;
-    background: #c8f35a; text-decoration: none; padding: 10px 18px; border-radius: 6px;
-    display: inline-block; transition: opacity 0.15s;
-}
-a:hover { opacity: 0.85; }
+body { display: flex; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; }
+.code { font-family: var(--mono); font-weight: 700; font-size: clamp(5rem, 18vw, 9rem); line-height: 1; letter-spacing: -.05em; }
+.code span { color: var(--accent); }
+p { color: var(--muted); font-weight: 300; margin: 1.2rem 0 2rem; line-height: 1.6; }
+.suggest { margin-top: 1.6rem; font-size: 13px; color: var(--muted); }
+.suggest a { margin: 0 4px; }
 </style>
 </head>
 <body>
 <main>
   <div class="code">4<span>0</span>4</div>
   <p>Aradığın sayfa yok ya da taşınmış olabilir.</p>
-  <a href="/">← Ana sayfaya dön</a>
+  <a class="btn primary" href="/">← Ana sayfaya dön</a>
+  <div class="suggest" id="suggest"></div>
 </main>
+<script>
+  // Adres bir proje adına benziyorsa ana sayfada aratmayı öner
+  (function () {
+    var slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').trim();
+    if (slug && slug.length < 40) {
+      var a = document.createElement('a'); a.href = '/?q=' + encodeURIComponent(slug); a.textContent = '"' + slug + '"';
+      var s = document.getElementById('suggest'); s.append('Ana sayfada ara: ', a);
+    }
+  })();
+</script>
 </body>
 </html>
