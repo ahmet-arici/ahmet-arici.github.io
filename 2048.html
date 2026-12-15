@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>2048</title>
+<meta name="description" content="Klasik kaydır ve birleştir oyunu. Karoları birleştir, 2048&#x27;e ulaş.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://arcahmet.github.io/2048.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="2048 — Ahmet Arıcı">
+<meta property="og:description" content="Klasik kaydır ve birleştir oyunu. Karoları birleştir, 2048&#x27;e ulaş.">
+<meta property="og:url" content="https://arcahmet.github.io/2048.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -394,5 +408,15 @@ window.addEventListener('resize', () => {
     resizeTimer = setTimeout(render, 100);
 });
 </script>
+<!-- ahm-home: ana sayfa butonu -->
+<a href="./" class="ahm-home" aria-label="Ana sayfaya dön">&larr; ana sayfa</a>
+<style>
+.ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;
+letter-spacing:.04em;color:#f0ece4;background:rgba(14,14,14,.82);border:1px solid #2a2a2a;border-radius:6px;
+padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;
+-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}
+@media print{.ahm-home{display:none}}
+</style>
 </body>
 </html>
