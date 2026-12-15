@@ -27,6 +27,8 @@ Her proje tek bir HTML dosyasıdır. Kurulum, derleme veya sunucu gerekmez. Dosy
 | [Pomodoro](https://arcahmet.github.io/pomodoro.html) | Odaklanma zamanlayıcısı, görev listesi ve istatistik |
 | [Bioritm](https://arcahmet.github.io/bioritm.html) | Fiziksel, duygusal ve zihinsel döngü grafiği |
 | [Renk Paleti](https://arcahmet.github.io/renk-paleti.html) | 5 farklı modda palet oluştur, hex kodlarını kopyala |
+| [Şifre Üretici](https://arcahmet.github.io/sifre-uretici.html) | Güçlü şifre ve parola cümlesi üretici, entropi ve kırılma süresi |
+| [Subnet Hesaplayıcı](https://arcahmet.github.io/subnet-hesaplayici.html) | IPv4 subnet hesabı, binary görünüm, alt ağlara bölme |
 
 > **Not:** Beck testleri ve IQ testi yalnızca bilgi amaçlıdır; tıbbi veya psikolojik teşhis yerine geçmez.
 

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Şifre Üretici — Ahmet Arıcı</title>
+<meta name="description" content="Güçlü ve rastgele şifre ile parola cümlesi üretici. Her şey tarayıcında üretilir, hiçbir şey sunucuya gönderilmez.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://arcahmet.github.io/sifre-uretici.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Şifre Üretici — Ahmet Arıcı">
+<meta property="og:description" content="Güçlü ve rastgele şifre ile parola cümlesi üretici. Her şey tarayıcında üretilir, hiçbir şey sunucuya gönderilmez.">
+<meta property="og:url" content="https://arcahmet.github.io/sifre-uretici.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --bg: #0e0e0e; --surface: #161616; --card: #1c1c1c;
+    --border: #2a2a2a; --border-hover: #3f3f3f;
+    --text: #f0ece4; --muted: #888; --accent: #c8f35a;
+    --accent-dim: rgba(200, 243, 90, 0.08);
+    --red: #ff6b6b; --orange: #f0a500; --green: #4ecca3;
+    --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; padding: 0 1.25rem 4rem; }
+.wrap { max-width: 720px; margin: 0 auto; }
+header { padding: 4.5rem 0 2rem; }
+.tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; }
+h1 { font-family: var(--mono); font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.03em; line-height: 1.1; }
+h1 span { color: var(--accent); }
+.sub { color: var(--muted); font-weight: 300; margin-top: .8rem; line-height: 1.6; font-size: 15px; }
+.privacy { display: inline-flex; gap: 8px; align-items: center; margin-top: 1.2rem; font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
+
+.tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 1rem; width: fit-content; }
+.tab { font-family: var(--mono); font-size: 12px; background: none; border: 0; color: var(--muted); padding: 8px 14px; border-radius: 7px; cursor: pointer; }
+.tab.active { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--border); }
+
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem; }
+.output { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 14px 14px 18px; }
+.pw { flex: 1; font-family: var(--mono); font-size: clamp(15px, 3.4vw, 20px); word-break: break-all; line-height: 1.45; min-height: 1.45em; user-select: all; }
+.pw .d { color: #7cc7ff; } .pw .s { color: var(--orange); }
+.icon-btn { flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; width: 40px; height: 40px; cursor: pointer; font-size: 17px; display: grid; place-items: center; transition: border-color .15s, color .15s; }
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.meter { margin-top: 14px; }
+.meter-bar { height: 6px; background: var(--surface); border-radius: 99px; overflow: hidden; }
+.meter-fill { height: 100%; width: 0; border-radius: 99px; transition: width .25s, background .25s; }
+.meter-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.meter-info b { color: var(--text); font-weight: 700; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.row:first-child { border-top: 0; padding-top: 0; }
+.row label, .row .lbl { font-size: 14px; }
+.row small { display: block; color: var(--muted); font-size: 12px; font-weight: 300; margin-top: 2px; }
+.len-wrap { display: flex; align-items: center; gap: 12px; flex: 1; justify-content: flex-end; }
+input[type=range] { flex: 1; max-width: 300px; accent-color: var(--accent); }
+.num { font-family: var(--mono); font-size: 14px; width: 64px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; text-align: center; }
+select.num { width: auto; text-align: left; }
+
+.switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; cursor: pointer; transition: background .15s; }
+.switch span::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: var(--muted); border-radius: 50%; transition: transform .15s, background .15s; }
+.switch input:checked + span { background: var(--accent-dim); border-color: rgba(200,243,90,.4); }
+.switch input:checked + span::before { transform: translateX(18px); background: var(--accent); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font-family: var(--mono); font-size: 12px; font-weight: 700; border-radius: 8px; padding: 11px 18px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: opacity .15s, border-color .15s; }
+.btn:hover { border-color: var(--border-hover); }
+.btn.primary { background: var(--accent); color: #0e0e0e; border-color: var(--accent); }
+.btn.primary:hover { opacity: .88; }
+
+.list { list-style: none; margin-top: 1rem; display: none; }
+.list.show { display: block; }
+.list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.list .pw { font-size: 14px; }
+.list .icon-btn { width: 32px; height: 32px; font-size: 14px; }
+
+.warn { font-size: 12px; color: var(--orange); margin-top: 10px; display: none; }
+.warn.show { display: block; }
+
+.tips { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.tips h2 { font-family: var(--mono); font-size: 12px; color: var(--text); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; }
+.tips ul { padding-left: 1.1rem; }
+.tips li::marker { color: var(--accent); }
+.tips code { font-family: var(--mono); font-size: 12px; color: var(--text); background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--accent); color: #0e0e0e; font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 10px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">// araç</div>
+    <h1>Şifre <span>Üretici</span></h1>
+    <p class="sub">Rastgele şifre ya da akılda kalan parola cümlesi üret. Gücünü ve tahmini kırılma süresini gör.</p>
+    <div class="privacy">🔒 Şifreler tarayıcında üretilir. Hiçbir yere gönderilmez ve kaydedilmez.</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-mode="password" role="tab" aria-selected="true">Şifre</button>
+    <button class="tab" data-mode="passphrase" role="tab" aria-selected="false">Parola cümlesi</button>
+  </div>
+
+  <section class="panel">
+    <div class="output">
+      <div class="pw" id="pw" aria-live="polite"></div>
+      <button class="icon-btn" id="regen" title="Yeniden üret (R)" aria-label="Yeniden üret">↻</button>
+      <button class="icon-btn" id="copy" title="Kopyala (C)" aria-label="Kopyala">⧉</button>
+    </div>
+    <div class="meter">
+      <div class="meter-bar"><div class="meter-fill" id="fill"></div></div>
+      <div class="meter-info">
+        <span>Güç: <b id="label">—</b></span>
+        <span>Entropi: <b id="bits">—</b> bit</span>
+        <span>Kırılma süresi: <b id="crack">—</b></span>
+      </div>
+    </div>
+    <div class="warn" id="warn"></div>
+  </section>
+
+  <!-- Şifre ayarları -->
+  <section class="panel" id="opts-password">
+    <div class="row">
+      <span class="lbl">Uzunluk</span>
+      <div class="len-wrap">
+        <input type="range" id="len" min="4" max="64" value="16" aria-label="Uzunluk">
+        <input type="number" class="num" id="lenNum" min="4" max="128" value="16" aria-label="Uzunluk sayısı">
+      </div>
+    </div>
+    <div class="row"><label for="upper">Büyük harf <small>A–Z</small></label><label class="switch"><input type="checkbox" id="upper" checked><span></span></label></div>
+    <div class="row"><label for="lower">Küçük harf <small>a–z</small></label><label class="switch"><input type="checkbox" id="lower" checked><span></span></label></div>
+    <div class="row"><label for="digits">Rakam <small>0–9</small></label><label class="switch"><input type="checkbox" id="digits" checked><span></span></label></div>
+    <div class="row"><label for="symbols">Sembol <small id="symHint"></small></label><label class="switch"><input type="checkbox" id="symbols" checked><span></span></label></div>
+    <div class="row"><label for="noAmb">Benzer karakterleri çıkar <small>I l 1 O 0 o gibi karışabilen karakterler. Şifreyi telefonda okuyup yazdırırken işe yarar.</small></label><label class="switch"><input type="checkbox" id="noAmb"><span></span></label></div>
+  </section>
+
+  <!-- Parola cümlesi ayarları -->
+  <section class="panel" id="opts-passphrase" hidden>
+    <div class="row">
+      <span class="lbl">Kelime sayısı</span>
+      <div class="len-wrap">
+        <input type="range" id="words" min="3" max="10" value="6" aria-label="Kelime sayısı">
+        <input type="number" class="num" id="wordsNum" min="3" max="10" value="6" aria-label="Kelime sayısı">
+      </div>
+    </div>
+    <div class="row">
+      <label for="sep">Ayraç</label>
+      <select class="num" id="sep">
+        <option value="-">tire  ( - )</option>
+        <option value=".">nokta  ( . )</option>
+        <option value="_">alt çizgi  ( _ )</option>
+        <option value=" ">boşluk</option>
+        <option value="">yok</option>
+      </select>
+    </div>
+    <div class="row"><label for="cap">İlk harfleri büyük yap <small>Çoğu şifre kuralı büyük harf ister</small></label><label class="switch"><input type="checkbox" id="cap" checked><span></span></label></div>
+    <div class="row"><label for="addNum">Sona sayı ekle <small>Çoğu şifre kuralı rakam ister (00–99)</small></label><label class="switch"><input type="checkbox" id="addNum" checked><span></span></label></div>
+  </section>
+
+  <section class="panel">
+    <div class="actions">
+      <button class="btn primary" id="gen">Yeni üret</button>
+      <button class="btn" id="bulk">10 tane üret</button>
+    </div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section class="panel tips">
+    <h2>İpuçları</h2>
+    <ul>
+      <li><b>Uzunluk, karmaşıklıktan daha önemlidir.</b> 20 karakterlik küçük harfli bir şifre, 8 karakterlik karışık bir şifreden çok daha güçlüdür.</li>
+      <li><b>Parola cümlesi</b> ezberlemesi kolay şifreler için idealdir: Windows oturumu, BitLocker, şifre yöneticisinin ana şifresi gibi.</li>
+      <li>Kelime listesi bilerek <b>Türkçe karakter içermez</b> (ç, ğ, ı, ö, ş, ü). Bu sayede şifre, İngilizce klavyede, BIOS ekranında veya uzak masaüstünde sorunsuz yazılır.</li>
+      <li>Semboller arasında tırnak, ters bölü (<code>\</code>) ve boşluk yoktur. Bu karakterler komut satırında, CSV dosyalarında ve bazı eski sistemlerde sorun çıkarır.</li>
+      <li>Kırılma süresi, saniyede 10 milyar deneme yapan bir saldırganı varsayar (hızlı bir hash'e karşı güçlü bir GPU sistemi). Gerçek süre, sistemin şifreyi nasıl sakladığına bağlıdır.</li>
+      <li>Aynı şifreyi birden fazla yerde kullanma. Bir şifre yöneticisi kullan (Bitwarden, KeePass, 1Password gibi).</li>
+    </ul>
+  </section>
+</div>
+
+<div class="toast" id="toast">Kopyalandı</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  // ---- Karakter kümeleri ----
+  const SETS = {
+    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    lower: 'abcdefghijklmnopqrstuvwxyz',
+    digits: '0123456789',
+    symbols: '!@#$%^&*()-_=+[]{};:,.?/'
+  };
+  const AMBIGUOUS = new Set('Il1O0o|');
+  $('symHint').textContent = SETS.symbols.split('').join(' ');
+
+  // ---- Kelime listesi (Türkçe karakter içermez) ----
+  const WORDS = [...new Set(`
+    abide abla acele adalet adam adres agac ahenk ahize ajanda akasya akil akim akrep akrobat aksam aktor alan alarm
+    albatros albay alet alev algi alis alkis alpaka altay altin ambar amca amele ana anahtar anason anlam anne anten
+    antika apartman araba arena argo arma armoni armut arpa arsa arslan asansor asil asker asma aspirin atama atlas
+    atlet avize avlu avuc ayak ayna ayran aysberg ayva azim bacak badem bagaj bahar bahce bakan bakir bakla balik
+    balina balkon balta bamya banka bant baraj barak bardak baret barikat baris basamak baston batarya batik bavul
+    bayrak bayram bebe bebek beden bekar belge benzin beste beton beyaz bezelye biber bidon bilardo bilet bilgi bilye
+    bina birlik bisiklet bitki blok bocek bodrum bolero bonus borsa bostan boya boyut bozkir broker buhar buket
+    bulmaca bulut bulvar burak burun buzdolabi buzul cacik cadde cadi cam cambaz cami canavar canta cebir cefa cehalet
+    ceket cemre cennet cenup cesaret cetin cevap cevher ceviz ceylan cicek cihaz cilek cilt cips cisim cizgi cuma
+    cumhur cumle cuzdan dag daire dalga dalgic dama damat damga damla dana dantel davul dede defne defter dekor demir
+    deneme denge deniz dere dergi derin destan destek dev devir devlet devre diken dilek dinamo diploma direk dizel
+    doga doktor dolap dolar dolma domates domino donanma dondurma doruk dost dosya dudak duman dumen durak durum duvar
+    duygu ebat ecza efendi efsane egzoz ehliyet ejder ekim ekip ekmek eksen elbise elek elma elmas emek emir emlak
+    ender enerji engel enginar enstitu erik erkek erzak eser esinti esmer esnaf etek etiket evrak evren eyalet ezgi
+    fabrika fakir falez fanus fasulye fatura fener feribot ferman fidan fidanlik fikir filiz film firin fiyat fiyort
+    fizik flama flamingo fok forma fosil fotograf fren fuar futbol galeri galip gamze garaj gardiyan gazete gazoz gece
+    gelecek gelin gemi gemici genel gezgin gezi gida gine gitar giysi gizem gobek gofret gol golet gondol gonul gorev
+    gramer granit gravur grup gulet gunes gurbet gurur haber hafiza hakem hakim hala halat halay hali hamak hamam
+    hamsi hamur hangar hardal hareket harita hasat hasret hatira hava hayal hayvan hazine hazir hece hedef hekim
+    helikopter helva hendek hesap heves hikaye hilal hindi hisar hobi horon horoz hukuk humus huzur ihlamur ikindi
+    ikiz iklim ilac ilham ilke imam imza inci inek irade irmak isabet isim iskele ispanak istasyon iyot izci izmarit
+    izole jaguar jandarma jeton jilet jimnastik joker jokey jurnal kabak kabin kablo kadeh kadife kafes kagit kahve
+    kaju kale kalem kalibre kalkan kalori kamera kamp kanal kanat kanepe kantar kanun kapi kaplan kapsul karamel
+    karanfil kardes karga karides karinca karpuz kartal karton kasa kasaba kaset kasik kavak kavanoz kavram kavun kaya
+    kayik kayisi kazan kebap kedi kekik keklik kelebek keman kemer kemik kenar kepenk kerpic kervan kestane keten
+    kibrit kiler kilim kilit kimlik kimya kiraz kirpi kitap kitle klasor klavye koala kobra kokteyl koltuk kolye
+    komedi kompas konak konser kontrol kopru korkuluk korner korsan kostum kova koza kraker kral krater kredi kristal
+    kulak kule kumanda kumbara kumru kumsal kupa kurabiye kurdele kutup kuyruk kuzey labirent lahana lakap laktoz lale
+    lamba lavanta lazer leblebi legen lens leopar levha lezzet lider liman limon liste lokanta lokomotif lokum lotus
+    lunapark mabet macera madalya madde maden magara mahalle makale makas makine mama manav manda mandal mandalina
+    mantar manzara marka marmelat marul masa masal masraf matbaa mavi mavna maydanoz mayonez mazot mecmua medya mekan
+    mektup melodi memur menekse mera mercan merdiven merkez mermer mesafe meslek metin metro mevsim meydan meyve mezun
+    mihrap mikrop millet mimar minder mineral misafir misket mobilya model motor mozaik mucize muhtar mumya musluk
+    mutfak muz nabiz nakis nalbant nane nazar nefes nehir neon nesil nilufer nisan nohut nokta nostalji notalar numara
+    nutuk obje ocak oda odun ofis okul okyanus olimpiyat onur opera orkestra orkide orman ortak otel otobus otoyol ova
+    oyun oyuncak ozan paket palamut palmiye palto pamuk pancar pandomim panik pansiyon panter pantolon papagan papatya
+    parfum park parsel pasaport pasta patates paten patika pazar pedal pekmez pelikan pelin pencere penguen pense
+    perde peri peron petek piknik pilav pilot pinar pipet pire pirinc pirlanta pirzola piyano plaj plaka planet
+    plastik portakal poster pudra pusula puzzle radyo rafadan rakam raket randevu rapor rasat rastgele recete rehber
+    rekor renk resim ressam rota rozet rulo rutin ruzgar saat sabah saban sabir sabun sadaka safari sahil sakal saksi
+    salata salep salkim salon sanayi sandal sandik sapka saray sardalya sarki sarmal satranc sauna sayac sayfa sazan
+    sebze sefer sehir sehpa sekreter semaver senfoni sepet sepya serbest sergi serin servis sevgi sezon sifon sihir
+    silgi simge simit sincap sinema sinyal sirke sirket sistem soba sofor sofra sokak somun sonbahar sorun sosis
+    soylem spiker sporcu stadyum sucuk sulu supurge suret sutun tabak tabela tablet tablo tahin tahta takim taksi
+    takvim talep tamir tandir tango tarak tarcin tarih tarla tasarim tatil tavan tavla tavsan tavuk taze tebrik tefek
+    tekel tekne telefon teleskop temel tempo tencere tenis teori tepe tepsi teras terazi terzi tesis tespit tezgah
+    tilki timsah tirpan tiyatro tohum toka tombala toprak topuk torba toros tost trafik tramvay tren tribun tropik
+    tugay tulum tunel turna turp turuncu tuzluk ucak ucuz ulke umut uygar uyum uzay uzman vadi vagon vakit vali valiz
+    vanilya vapur varil varlik vatan vazife vazo vecize vergi vezir vida video villa vinc vitamin vitrin volkan
+    yabanci yamac yaman yanak yanit yapboz yaprak yarasa yarimada yarisma yasemin yastik yatak yavru yayla yaz yazar
+    yazilim yedek yelek yelken yemek yemin yenge yengec yerel yesil yildiz yiyecek yogurt yokus yolcu yolculuk yonca
+    yosun yular yumak yunus yurt yuva yuzme zafer zaman zambak zar zebra zemin zengin zerre zeybek zeytin zihin zil
+    zimba zincir zindan zirh zirve zula zurna
+  `.trim().split(/\s+/))];
+
+  // ---- Güvenli rastgele sayı (sapmasız) ----
+  const buf = new Uint32Array(1);
+  function randInt(n) {
+    const limit = Math.floor(0x100000000 / n) * n;
+    let x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+    return x % n;
+  }
+
+  // ---- Durum ----
+  let mode = 'password';
+  const opt = id => $(id).checked;
+
+  function activeSets() {
+    const out = [];
+    for (const k of ['upper', 'lower', 'digits', 'symbols']) {
+      if (!opt(k)) continue;
+      let s = SETS[k];
+      if (opt('noAmb')) s = [...s].filter(c => !AMBIGUOUS.has(c)).join('');
+      out.push(s);
+    }
+    return out;
+  }
+
+  function makePassword() {
+    const sets = activeSets();
+    const len = clamp(+$('lenNum').value || 16, 4, 128);
+    if (!sets.length) return { text: '', bits: 0, warn: 'En az bir karakter türü seç.' };
+    const pool = sets.join('');
+    let pw;
+    // Seçilen her türden en az bir karakter olana kadar yeniden üret (dağılım eşit kalır)
+    do {
+      pw = '';
+      for (let i = 0; i < len; i++) pw += pool[randInt(pool.length)];
+    } while (len >= sets.length && !sets.every(s => [...pw].some(c => s.includes(c))));
+    return { text: pw, bits: len * Math.log2(pool.length), warn: len < 12 ? '12 karakterden kısa şifreler önerilmez.' : '' };
+  }
+
+  function makePassphrase() {
+    const n = clamp(+$('wordsNum').value || 6, 3, 10);
+    const words = [];
+    for (let i = 0; i < n; i++) {
+      let w = WORDS[randInt(WORDS.length)];
+      if (opt('cap')) w = w[0].toUpperCase() + w.slice(1);
+      words.push(w);
+    }
+    let text = words.join($('sep').value);
+    let bits = n * Math.log2(WORDS.length);
+    if (opt('addNum')) { text += $('sep').value + String(randInt(100)).padStart(2, '0'); bits += Math.log2(100); }
+    return { text, bits, warn: n < 5 ? '5 kelimeden az önerilmez. Önerilen: en az 6 kelime.' : '' };
+  }
+
+  const generate = () => mode === 'password' ? makePassword() : makePassphrase();
+
+  // ---- Gösterim ----
+  function esc(c) { return c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c; }
+  function colorize(text) {
+    if (mode !== 'password') return text.replace(/[<>&]/g, esc);
+    return [...text].map(c => /\d/.test(c) ? `<span class="d">${c}</span>`
+      : SETS.symbols.includes(c) ? `<span class="s">${esc(c)}</span>` : c).join('');
+  }
+
+  function strength(bits) {
+    if (bits < 40) return ['Çok zayıf', 'var(--red)', 15];
+    if (bits < 60) return ['Zayıf', 'var(--orange)', 35];
+    if (bits < 80) return ['İyi', '#d4d45a', 60];
+    if (bits < 100) return ['Güçlü', 'var(--accent)', 82];
+    return ['Çok güçlü', 'var(--green)', 100];
+  }
+
+  function crackTime(bits) {
+    // Ortalama: arama uzayının yarısı, saniyede 1e10 deneme
+    const sec = Math.pow(2, bits - 1) / 1e10;
+    if (sec < 1) return 'anında';
+    const units = [['yüzyıl', 3.156e9], ['yıl', 3.156e7], ['gün', 86400], ['saat', 3600], ['dakika', 60], ['saniye', 1]];
+    for (const [name, s] of units) {
+      if (sec >= s) {
+        const v = sec / s;
+        if (name === 'yüzyıl' && v >= 1e6) return 'milyonlarca yüzyıldan fazla';
+        return Math.round(v).toLocaleString('tr-TR') + ' ' + name;
+      }
+    }
+  }
+
+  let current = '';
+  function render() {
+    const r = generate();
+    current = r.text;
+    $('pw').innerHTML = r.text ? colorize(r.text) : '<span style="color:var(--muted)">—</span>';
+    const [label, color, pct] = r.text ? strength(r.bits) : ['—', 'transparent', 0];
+    $('label').textContent = label; $('label').style.color = color;
+    $('fill').style.width = pct + '%'; $('fill').style.background = color;
+    $('bits').textContent = r.text ? Math.round(r.bits) : '—';
+    $('crack').textContent = r.text ? crackTime(r.bits) : '—';
+    $('warn').textContent = r.warn; $('warn').classList.toggle('show', !!r.warn);
+    saveSettings();
+  }
+
+  function renderBulk() {
+    const ul = $('list'); ul.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const { text } = generate();
+      if (!text) break;
+      const li = document.createElement('li');
+      const d = document.createElement('div'); d.className = 'pw'; d.innerHTML = colorize(text);
+      const b = document.createElement('button'); b.className = 'icon-btn'; b.textContent = '⧉';
+      b.title = 'Kopyala'; b.setAttribute('aria-label', 'Kopyala');
+      b.onclick = () => copy(text);
+      li.append(d, b); ul.append(li);
+    }
+    ul.classList.add('show');
+  }
+
+  // ---- Kopyalama ----
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1400);
+  }
+  async function copy(text) {
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    toast('Kopyalandı');
+  }
+
+  // ---- Ayarlar (şifreler değil, sadece seçenekler kaydedilir) ----
+  const KEY = 'sifre-uretici-ayarlar';
+  const FIELDS = ['upper', 'lower', 'digits', 'symbols', 'noAmb', 'cap', 'addNum'];
+  function saveSettings() {
+    try {
+      const s = { mode, len: $('lenNum').value, words: $('wordsNum').value, sep: $('sep').value };
+      FIELDS.forEach(f => s[f] = $(f).checked);
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch {}
+  }
+  function loadSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return;
+      FIELDS.forEach(f => { if (typeof s[f] === 'boolean') $(f).checked = s[f]; });
+      if (s.len) syncLen(s.len); if (s.words) syncWords(s.words);
+      if (s.sep !== undefined) $('sep').value = s.sep;
+      if (s.mode) setMode(s.mode, false);
+    } catch {}
+  }
+
+  // ---- Olaylar ----
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, Math.round(v)));
+  function syncLen(v) { v = clamp(+v || 16, 4, 128); $('lenNum').value = v; $('len').value = Math.min(v, 64); }
+  function syncWords(v) { v = clamp(+v || 6, 3, 10); $('wordsNum').value = v; $('words').value = v; }
+
+  function setMode(m, rerender = true) {
+    mode = m;
+    document.querySelectorAll('.tab').forEach(t => {
+      const on = t.dataset.mode === m; t.classList.toggle('active', on); t.setAttribute('aria-selected', on);
+    });
+    $('opts-password').hidden = m !== 'password';
+    $('opts-passphrase').hidden = m !== 'passphrase';
+    $('list').classList.remove('show');
+    if (rerender) render();
+  }
+
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(t.dataset.mode));
+  $('len').oninput = e => { syncLen(e.target.value); render(); };
+  $('lenNum').onchange = e => { syncLen(e.target.value); render(); };
+  $('words').oninput = e => { syncWords(e.target.value); render(); };
+  $('wordsNum').onchange = e => { syncWords(e.target.value); render(); };
+  [...FIELDS, 'sep'].forEach(f => $(f).onchange = render);
+  $('regen').onclick = render; $('gen').onclick = render;
+  $('copy').onclick = () => copy(current);
+  $('bulk').onclick = renderBulk;
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'r' || e.key === 'R') render();
+    if (e.key === 'c' || e.key === 'C') copy(current);
+  });
+
+  loadSettings();
+  render();
+  window.__wordCount = WORDS.length; // test için
+})();
+</script>
+
+<!-- ahm-home: ana sayfa butonu -->
+<a href="./" class="ahm-home" aria-label="Ana sayfaya dön">&larr; ana sayfa</a>
+<style>
+.ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;
+letter-spacing:.04em;color:#f0ece4;background:rgba(14,14,14,.82);border:1px solid #2a2a2a;border-radius:6px;
+padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;
+-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}
+@media print{.ahm-home{display:none}}
+</style>
+</body>
+</html>
