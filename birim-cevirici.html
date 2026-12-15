@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birim Çevirici — Ahmet Arıcı</title>
+<meta name="description" content="Veri boyutu (MB, GB, GiB), bant genişliği (Mbps, MB/s) ve indirme süresi hesaplayıcı. 1 TB disk neden 931 GB görünür?">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/birim-cevirici.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Birim Çevirici — Ahmet Arıcı">
+<meta property="og:description" content="Veri boyutu (MB, GB, GiB), bant genişliği (Mbps, MB/s) ve indirme süresi hesaplayıcı. 1 TB disk neden 931 GB görünür?">
+<meta property="og:url" content="https://arcahmet.github.io/birim-cevirici.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.conv { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.conv .field:first-child { flex: 1 1 180px; }
+.conv select { width: auto; min-width: 130px; }
+.conv input { font-size: 18px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+.cols .h2 { margin-bottom: .6rem; }
+table.list td.v { text-align: right; color: var(--text); }
+table.list td.u { color: var(--muted); }
+table.list tr.src td { color: var(--accent); }
+table.list tr { cursor: pointer; }
+.big { font-family: var(--mono); font-size: clamp(24px, 6vw, 34px); font-weight: 700; color: var(--accent); line-height: 1.2; }
+.big-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+.result-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 1rem; }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row input[type=range] { flex: 1; }
+.slider-row output { font-family: var(--mono); font-size: 13px; min-width: 42px; text-align: right; }
+.quick { margin-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>Birim <span>Çevirici</span></h1>
+    <p class="sub">Veri boyutu, bant genişliği ve indirme süresi hesapla. MB ile MiB arasındaki farkı ve internet hızının gerçekte ne anlama geldiğini gör.</p>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-sec="size">Veri boyutu</button>
+    <button class="tab" data-sec="speed">Bant genişliği</button>
+    <button class="tab" data-sec="time">İndirme süresi</button>
+  </div>
+
+  <!-- ===== Veri boyutu ===== -->
+  <section data-sec="size">
+    <div class="panel">
+      <div class="conv">
+        <div class="field"><label for="sizeVal">Değer</label><input type="text" id="sizeVal" value="1" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="sizeUnit">Birim</label><select id="sizeUnit"></select></div>
+      </div>
+      <div class="err" id="sizeErr"></div>
+      <div class="cols">
+        <div><div class="h2">Ondalık (1000) — disk üreticileri, macOS</div><div class="tbl-wrap"><table class="list" id="sizeDec"></table></div></div>
+        <div><div class="h2">İkili (1024) — Windows, RAM</div><div class="tbl-wrap"><table class="list" id="sizeBin"></table></div></div>
+      </div>
+      <p class="hint">Bir satıra tıklarsan değer kopyalanır.</p>
+    </div>
+    <div class="panel">
+      <h2>Disk neden küçük görünüyor?</h2>
+      <div class="conv">
+        <div class="field"><label for="diskVal">Kutudaki kapasite</label><input type="text" id="diskVal" value="1" inputmode="decimal"></div>
+        <div class="field"><label for="diskUnit">Birim</label><select id="diskUnit"><option value="1e9">GB</option><option value="1e12" selected>TB</option></select></div>
+      </div>
+      <div class="result-box">
+        <div class="big" id="diskOut"></div>
+        <div class="big-sub" id="diskSub"></div>
+      </div>
+      <p class="hint">Disk üreticileri 1 TB = 1.000.000.000.000 bayt kabul eder. Windows ise 1024'ün katlarıyla hesaplar ama yine de "GB" yazar (aslında GiB). Arada kayıp yok, sadece hesaplama biçimi farklı. Biçimlendirme ve kurtarma bölümü de birkaç GB yer kaplar.</p>
+    </div>
+  </section>
+
+  <!-- ===== Bant genişliği ===== -->
+  <section data-sec="speed" hidden>
+    <div class="panel">
+      <div class="conv">
+        <div class="field"><label for="spdVal">Değer</label><input type="text" id="spdVal" value="100" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="spdUnit">Birim</label><select id="spdUnit"></select></div>
+      </div>
+      <div class="err" id="spdErr"></div>
+      <div class="cols">
+        <div><div class="h2">Bit / saniye — internet ve ağ hızı</div><div class="tbl-wrap"><table class="list" id="spdBit"></table></div></div>
+        <div><div class="h2">Bayt / saniye — indirme göstergeleri</div><div class="tbl-wrap"><table class="list" id="spdByte"></table></div></div>
+      </div>
+    </div>
+    <div class="panel tips">
+      <h2>Bilmen gerekenler</h2>
+      <ul>
+        <li><b>Mbps ≠ MB/s.</b> İnternet paketleri <b>bit</b> (küçük b) ile satılır, tarayıcılar ve Steam gibi programlar ise <b>bayt</b> (büyük B) gösterir. 1 bayt = 8 bit, yani 100 Mbps bağlantı en fazla ~12,5 MB/s indirir.</li>
+        <li>Gerçek hız protokol ek yükü (TCP/IP, şifreleme) yüzünden genelde %5–10 daha düşüktür.</li>
+        <li>Wi-Fi'da "bağlantı hızı" (örn. 866 Mbps) teorik değerdir. Gerçek aktarım genelde bunun yarısı veya daha azıdır.</li>
+        <li>1 Gbps kablolu ağda dosya kopyalama hızı pratikte ~110–118 MB/s civarındadır.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== İndirme süresi ===== -->
+  <section data-sec="time" hidden>
+    <div class="panel">
+      <div class="chips" id="timeMode" style="margin-bottom:1rem">
+        <button class="chip active" data-m="dur">Süreyi hesapla</button>
+        <button class="chip" data-m="need">Gereken hızı hesapla</button>
+      </div>
+      <div class="conv">
+        <div class="field"><label for="tSize">Dosya boyutu</label><input type="text" id="tSize" value="4,7" inputmode="decimal"></div>
+        <div class="field"><label for="tSizeU">Birim</label><select id="tSizeU"></select></div>
+      </div>
+      <div class="conv" id="durInputs" style="margin-top:10px">
+        <div class="field"><label for="tSpd">Bağlantı hızı</label><input type="text" id="tSpd" value="100" inputmode="decimal"></div>
+        <div class="field"><label for="tSpdU">Birim</label><select id="tSpdU"></select></div>
+      </div>
+      <div class="conv" id="needInputs" style="margin-top:10px" hidden>
+        <div class="field"><label for="tH">Saat</label><input type="text" id="tH" value="0" inputmode="numeric"></div>
+        <div class="field"><label for="tM">Dakika</label><input type="text" id="tM" value="10" inputmode="numeric"></div>
+        <div class="field"><label for="tS">Saniye</label><input type="text" id="tS" value="0" inputmode="numeric"></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="ovh">Ek yük / verim kaybı</label>
+        <div class="slider-row"><input type="range" id="ovh" min="0" max="50" value="10"><output id="ovhOut">%10</output></div>
+      </div>
+      <div class="err" id="tErr"></div>
+      <div class="result-box">
+        <div class="big" id="tOut"></div>
+        <div class="big-sub" id="tSub"></div>
+      </div>
+      <div class="quick">
+        <div class="h2">Farklı hızlarda bu dosya</div>
+        <div class="tbl-wrap"><table class="list" id="tTbl"></table></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const TR = 'tr-TR';
+
+  // ---- Birimler (bayt ve bit/saniye cinsinden) ----
+  const SIZE_DEC = [['bit', 1 / 8], ['B', 1], ['KB', 1e3], ['MB', 1e6], ['GB', 1e9], ['TB', 1e12], ['PB', 1e15]];
+  const SIZE_BIN = [['KiB', 2 ** 10], ['MiB', 2 ** 20], ['GiB', 2 ** 30], ['TiB', 2 ** 40], ['PiB', 2 ** 50]];
+  const SPD_BIT = [['bps', 1], ['Kbps', 1e3], ['Mbps', 1e6], ['Gbps', 1e9], ['Tbps', 1e12]];
+  const SPD_BYTE = [['B/s', 8], ['KB/s', 8e3], ['MB/s', 8e6], ['GB/s', 8e9], ['KiB/s', 8 * 2 ** 10], ['MiB/s', 8 * 2 ** 20], ['GiB/s', 8 * 2 ** 30]];
+  const ALL_SIZE = [...SIZE_DEC, ...SIZE_BIN], ALL_SPD = [...SPD_BIT, ...SPD_BYTE];
+
+  // Türkçe ve İngilizce ondalık yazımı kabul et: "1,5"  "1.5"  "1.000,5"  "1 000"
+  function num(s) {
+    s = String(s).trim().replace(/\s/g, '');
+    if (!s) return NaN;
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');   // 1.000.000
+    return /^-?\d*\.?\d+(e[+-]?\d+)?$/i.test(s) ? parseFloat(s) : NaN;
+  }
+  function fmt(x) {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0';
+    const a = Math.abs(x);
+    if (a >= 1e15 || a < 1e-6) return x.toExponential(4).replace('.', ',').replace('e+', ' × 10^').replace('e-', ' × 10^-');
+    const digits = a >= 1000 ? 2 : a >= 1 ? 4 : 8;
+    return x.toLocaleString(TR, { maximumFractionDigits: digits });
+  }
+  const fill = (sel, list, def) => { sel.innerHTML = list.map(([u, f]) => `<option value="${f}"${u === def ? ' selected' : ''}>${u}</option>`).join(''); };
+
+  function table(el, list, base, srcUnit) {
+    el.innerHTML = '<tbody>' + list.map(([u, f]) => {
+      const v = fmt(base / f);
+      return `<tr class="${u === srcUnit ? 'src' : ''}" data-copy="${v}"><td class="u">${u}</td><td class="v">${v}</td></tr>`;
+    }).join('') + '</tbody>';
+    el.querySelectorAll('tr').forEach(tr => tr.onclick = () => Site.copy(tr.dataset.copy));
+  }
+
+  // ---- Veri boyutu ----
+  fill($('sizeUnit'), ALL_SIZE, 'GB');
+  function renderSize() {
+    const v = num($('sizeVal').value), f = +$('sizeUnit').value;
+    const unit = $('sizeUnit').selectedOptions[0].text;
+    $('sizeErr').textContent = isNaN(v) ? 'Geçerli bir sayı gir (örn. 1,5 veya 1.5).' : '';
+    $('sizeVal').classList.toggle('bad', isNaN(v));
+    const bytes = isNaN(v) ? NaN : v * f;
+    table($('sizeDec'), SIZE_DEC, bytes, unit);
+    table($('sizeBin'), SIZE_BIN, bytes, unit);
+  }
+  function renderDisk() {
+    const v = num($('diskVal').value), bytes = v * +$('diskUnit').value;
+    if (!(v > 0)) { $('diskOut').textContent = '—'; $('diskSub').textContent = ''; return; }
+    const big = +$('diskUnit').value === 1e12;           // TB girildiyse TB, GB girildiyse GB göster
+    const shown = bytes / (big ? 2 ** 40 : 2 ** 30);     // Windows'un gösterdiği (aslında TiB / GiB)
+    const pct = (1 - shown / v) * 100;
+    $('diskOut').textContent = `Windows'ta ≈ ${fmt(Math.floor(shown * 100) / 100)} ${big ? 'TB' : 'GB'}`;
+    $('diskSub').textContent = `${fmt(bytes)} bayt = ${fmt(bytes / 2 ** 30)} GiB · görünen fark ≈ %${fmt(Math.round(pct * 10) / 10)}`;
+  }
+
+  // ---- Bant genişliği ----
+  fill($('spdUnit'), ALL_SPD, 'Mbps');
+  function renderSpeed() {
+    const v = num($('spdVal').value), f = +$('spdUnit').value;
+    const unit = $('spdUnit').selectedOptions[0].text;
+    $('spdErr').textContent = isNaN(v) ? 'Geçerli bir sayı gir.' : '';
+    $('spdVal').classList.toggle('bad', isNaN(v));
+    const bps = isNaN(v) ? NaN : v * f;
+    table($('spdBit'), SPD_BIT, bps, unit);
+    table($('spdByte'), SPD_BYTE, bps, unit);
+  }
+
+  // ---- İndirme süresi ----
+  fill($('tSizeU'), ALL_SIZE.filter(x => x[0] !== 'bit'), 'GB');
+  fill($('tSpdU'), ALL_SPD, 'Mbps');
+  let tMode = 'dur';
+  function dur(sec) {
+    if (!isFinite(sec)) return '—';
+    if (sec < 1) return sec < 0.001 ? '< 1 ms' : Math.round(sec * 1000) + ' ms';
+    sec = Math.round(sec);
+    const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return [d && d + ' gün', h && h + ' sa', m && m + ' dk', (s || (!d && !h && !m)) && s + ' sn'].filter(Boolean).join(' ');
+  }
+  function renderTime() {
+    const size = num($('tSize').value) * +$('tSizeU').value;   // bayt
+    const eff = 1 - $('ovh').value / 100;
+    $('ovhOut').textContent = '%' + $('ovh').value;
+    $('tErr').textContent = '';
+    const bits = size * 8;
+    if (tMode === 'dur') {
+      const bps = num($('tSpd').value) * +$('tSpdU').value;
+      if (!(size > 0) || !(bps > 0)) { $('tErr').textContent = 'Boyut ve hız sıfırdan büyük olmalı.'; $('tOut').textContent = '—'; $('tSub').textContent = ''; }
+      else {
+        const sec = bits / (bps * eff);
+        $('tOut').textContent = dur(sec);
+        $('tSub').textContent = `Etkin hız ≈ ${fmt(bps * eff / 8e6)} MB/s · kayıpsız olsaydı ${dur(bits / bps)}`;
+      }
+    } else {
+      const sec = (num($('tH').value) || 0) * 3600 + (num($('tM').value) || 0) * 60 + (num($('tS').value) || 0);
+      if (!(size > 0) || !(sec > 0)) { $('tErr').textContent = 'Boyut ve süre sıfırdan büyük olmalı.'; $('tOut').textContent = '—'; $('tSub').textContent = ''; }
+      else {
+        const bps = bits / sec / eff;
+        $('tOut').textContent = 'En az ' + (bps >= 1e9 ? fmt(bps / 1e9) + ' Gbps' : fmt(bps / 1e6) + ' Mbps');
+        $('tSub').textContent = `= ${fmt(bps / 8e6)} MB/s (%${$('ovh').value} ek yük dahil)`;
+      }
+    }
+    const speeds = [[8, 'Mbps', 'ADSL'], [25, 'Mbps', 'VDSL'], [100, 'Mbps', 'Fiber / Fast Ethernet'], [500, 'Mbps', 'Fiber'], [1, 'Gbps', 'Gigabit Ethernet'], [10, 'Gbps', '10G Ethernet']];
+    $('tTbl').innerHTML = '<thead><tr><th>Hız</th><th>Tip</th><th class="num">Süre</th></tr></thead><tbody>' + speeds.map(([v, u, n]) => {
+      const bps = v * (u === 'Gbps' ? 1e9 : 1e6);
+      return `<tr><td>${v} ${u}</td><td class="u">${n}</td><td class="v">${size > 0 ? dur(bits / (bps * eff)) : '—'}</td></tr>`;
+    }).join('') + '</tbody>';
+  }
+
+  // ---- Olaylar ----
+  ['sizeVal', 'sizeUnit'].forEach(id => $(id).addEventListener('input', renderSize));
+  ['diskVal', 'diskUnit'].forEach(id => $(id).addEventListener('input', renderDisk));
+  ['spdVal', 'spdUnit'].forEach(id => $(id).addEventListener('input', renderSpeed));
+  ['tSize', 'tSizeU', 'tSpd', 'tSpdU', 'ovh', 'tH', 'tM', 'tS'].forEach(id => $(id).addEventListener('input', renderTime));
+  document.querySelectorAll('#timeMode .chip').forEach(c => c.onclick = () => {
+    tMode = c.dataset.m;
+    document.querySelectorAll('#timeMode .chip').forEach(x => x.classList.toggle('active', x === c));
+    $('durInputs').hidden = tMode !== 'dur'; $('needInputs').hidden = tMode !== 'need';
+    renderTime();
+  });
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    document.querySelectorAll('section[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t.dataset.sec);
+    history.replaceState(null, '', '#' + t.dataset.sec);
+  });
+  const h = location.hash.slice(1);
+  if (h) { const t = document.querySelector(`#tabs .tab[data-sec="${h}"]`); if (t) t.click(); }
+
+  renderSize(); renderDisk(); renderSpeed(); renderTime();
+  window.__unit = { num, fmt, dur }; // test için
+})();
+</script>
+</body>
+</html>

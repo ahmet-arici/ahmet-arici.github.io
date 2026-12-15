@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metin Araçları — Ahmet Arıcı</title>
+<meta name="description" content="Base64, URL encode, JSON biçimlendirici, büyük/küçük harf çevirici, satır araçları, MD5/SHA hash ve JWT çözücü. Hepsi tarayıcında çalışır.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/metin-araclari.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Metin Araçları — Ahmet Arıcı">
+<meta property="og:description" content="Base64, URL encode, JSON biçimlendirici, büyük/küçük harf çevirici, satır araçları, MD5/SHA hash ve JWT çözücü. Hepsi tarayıcında çalışır.">
+<meta property="og:url" content="https://arcahmet.github.io/metin-araclari.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.io { display: grid; gap: 10px; }
+.io textarea { min-height: 170px; font-size: 13.5px; }
+#out { background: var(--surface); }
+.counter { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.counter b { color: var(--text); font-weight: 700; }
+.modes { margin: 2px 0 4px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.out-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.out-head .lbl-sm { margin: 0; }
+.extra { margin-top: 4px; }
+.extra:empty { display: none; }
+.file-drop { border: 1px dashed var(--border-hover); border-radius: 10px; padding: 14px; text-align: center; font-size: 13px; color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s; }
+.file-drop:hover, .file-drop.over { border-color: var(--accent); background: var(--accent-dim); }
+.file-drop b { color: var(--text); }
+.jwt-part { margin-top: 10px; }
+.jwt-part .lbl-sm { display: block; margin-bottom: 6px; }
+.jwt-part pre { font-family: var(--mono); font-size: 12.5px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+.claims { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.prog { height: 4px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent-fill); transition: width .1s; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>Metin <span>Araçları</span></h1>
+    <p class="sub">Base64, URL kodlama, JSON biçimlendirme, harf dönüştürme, satır işlemleri, hash ve JWT çözme. Hepsi tek yerde.</p>
+    <div class="privacy">🔒 Metinler ve dosyalar tarayıcında işlenir. Hiçbir yere gönderilmez.</div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-tool="b64">Base64</button>
+    <button class="tab" data-tool="url">URL</button>
+    <button class="tab" data-tool="json">JSON</button>
+    <button class="tab" data-tool="case">Harf</button>
+    <button class="tab" data-tool="lines">Satırlar</button>
+    <button class="tab" data-tool="hash">Hash</button>
+    <button class="tab" data-tool="jwt">JWT</button>
+  </div>
+
+  <section class="panel io">
+    <div class="bar">
+      <div class="chips modes" id="modes"></div>
+    </div>
+    <label class="lbl-sm" for="inp">Girdi</label>
+    <textarea id="inp" spellcheck="false" placeholder="Metni buraya yapıştır…"></textarea>
+    <div class="counter" id="counter"></div>
+
+    <div id="fileBox" hidden>
+      <label class="file-drop" id="drop">
+        <input type="file" id="file" hidden>
+        📄 <b>Dosya seç</b> veya buraya sürükle — dosyanın hash değerini hesaplar
+      </label>
+      <div class="prog" id="prog" hidden><i></i></div>
+    </div>
+
+    <div class="out-head">
+      <span class="lbl-sm">Sonuç</span>
+      <div class="actions">
+        <button class="btn sm" id="swap" title="Sonucu girdiye taşı">⇅ Girdiye taşı</button>
+        <button class="btn sm" id="clear">Temizle</button>
+        <button class="btn sm primary" id="copy">Kopyala</button>
+      </div>
+    </div>
+    <textarea id="out" readonly spellcheck="false"></textarea>
+    <div class="err" id="err"></div>
+    <div class="extra" id="extra"></div>
+  </section>
+
+  <section class="panel tips" id="tips"></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const enc = new TextEncoder();
+  const TR = 'tr-TR';
+
+  // ================= Yardımcılar =================
+  function b64encode(str, urlSafe) {
+    const bytes = enc.encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    let out = btoa(bin);
+    if (urlSafe) out = out.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return out;
+  }
+  function b64toBytes(s) {
+    s = s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (s.length % 4 === 1) throw new Error('Geçersiz Base64 uzunluğu.');
+    s += '='.repeat((4 - s.length % 4) % 4);
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new Error('Geçersiz Base64: izin verilmeyen karakter var.');
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function hexDump(bytes, max = 512) {
+    const lines = [];
+    for (let i = 0; i < Math.min(bytes.length, max); i += 16) {
+      const row = Array.from(bytes.subarray(i, i + 16));
+      lines.push(i.toString(16).padStart(8, '0') + '  ' + row.map(b => b.toString(16).padStart(2, '0')).join(' ').padEnd(48) +
+        '  ' + row.map(b => b >= 32 && b < 127 ? String.fromCharCode(b) : '.').join(''));
+    }
+    if (bytes.length > max) lines.push(`… (${bytes.length - max} bayt daha)`);
+    return lines.join('\n');
+  }
+  const TR_MAP = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U', 'â': 'a', 'î': 'i', 'û': 'u', 'Â': 'A', 'Î': 'I', 'Û': 'U' };
+  const stripTr = s => s.replace(/[çğıöşüÇĞİÖŞÜâîûÂÎÛ]/g, c => TR_MAP[c]);
+  const words = s => stripTr(s).replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const upTR = s => s.toLocaleUpperCase(TR), lowTR = s => s.toLocaleLowerCase(TR);
+  const cap = w => w ? upTR(w[0]) + lowTR(w.slice(1)) : w;
+  const coll = new Intl.Collator(TR, { sensitivity: 'base', numeric: true });
+
+  // ---- MD5 (Web Crypto API MD5 desteklemediği için burada uygulanmıştır) ----
+  const md5 = (() => {
+    const K = new Uint32Array(64);
+    for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
+    const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+    function block(st, v, off) {
+      const M = new Uint32Array(16);
+      for (let j = 0; j < 16; j++) M[j] = v.getUint32(off + j * 4, true);
+      let [A, B, C, D] = st;
+      for (let i = 0; i < 64; i++) {
+        let F, g; const r = i >> 4;
+        if (r === 0) { F = (B & C) | (~B & D); g = i; }
+        else if (r === 1) { F = (D & B) | (~D & C); g = (5 * i + 1) & 15; }
+        else if (r === 2) { F = B ^ C ^ D; g = (3 * i + 5) & 15; }
+        else { F = C ^ (B | ~D); g = (7 * i) & 15; }
+        F = (F + A + K[i] + M[g]) >>> 0;
+        const s = S[(r << 2) + (i & 3)];
+        A = D; D = C; C = B;
+        B = (B + ((F << s) | (F >>> (32 - s)))) >>> 0;
+      }
+      st[0] = (st[0] + A) >>> 0; st[1] = (st[1] + B) >>> 0; st[2] = (st[2] + C) >>> 0; st[3] = (st[3] + D) >>> 0;
+    }
+    return function (bytes) {
+      const st = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+      const L = bytes.length, full = L - (L % 64);
+      const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      for (let off = 0; off < full; off += 64) block(st, dv, off);
+      const tailLen = (L % 64) < 56 ? 64 : 128;
+      const tail = new Uint8Array(tailLen);
+      tail.set(bytes.subarray(full)); tail[L - full] = 0x80;
+      const tv = new DataView(tail.buffer);
+      tv.setUint32(tailLen - 8, (L * 8) >>> 0, true);
+      tv.setUint32(tailLen - 4, Math.floor(L / 0x20000000), true);
+      for (let off = 0; off < tailLen; off += 64) block(st, tv, off);
+      return st.map(x => [0, 8, 16, 24].map(sh => ((x >>> sh) & 255).toString(16).padStart(2, '0')).join('')).join('');
+    };
+  })();
+  const toHex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  async function hashAll(bytes) {
+    const out = [['MD5', md5(bytes)]];
+    if (crypto.subtle) {
+      for (const alg of ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'])
+        out.push([alg, toHex(await crypto.subtle.digest(alg, bytes))]);
+    }
+    return out;
+  }
+
+  // ================= Araçlar =================
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  const TOOLS = {
+    b64: {
+      modes: [['enc', 'Kodla'], ['dec', 'Çöz'], ['encurl', 'Kodla (URL güvenli)']],
+      run(s, m) {
+        if (m === 'enc') return { out: b64encode(s) };
+        if (m === 'encurl') return { out: b64encode(s, true) };
+        const bytes = b64toBytes(s);
+        try { return { out: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }; }
+        catch { return { out: hexDump(bytes), note: 'Çözülen veri metin değil (ikili veri). Onaltılık (hex) döküm gösteriliyor.' }; }
+      },
+      tips: ['<b>Base64 şifreleme değildir.</b> Herkes geri çözebilir. Şifre veya gizli bilgi saklamak için kullanma.',
+             'URL güvenli Base64, <code>+</code> ve <code>/</code> yerine <code>-</code> ve <code>_</code> kullanır. JWT ve bazı API\'ler bu biçimi ister.',
+             'Basic Auth başlığındaki değeri çözmek için <code>Basic </code> kısmını silip kalan metni yapıştır.']
+    },
+    url: {
+      modes: [['enc', 'Kodla'], ['dec', 'Çöz'], ['encfull', 'Tüm URL\'yi kodla'], ['parse', 'URL\'yi parçala']],
+      run(s, m) {
+        if (m === 'enc') return { out: encodeURIComponent(s) };
+        if (m === 'encfull') return { out: encodeURI(s) };
+        if (m === 'dec') {
+          try { return { out: decodeURIComponent(s.replace(/\+/g, ' ')) }; }
+          catch { throw new Error('Geçersiz yüzde (%) kodlaması. Örn. "%E" eksik bir kod.'); }
+        }
+        let u; try { u = new URL(s.trim()); } catch { throw new Error('Geçerli bir URL değil. "https://" ile başlamalı.'); }
+        const lines = [['Protokol', u.protocol], ['Kullanıcı', u.username], ['Sunucu', u.hostname], ['Port', u.port || '(varsayılan)'],
+          ['Yol', decodeURIComponent(u.pathname)], ['Parça (#)', u.hash]].filter(x => x[1]).map(([k, v]) => k.padEnd(12) + v);
+        const qs = [...u.searchParams];
+        if (qs.length) { lines.push('', 'Sorgu parametreleri:'); qs.forEach(([k, v]) => lines.push('  ' + k + ' = ' + v)); }
+        return { out: lines.join('\n') };
+      },
+      tips: ['<b>Kodla</b> bir parametre değerini kodlar (<code>&</code>, <code>=</code>, <code>?</code> dahil). Sorgu parametresi için bunu kullan.',
+             '<b>Tüm URL\'yi kodla</b> URL yapısını (<code>:/?&=</code>) korur ve sadece boşluk ile Türkçe karakter gibi şeyleri kodlar.',
+             'Çözerken <code>+</code> işareti boşluk olarak kabul edilir (form gönderimlerindeki gibi).']
+    },
+    json: {
+      modes: [['fmt2', 'Biçimlendir (2)'], ['fmt4', 'Biçimlendir (4)'], ['min', 'Sıkıştır'], ['sort', 'Anahtarları sırala'], ['esc', 'Metne çevir (escape)']],
+      run(s, m) {
+        if (!s.trim()) return { out: '' };
+        let obj;
+        try { obj = JSON.parse(s); }
+        catch (e) { throw new Error(jsonErr(e, s)); }
+        if (m === 'min') return { out: JSON.stringify(obj) };
+        if (m === 'esc') return { out: JSON.stringify(JSON.stringify(obj)) };
+        if (m === 'sort') obj = sortKeys(obj);
+        return { out: JSON.stringify(obj, null, m === 'fmt4' ? 4 : 2), note: '✓ Geçerli JSON' };
+      },
+      tips: ['Hata olduğunda satır ve sütun numarası gösterilir. En sık hatalar: sondaki fazla virgül, tek tırnak (<code>\'</code>) ve tırnaksız anahtarlar.',
+             '<b>Anahtarları sırala</b>, iki JSON yapılandırmasını karşılaştırmadan önce işe yarar.',
+             '<b>Metne çevir</b>, JSON\'u başka bir JSON alanına veya koda metin olarak yerleştirmek için kaçış karakterleri ekler.']
+    },
+    case: {
+      modes: [['up', 'BÜYÜK'], ['low', 'küçük'], ['title', 'Başlık Düzeni'], ['sent', 'Cümle düzeni'], ['strip', 'Türkçe harfleri sil'],
+              ['slug', 'url-slug'], ['camel', 'camelCase'], ['snake', 'snake_case'], ['const', 'SABİT_DURUM']],
+      run(s, m) {
+        switch (m) {
+          case 'up': return { out: upTR(s) };
+          case 'low': return { out: lowTR(s) };
+          case 'title': return { out: s.split(/(\s+)/).map(w => /\s/.test(w) ? w : cap(w)).join('') };
+          case 'sent': return { out: lowTR(s).replace(/(^\s*|[.!?]\s+|\n\s*)(\p{L})/gu, (_, a, b) => a + upTR(b)) };
+          case 'strip': return { out: stripTr(s) };
+          case 'slug': return { out: words(s).join('-').toLowerCase() };
+          case 'camel': return { out: words(s).map((w, i) => i ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()).join('') };
+          case 'snake': return { out: words(s).join('_').toLowerCase() };
+          case 'const': return { out: words(s).join('_').toUpperCase() };
+        }
+      },
+      tips: ['Büyük/küçük harf dönüşümü <b>Türkçe kurallarına</b> göre yapılır: <code>i → İ</code>, <code>ı → I</code>. Standart araçlar "istanbul" kelimesini yanlışlıkla "ISTANBUL" yapar.',
+             '<b>Türkçe harfleri sil</b>: kullanıcı adı, e-posta adresi veya dosya adı oluştururken işe yarar (ç→c, ğ→g, ı→i…).',
+             'Toplu kullanıcı adı üretmek için: isim listesini yapıştır, önce <b>Türkçe harfleri sil</b>, sonra <b>küçük</b> seç.']
+    },
+    lines: {
+      modes: [['sort', 'A→Z sırala'], ['rsort', 'Z→A sırala'], ['uniq', 'Tekrarları sil'], ['empty', 'Boş satırları sil'],
+              ['trim', 'Boşlukları kırp'], ['rev', 'Ters çevir'], ['num', 'Numaralandır'], ['csv', 'Virgülle birleştir'], ['split', 'Virgülden böl']],
+      run(s, m) {
+        const L = s.split(/\r?\n/);
+        switch (m) {
+          case 'sort': return { out: [...L].sort(coll.compare).join('\n') };
+          case 'rsort': return { out: [...L].sort((a, b) => coll.compare(b, a)).join('\n') };
+          case 'uniq': {
+            const seen = new Set(), out = [];
+            for (const l of L) { const k = l.trim().toLocaleLowerCase(TR); if (!seen.has(k)) { seen.add(k); out.push(l); } }
+            return { out: out.join('\n'), note: `${L.length - out.length} tekrar silindi (büyük/küçük harf ve baştaki/sondaki boşluklar dikkate alınmadı).` };
+          }
+          case 'empty': return { out: L.filter(l => l.trim()).join('\n') };
+          case 'trim': return { out: L.map(l => l.trim().replace(/\s{2,}/g, ' ')).join('\n') };
+          case 'rev': return { out: [...L].reverse().join('\n') };
+          case 'num': { const w = String(L.length).length; return { out: L.map((l, i) => String(i + 1).padStart(w) + '. ' + l).join('\n') }; }
+          case 'csv': return { out: L.map(l => l.trim()).filter(Boolean).join(', ') };
+          case 'split': return { out: s.split(/[,;]\s*/).map(x => x.trim()).filter(Boolean).join('\n') };
+        }
+      },
+      tips: ['E-posta listesindeki tekrarları temizlemek için: listeyi yapıştır → <b>Boşlukları kırp</b> → <b>Tekrarları sil</b> → <b>A→Z sırala</b>.',
+             '<b>Virgülle birleştir</b>, Outlook alıcı alanına veya SQL <code>IN (…)</code> listesine yapıştırmak için kullanışlıdır.',
+             'Sıralama Türkçe alfabeye göredir (ç, ğ, ı, ö, ş, ü doğru yerde) ve sayıları doğal sırayla dizer (2, 10, 100).']
+    },
+    hash: {
+      modes: [['text', 'Metnin hash\'i'], ['file', 'Dosyanın hash\'i']],
+      async: true,
+      async run(s, m) {
+        if (m === 'file') return null;   // dosya ayrı işlenir
+        const res = await hashAll(enc.encode(s));
+        return { out: res.map(([k, v]) => k.padEnd(8) + v).join('\n') };
+      },
+      tips: ['<b>İndirilen dosyayı doğrulamak için:</b> "Dosyanın hash\'i" sekmesinde dosyayı seç. Sitede yayınlanan SHA-256 değerini girdi kutusuna yapıştır. Eşleşip eşleşmediği otomatik gösterilir.',
+             'Komut satırı karşılıkları: Windows\'ta <code>certutil -hashfile dosya.iso SHA256</code> veya PowerShell\'de <code>Get-FileHash dosya.iso</code>. Linux/macOS\'ta <code>sha256sum dosya.iso</code>.',
+             '<b>MD5 ve SHA-1 artık güvenli sayılmaz.</b> Sadece eski sistemlerle uyumluluk ve hızlı bütünlük kontrolü için kullan. Güvenlik gereken durumlarda SHA-256 kullan.',
+             'Çok büyük dosyalar (1 GB üzeri) tarayıcıyı yavaşlatabilir. Bu durumda komut satırı daha uygundur.']
+    },
+    jwt: {
+      modes: [['dec', 'Çöz']],
+      run(s) {
+        const t = s.trim().replace(/^Bearer\s+/i, '');
+        if (!t) return { out: '' };
+        const parts = t.split('.');
+        if (parts.length !== 3) throw new Error('JWT üç parçadan oluşmalı (başlık.içerik.imza). Bulunan parça sayısı: ' + parts.length);
+        const dec = p => { try { return JSON.parse(new TextDecoder().decode(b64toBytes(p))); } catch { throw new Error('JWT parçası çözülemedi. Token bozuk veya eksik kopyalanmış olabilir.'); } };
+        const h = dec(parts[0]), p = dec(parts[1]);
+        const now = Date.now() / 1000;
+        const fmtT = x => new Date(x * 1000).toLocaleString(TR);
+        const claims = [];
+        if (p.exp) claims.push(p.exp < now ? ['bad', 'Süresi dolmuş: ' + fmtT(p.exp)] : ['', 'Geçerlilik sonu: ' + fmtT(p.exp)]);
+        if (p.iat) claims.push(['info', 'Oluşturulma: ' + fmtT(p.iat)]);
+        if (p.nbf && p.nbf > now) claims.push(['warn', 'Henüz geçerli değil: ' + fmtT(p.nbf)]);
+        if (h.alg === 'none') claims.push(['bad', 'alg: none — imzasız token!']);
+        const html = `<div class="claims">${claims.map(([k, v]) => `<span class="badge ${k}">${esc(v)}</span>`).join('')}</div>` +
+          `<div class="jwt-part"><span class="lbl-sm">Başlık (header)</span><pre>${esc(JSON.stringify(h, null, 2))}</pre></div>` +
+          `<div class="jwt-part"><span class="lbl-sm">İçerik (payload)</span><pre>${esc(JSON.stringify(p, null, 2))}</pre></div>`;
+        return { out: JSON.stringify({ header: h, payload: p }, null, 2), html, note: 'İmza doğrulanmadı. Bu araç yalnızca içeriği okur.' };
+      },
+      tips: ['JWT içeriği <b>şifreli değildir</b>, sadece Base64 ile kodlanmıştır. Bu yüzden token içinde gizli bilgi olmamalı.',
+             'Başındaki <code>Bearer </code> kısmı otomatik olarak silinir. Token\'ı doğrudan HTTP başlığından kopyalayabilirsin.',
+             'Oturum açma sorunlarında önce <b>exp</b> (geçerlilik sonu) alanına bak. Ayrıca sunucu ile istemci saatinin uyumlu olduğundan emin ol.']
+    }
+  };
+
+  function sortKeys(o) {
+    if (Array.isArray(o)) return o.map(sortKeys);
+    if (o && typeof o === 'object') return Object.keys(o).sort().reduce((a, k) => (a[k] = sortKeys(o[k]), a), {});
+    return o;
+  }
+  function jsonErr(e, s) {
+    let pos = null;
+    const m1 = /position (\d+)/.exec(e.message);
+    const m2 = /line (\d+) column (\d+)/.exec(e.message);
+    if (m2) return `JSON hatası: satır ${m2[1]}, sütun ${m2[2]}. ${hint(s, null, +m2[1], +m2[2])}`;
+    if (m1) pos = +m1[1];
+    if (pos === null) return 'Geçersiz JSON: ' + e.message;
+    const before = s.slice(0, pos), line = before.split('\n').length, col = pos - before.lastIndexOf('\n');
+    return `JSON hatası: satır ${line}, sütun ${col}. ${hint(s, pos)}`;
+  }
+  function hint(s, pos, line, col) {
+    if (pos === null) { const ls = s.split('\n'); pos = ls.slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0) + col - 1; }
+    const ch = s[pos], prev = s.slice(0, pos).trimEnd().slice(-1);
+    if ((ch === '}' || ch === ']') && prev === ',') return 'Sondaki fazla virgülü sil.';
+    if (ch === "'") return 'JSON\'da tek tırnak geçersiz. Çift tırnak (") kullan.';
+    if (/[A-Za-z_]/.test(ch || '') && (prev === '{' || prev === ',')) return 'Anahtarlar çift tırnak içinde olmalı.';
+    if (ch === undefined) return 'Metin beklenmedik şekilde bitti. Kapanmamış parantez veya tırnak olabilir.';
+    return `Sorunlu karakter: "${ch}"`;
+  }
+
+  // ================= Arayüz =================
+  let tool = 'b64', mode = 'enc';
+  const KEY = 'metin-araclari';
+  const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+
+  function renderModes() {
+    const t = TOOLS[tool];
+    if (!t.modes.some(m => m[0] === mode)) mode = (state['mode_' + tool]) || t.modes[0][0];
+    $('modes').innerHTML = t.modes.map(([id, l]) => `<button class="chip${id === mode ? ' active' : ''}" data-mode="${id}">${l}</button>`).join('');
+    $('modes').querySelectorAll('.chip').forEach(c => c.onclick = () => { mode = c.dataset.mode; save(); renderModes(); run(); });
+    $('fileBox').hidden = !(tool === 'hash' && mode === 'file');
+    $('inp').placeholder = tool === 'hash' && mode === 'file' ? 'Karşılaştırmak için beklenen hash değerini buraya yapıştır (isteğe bağlı)…'
+      : tool === 'jwt' ? 'eyJhbGciOi… (Bearer token yapıştır)' : 'Metni buraya yapıştır…';
+    $('tips').innerHTML = '<h2>İpuçları</h2><ul>' + t.tips.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  }
+
+  let runId = 0, fileHashes = null;
+  async function run() {
+    const id = ++runId, s = $('inp').value;
+    $('err').textContent = ''; $('extra').innerHTML = '';
+    $('inp').classList.remove('bad');
+    updateCounter(s);
+    if (tool === 'hash' && mode === 'file') { showFileResult(); return; }
+    if (!s) { $('out').value = ''; return; }
+    try {
+      const r = await TOOLS[tool].run(s, mode);
+      if (id !== runId || !r) return;
+      $('out').value = r.out;
+      $('extra').innerHTML = (r.html || '') + (r.note ? `<div class="note info" style="margin-top:8px">${esc(r.note)}</div>` : '');
+    } catch (e) {
+      if (id !== runId) return;
+      $('out').value = ''; $('err').textContent = e.message; $('inp').classList.add('bad');
+    }
+  }
+
+  function updateCounter(s) {
+    const bytes = enc.encode(s).length;
+    const w = (s.match(/\S+/g) || []).length;
+    const lines = s ? s.split(/\r?\n/).length : 0;
+    $('counter').innerHTML = `<span>Karakter: <b>${[...s].length.toLocaleString(TR)}</b></span><span>Boşluksuz: <b>${[...s.replace(/\s/g, '')].length.toLocaleString(TR)}</b></span>` +
+      `<span>Kelime: <b>${w.toLocaleString(TR)}</b></span><span>Satır: <b>${lines.toLocaleString(TR)}</b></span><span>Bayt (UTF-8): <b>${bytes.toLocaleString(TR)}</b></span>`;
+  }
+
+  // ---- Dosya hash ----
+  async function hashFile(f) {
+    if (!f) return;
+    $('prog').hidden = false; $('prog').firstElementChild.style.width = '10%';
+    $('out').value = 'Hesaplanıyor…'; $('err').textContent = '';
+    try {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      $('prog').firstElementChild.style.width = '50%';
+      const res = await hashAll(buf);
+      fileHashes = { name: f.name, size: f.size, res };
+      $('prog').firstElementChild.style.width = '100%';
+      showFileResult();
+    } catch (e) {
+      $('out').value = ''; $('err').textContent = 'Dosya okunamadı: ' + e.message + ' (dosya çok büyük olabilir).';
+    }
+    setTimeout(() => $('prog').hidden = true, 400);
+  }
+  function showFileResult() {
+    if (!fileHashes) { $('out').value = ''; return; }
+    const { name, size, res } = fileHashes;
+    $('out').value = `Dosya: ${name}\nBoyut: ${size.toLocaleString(TR)} bayt\n\n` + res.map(([k, v]) => k.padEnd(8) + v).join('\n');
+    const expect = $('inp').value.trim().toLowerCase().replace(/^.*?([a-f0-9]{32,128}).*$/s, '$1');
+    if (expect) {
+      const hit = res.find(([, v]) => v === expect);
+      $('extra').innerHTML = hit ? `<span class="badge">✓ Eşleşti: ${hit[0]}</span>`
+        : `<span class="badge bad">✗ Eşleşmedi — dosya bozuk, eksik indirilmiş veya farklı bir sürüm olabilir</span>`;
+    }
+  }
+  $('file').onchange = e => hashFile(e.target.files[0]);
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => hashFile(e.dataTransfer.files[0]));
+
+  // ---- Olaylar ----
+  function save() { state.tool = tool; state['mode_' + tool] = mode; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+  function setTool(t) {
+    tool = t; mode = state['mode_' + t] || TOOLS[t].modes[0][0];
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x.dataset.tool === t));
+    save(); renderModes(); run();
+  }
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => setTool(t.dataset.tool));
+  $('inp').addEventListener('input', run);
+  $('copy').onclick = () => Site.copy($('out').value);
+  $('clear').onclick = () => { $('inp').value = ''; $('out').value = ''; fileHashes = null; run(); $('inp').focus(); };
+  $('swap').onclick = () => { if (!$('out').value) return; $('inp').value = $('out').value; run(); };
+
+  setTool(state.tool && TOOLS[state.tool] ? state.tool : 'b64');
+  window.__txt = { TOOLS, md5, b64encode, b64toBytes, stripTr }; // test için
+})();
+</script>
+</body>
+</html>

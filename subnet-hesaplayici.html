@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Subnet Hesaplayıcı — Ahmet Arıcı</title>
 <meta name="description" content="IPv4 subnet hesaplayıcı: ağ adresi, yayın adresi, host aralığı, wildcard maskesi, binary görünüm ve alt ağlara bölme.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://arcahmet.github.io/subnet-hesaplayici.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="arcahmet.github.io">
@@ -18,62 +20,19 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-    --bg: #0e0e0e; --surface: #161616; --card: #1c1c1c;
-    --border: #2a2a2a; --border-hover: #3f3f3f;
-    --text: #f0ece4; --muted: #888; --accent: #c8f35a;
-    --accent-dim: rgba(200, 243, 90, 0.08);
-    --blue: #7cc7ff; --orange: #f0a500; --red: #ff6b6b;
-    --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
-}
-body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; padding: 0 1.25rem 4rem; }
-.wrap { max-width: 860px; margin: 0 auto; }
-header { padding: 4.5rem 0 2rem; }
-.tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; }
-h1 { font-family: var(--mono); font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.03em; line-height: 1.1; }
-h1 span { color: var(--accent); }
-.sub { color: var(--muted); font-weight: 300; margin-top: .8rem; line-height: 1.6; font-size: 15px; max-width: 560px; }
-h2 { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; font-weight: 400; }
-
-.panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem; }
-
 .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.field { display: flex; flex-direction: column; gap: 6px; }
-.field.grow { flex: 1; min-width: 220px; }
-.field label { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-input[type=text], select {
-    font-family: var(--mono); font-size: 16px; background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; outline: none; transition: border-color .15s;
-}
-input[type=text]:focus, select:focus { border-color: var(--accent); }
-input.bad { border-color: var(--red); }
-select { cursor: pointer; }
-.err { color: var(--red); font-size: 13px; margin-top: 10px; min-height: 1em; font-family: var(--mono); }
+.input-row input { font-size: 16px; padding: 12px 14px; }
+.input-row select { width: auto; font-size: 16px; padding: 12px 14px; }
 .examples { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
-.chip { font-family: var(--mono); font-size: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 99px; padding: 4px 10px; cursor: pointer; }
-.chip:hover { border-color: var(--accent); color: var(--accent); }
-
 .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
-.badge { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 4px; background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(200,243,90,.2); }
-.badge.warn { background: rgba(240,165,0,.08); color: var(--orange); border-color: rgba(240,165,0,.25); }
-.badge.info { background: rgba(124,199,255,.08); color: var(--blue); border-color: rgba(124,199,255,.25); }
-
-.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.res { background: var(--card); padding: 12px 14px; cursor: pointer; position: relative; transition: background .15s; }
-.res:hover { background: #212121; }
-.res:hover::after { content: 'kopyala'; position: absolute; top: 10px; right: 12px; font-family: var(--mono); font-size: 10px; color: var(--accent); }
-.res .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.res .v { font-family: var(--mono); font-size: 15px; overflow-wrap: break-word; }
-.res.hl .v { color: var(--accent); }
-
-.note { margin-top: 1rem; font-size: 13px; line-height: 1.6; color: var(--muted); border-left: 2px solid var(--orange); padding: 8px 12px; background: rgba(240,165,0,.05); border-radius: 0 6px 6px 0; }
-.note:empty { display: none; }
-.note b { color: var(--text); }
-.note code { font-family: var(--mono); font-size: 12px; color: var(--text); background: var(--surface); padding: 1px 5px; border-radius: 4px; }
-
+#note { margin-top: 1rem; }
 .bin { font-family: var(--mono); font-size: 13px; overflow-x: auto; }
 .bin table { border-collapse: collapse; min-width: 560px; }
 .bin td { padding: 5px 12px 5px 0; white-space: nowrap; }
@@ -81,43 +40,27 @@ select { cursor: pointer; }
 .bin .n { color: var(--accent); } .bin .h { color: var(--blue); }
 .legend { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--muted); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-
 .split-ctrl { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem; }
+.split-ctrl select { width: auto; }
 .split-info { font-size: 13px; color: var(--muted); font-family: var(--mono); padding-bottom: 12px; }
-.tbl-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
-table.list { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
-table.list th { position: sticky; top: 0; background: var(--surface); text-align: left; font-weight: 400; color: var(--muted); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
-table.list th, table.list td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-table.list tr:last-child td { border-bottom: 0; }
-table.list tbody tr:hover td { background: #212121; }
+#splitTbl { } .split-wrap { max-height: 420px; }
 table.list tr.current td { color: var(--accent); }
 table.list tr.click { cursor: pointer; }
 .more { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: var(--mono); }
-
 .need { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .need input { width: 160px; }
 .need-out { font-family: var(--mono); font-size: 14px; padding-bottom: 12px; }
 .need-out b { color: var(--accent); }
-
-.btn { font-family: var(--mono); font-size: 12px; font-weight: 700; border-radius: 8px; padding: 12px 16px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
-.btn:hover { border-color: var(--accent); color: var(--accent); }
-.head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
-.head-row h2 { margin: 0; }
-
 details summary { cursor: pointer; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); list-style: none; }
 details summary::-webkit-details-marker { display: none; }
 details summary::before { content: '▸ '; color: var(--accent); }
 details[open] summary::before { content: '▾ '; }
 details[open] summary { margin-bottom: 1rem; }
-
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--accent); color: #0e0e0e; font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 10px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
-[hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<div class="wrap wide">
+  <header class="page-head">
     <div class="tag">// araç</div>
     <h1>Subnet <span>Hesaplayıcı</span></h1>
     <p class="sub">IPv4 adresi ve maske gir; ağ adresini, host aralığını, wildcard maskesini ve binary görünümü anında gör. Ağı alt ağlara böl.</p>
@@ -170,7 +113,7 @@ details[open] summary { margin-bottom: 1rem; }
       </div>
       <div class="split-info" id="splitInfo"></div>
     </div>
-    <div class="tbl-wrap"><table class="list" id="splitTbl"></table></div>
+    <div class="tbl-wrap split-wrap"><table class="list" id="splitTbl"></table></div>
     <div class="more" id="splitMore"></div>
   </section>
 
@@ -329,7 +272,7 @@ details[open] summary { margin-bottom: 1rem; }
     $('badges').innerHTML = badges.map(([t, k]) => `<span class="badge ${k}">${t}</span>`).join('');
 
     $('results').innerHTML = rows().map(([k, v, hl]) =>
-      `<div class="res${hl ? ' hl' : ''}" data-v="${v}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+      `<div class="res copyable${hl ? ' hl' : ''}" data-v="${v}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     $('results').querySelectorAll('.res').forEach(el => el.onclick = () => copy(el.dataset.v));
 
     const notes = [];
@@ -458,15 +401,5 @@ details[open] summary { margin-bottom: 1rem; }
 })();
 </script>
 
-<!-- ahm-home: ana sayfa butonu -->
-<a href="./" class="ahm-home" aria-label="Ana sayfaya dön">&larr; ana sayfa</a>
-<style>
-.ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;
-letter-spacing:.04em;color:#f0ece4;background:rgba(14,14,14,.82);border:1px solid #2a2a2a;border-radius:6px;
-padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;
--webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}
-@media print{.ahm-home{display:none}}
-</style>
 </body>
 </html>

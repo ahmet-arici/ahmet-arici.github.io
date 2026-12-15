@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yılan — Ahmet Arıcı</title>
+<meta name="description" content="Klasik yılan oyunu: yemi topla, büyü, kendine çarpma. Klavye, kaydırma ve ekran tuşlarıyla oynanır.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://arcahmet.github.io/yilan.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arcahmet.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Yılan — Ahmet Arıcı">
+<meta property="og:description" content="Klasik yılan oyunu: yemi topla, büyü, kendine çarpma. Klavye, kaydırma ve ekran tuşlarıyla oynanır.">
+<meta property="og:url" content="https://arcahmet.github.io/yilan.html">
+<meta property="og:image" content="https://arcahmet.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+body { padding-bottom: 2rem; }
+.wrap { max-width: 520px; }
+.page-head { padding: 4rem 0 1.2rem; }
+.game-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.board-wrap { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); touch-action: none; }
+canvas { width: 100%; height: 100%; display: block; }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(2px); text-align: center; padding: 1rem; }
+.overlay h3 { font-family: var(--mono); font-size: 26px; }
+.overlay p { color: var(--muted); font-size: 14px; }
+.settings { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.settings select { width: auto; font-size: 13px; padding: 8px 10px; }
+.dpad { display: none; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 8px; justify-content: center; margin-top: 14px; }
+.dpad button { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 22px; cursor: pointer; touch-action: manipulation; }
+.dpad button:active { background: var(--accent-dim); border-color: var(--accent); }
+.dpad .up { grid-column: 2; } .dpad .left { grid-column: 1; grid-row: 2; } .dpad .down { grid-column: 2; grid-row: 2; } .dpad .right { grid-column: 3; grid-row: 2; }
+@media (pointer: coarse) { .dpad { display: grid; } .keys-hint { display: none; } }
+.keys-hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <div class="tag">// oyun</div>
+    <h1><span>Yılan</span></h1>
+  </header>
+
+  <div class="game-top">
+    <div class="stats">
+      <div class="stat hl"><div class="k">Skor</div><div class="v" id="score">0</div></div>
+      <div class="stat"><div class="k">En iyi</div><div class="v" id="best">0</div></div>
+      <div class="stat"><div class="k">Uzunluk</div><div class="v" id="len">3</div></div>
+    </div>
+    <button class="btn sm" id="pauseBtn" title="Duraklat (Boşluk)">⏸ Duraklat</button>
+  </div>
+
+  <div class="board-wrap" id="boardWrap">
+    <canvas id="cv" aria-label="Yılan oyun alanı"></canvas>
+    <div class="overlay" id="overlay">
+      <h3 id="ovTitle">Yılan</h3>
+      <p id="ovText">Yemi topla, büyü. Duvara ve kendine çarpma.</p>
+      <div class="settings">
+        <select id="speed" aria-label="Hız"><option value="140">Yavaş</option><option value="100" selected>Normal</option><option value="70">Hızlı</option><option value="50">Çok hızlı</option></select>
+        <select id="walls" aria-label="Duvarlar"><option value="1" selected>Duvarlar var</option><option value="0">Duvardan geç</option></select>
+      </div>
+      <button class="btn primary" id="startBtn">Başla</button>
+    </div>
+  </div>
+
+  <div class="dpad" id="dpad">
+    <button class="up" data-d="up" aria-label="Yukarı">▲</button>
+    <button class="left" data-d="left" aria-label="Sola">◀</button>
+    <button class="down" data-d="down" aria-label="Aşağı">▼</button>
+    <button class="right" data-d="right" aria-label="Sağa">▶</button>
+  </div>
+  <p class="keys-hint"><span class="kbd">← ↑ → ↓</span> veya <span class="kbd">W A S D</span> ile yön · <span class="kbd">Boşluk</span> duraklat · <span class="kbd">Enter</span> başla</p>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const N = 20;                       // ızgara boyutu
+  const cv = $('cv'), g = cv.getContext('2d');
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  let snake, dir, queue, food, score, running = false, paused = false, over = false, tick, acc = 0, last = 0;
+  const bestKey = () => `yilan-best-${$('speed').value}-${$('walls').value}`;
+  const getBest = () => +(localStorage.getItem(bestKey()) || 0);
+
+  // ---- Renkler temadan okunur ----
+  let C = {};
+  function readColors() {
+    const s = getComputedStyle(document.documentElement);
+    C = { bg: s.getPropertyValue('--card').trim(), grid: s.getPropertyValue('--border').trim(),
+          head: s.getPropertyValue('--accent').trim(), body: s.getPropertyValue('--green').trim(), food: s.getPropertyValue('--red').trim() };
+  }
+  document.addEventListener('themechange', () => { readColors(); draw(); });
+
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+
+  function placeFood() {
+    const used = new Set(snake.map(([x, y]) => y * N + x));
+    const free = [];
+    for (let i = 0; i < N * N; i++) if (!used.has(i)) free.push(i);
+    if (!free.length) return null;
+    const i = free[Math.floor(Math.random() * free.length)];
+    return [i % N, Math.floor(i / N)];
+  }
+
+  function reset() {
+    const m = N >> 1;
+    snake = [[m, m], [m - 1, m], [m - 2, m]];
+    dir = 'right'; queue = []; score = 0; over = false; paused = false;
+    food = placeFood(); tick = +$('speed').value;
+    $('best').textContent = getBest(); updateStats();
+  }
+  function updateStats() { $('score').textContent = score; $('len').textContent = snake.length; }
+
+  // Ters yöne dönmeyi engelle; en fazla 2 hamle sırada bekler
+  function turn(d) {
+    if (!running || paused) return;
+    const lastDir = queue.length ? queue[queue.length - 1] : dir;
+    const [ax, ay] = DIRS[lastDir], [bx, by] = DIRS[d];
+    if (ax === -bx && ay === -by) return;
+    if (d === lastDir || queue.length >= 2) return;
+    queue.push(d);
+  }
+
+  function step() {
+    if (queue.length) dir = queue.shift();
+    const [dx, dy] = DIRS[dir];
+    let [x, y] = snake[0];
+    x += dx; y += dy;
+    if ($('walls').value === '1') { if (x < 0 || y < 0 || x >= N || y >= N) return end(); }
+    else { x = (x + N) % N; y = (y + N) % N; }
+    const eating = food && x === food[0] && y === food[1];
+    // Kuyruk bu adımda hareket edeceği için (yemiyorsa) son halkaya çarpmak sorun değildir
+    const bodyToCheck = eating ? snake : snake.slice(0, -1);
+    if (bodyToCheck.some(([sx, sy]) => sx === x && sy === y)) return end();
+    snake.unshift([x, y]);
+    if (eating) {
+      score += 10; food = placeFood();
+      if (!food) return end(true);
+      if (score % 50 === 0) tick = Math.max(40, tick - 4);   // yavaşça hızlanır
+    } else snake.pop();
+    updateStats();
+  }
+
+  function end(won) {
+    running = false; over = true;
+    const best = getBest(), isBest = score > best;
+    if (isBest) localStorage.setItem(bestKey(), score);
+    $('best').textContent = Math.max(best, score);
+    showOverlay(won ? 'Kazandın! 🏆' : 'Oyun bitti', `Skor: ${score}${isBest && score ? ' — yeni rekor! 🎉' : ''}`, 'Tekrar oyna');
+    draw();
+  }
+
+  function showOverlay(t, p, btn) { $('ovTitle').textContent = t; $('ovText').textContent = p; $('startBtn').textContent = btn; $('overlay').hidden = false; }
+
+  function start() {
+    reset(); readColors(); running = true; $('overlay').hidden = true;
+    last = performance.now(); acc = 0; $('pauseBtn').textContent = '⏸ Duraklat';
+    requestAnimationFrame(loop);
+  }
+
+  function togglePause() {
+    if (!running) return;
+    paused = !paused;
+    $('pauseBtn').textContent = paused ? '▶ Devam' : '⏸ Duraklat';
+    if (paused) showOverlay('Duraklatıldı', 'Devam etmek için Boşluk tuşuna bas.', 'Devam et');
+    else { $('overlay').hidden = true; last = performance.now(); requestAnimationFrame(loop); }
+  }
+
+  function loop(now) {
+    if (!running || paused) return;
+    acc += now - last; last = now;
+    while (acc >= tick && running) { step(); acc -= tick; }
+    draw();
+    if (running) requestAnimationFrame(loop);
+  }
+
+  function draw() {
+    if (!snake) return;
+    const W = cv.width, s = W / N;
+    g.fillStyle = C.bg || '#1c1c1c'; g.fillRect(0, 0, W, W);
+    g.strokeStyle = C.grid; g.globalAlpha = .35; g.lineWidth = 1;
+    for (let i = 1; i < N; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, W); g.moveTo(0, i * s); g.lineTo(W, i * s); g.stroke(); }
+    g.globalAlpha = 1;
+    if (food) {
+      g.fillStyle = C.food; g.beginPath();
+      g.arc(food[0] * s + s / 2, food[1] * s + s / 2, s * .36, 0, Math.PI * 2); g.fill();
+    }
+    const r = s * .22, pad = s * .08;
+    snake.forEach(([x, y], i) => {
+      g.fillStyle = i === 0 ? C.head : C.body;
+      g.globalAlpha = i === 0 ? 1 : Math.max(.45, 1 - i / (snake.length * 1.4));
+      g.beginPath(); g.roundRect(x * s + pad, y * s + pad, s - pad * 2, s - pad * 2, r); g.fill();
+    });
+    g.globalAlpha = 1;
+    if (over) { g.fillStyle = C.food; const [x, y] = snake[0]; g.globalAlpha = .5; g.fillRect(x * s, y * s, s, s); g.globalAlpha = 1; }
+  }
+
+  // ---- Girdiler ----
+  const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'SELECT') return;
+    if (KEYS[e.code]) { e.preventDefault(); turn(KEYS[e.code]); }
+    else if (e.code === 'Space') { e.preventDefault(); if (running) togglePause(); else start(); }
+    else if (e.code === 'Enter' && !running) { e.preventDefault(); start(); }
+  });
+  // Kaydırma
+  let tx = 0, ty = 0;
+  $('boardWrap').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  $('boardWrap').addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.querySelectorAll('#dpad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); turn(b.dataset.d); }));
+  $('startBtn').onclick = () => paused ? togglePause() : start();
+  $('pauseBtn').onclick = togglePause;
+  ['speed', 'walls'].forEach(id => $(id).addEventListener('change', () => { $('best').textContent = getBest(); }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && running && !paused) togglePause(); });
+
+  readColors(); reset(); resize();
+  window.__snake = { state: () => ({ snake, dir, food, score, running, over, queue }), step, turn, start, setFood: f => food = f }; // test için
+})();
+</script>
+</body>
+</html>

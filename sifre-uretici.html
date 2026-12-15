@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Şifre Üretici — Ahmet Arıcı</title>
 <meta name="description" content="Güçlü ve rastgele şifre ile parola cümlesi üretici. Her şey tarayıcında üretilir, hiçbir şey sunucuya gönderilmez.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://arcahmet.github.io/sifre-uretici.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="arcahmet.github.io">
@@ -18,89 +20,42 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-    --bg: #0e0e0e; --surface: #161616; --card: #1c1c1c;
-    --border: #2a2a2a; --border-hover: #3f3f3f;
-    --text: #f0ece4; --muted: #888; --accent: #c8f35a;
-    --accent-dim: rgba(200, 243, 90, 0.08);
-    --red: #ff6b6b; --orange: #f0a500; --green: #4ecca3;
-    --mono: 'Space Mono', monospace; --sans: 'DM Sans', sans-serif;
-}
-body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; padding: 0 1.25rem 4rem; }
-.wrap { max-width: 720px; margin: 0 auto; }
-header { padding: 4.5rem 0 2rem; }
-.tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; }
-h1 { font-family: var(--mono); font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.03em; line-height: 1.1; }
-h1 span { color: var(--accent); }
-.sub { color: var(--muted); font-weight: 300; margin-top: .8rem; line-height: 1.6; font-size: 15px; }
-.privacy { display: inline-flex; gap: 8px; align-items: center; margin-top: 1.2rem; font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
-
-.tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 1rem; width: fit-content; }
-.tab { font-family: var(--mono); font-size: 12px; background: none; border: 0; color: var(--muted); padding: 8px 14px; border-radius: 7px; cursor: pointer; }
-.tab.active { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--border); }
-
-.panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem; }
 .output { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 14px 14px 18px; }
 .pw { flex: 1; font-family: var(--mono); font-size: clamp(15px, 3.4vw, 20px); word-break: break-all; line-height: 1.45; min-height: 1.45em; user-select: all; }
-.pw .d { color: #7cc7ff; } .pw .s { color: var(--orange); }
-.icon-btn { flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; width: 40px; height: 40px; cursor: pointer; font-size: 17px; display: grid; place-items: center; transition: border-color .15s, color .15s; }
-.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-
+.pw .d { color: var(--blue); } .pw .s { color: var(--orange); }
 .meter { margin-top: 14px; }
 .meter-bar { height: 6px; background: var(--surface); border-radius: 99px; overflow: hidden; }
 .meter-fill { height: 100%; width: 0; border-radius: 99px; transition: width .25s, background .25s; }
 .meter-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
 .meter-info b { color: var(--text); font-weight: 700; }
-
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
 .row:first-child { border-top: 0; padding-top: 0; }
 .row label, .row .lbl { font-size: 14px; }
 .row small { display: block; color: var(--muted); font-size: 12px; font-weight: 300; margin-top: 2px; }
 .len-wrap { display: flex; align-items: center; gap: 12px; flex: 1; justify-content: flex-end; }
-input[type=range] { flex: 1; max-width: 300px; accent-color: var(--accent); }
-.num { font-family: var(--mono); font-size: 14px; width: 64px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; text-align: center; }
+.len-wrap input[type=range] { flex: 1; max-width: 300px; }
+.num { font-size: 14px; width: 72px; padding: 6px 8px; text-align: center; }
 select.num { width: auto; text-align: left; }
-
-.switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
-.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-.switch span { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; cursor: pointer; transition: background .15s; }
-.switch span::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: var(--muted); border-radius: 50%; transition: transform .15s, background .15s; }
-.switch input:checked + span { background: var(--accent-dim); border-color: rgba(200,243,90,.4); }
-.switch input:checked + span::before { transform: translateX(18px); background: var(--accent); }
-.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn { font-family: var(--mono); font-size: 12px; font-weight: 700; border-radius: 8px; padding: 11px 18px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: opacity .15s, border-color .15s; }
-.btn:hover { border-color: var(--border-hover); }
-.btn.primary { background: var(--accent); color: #0e0e0e; border-color: var(--accent); }
-.btn.primary:hover { opacity: .88; }
-
 .list { list-style: none; margin-top: 1rem; display: none; }
 .list.show { display: block; }
 .list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .list .pw { font-size: 14px; }
 .list .icon-btn { width: 32px; height: 32px; font-size: 14px; }
-
 .warn { font-size: 12px; color: var(--orange); margin-top: 10px; display: none; }
 .warn.show { display: block; }
-
-.tips { font-size: 13px; color: var(--muted); line-height: 1.7; }
-.tips h2 { font-family: var(--mono); font-size: 12px; color: var(--text); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; }
-.tips ul { padding-left: 1.1rem; }
-.tips li::marker { color: var(--accent); }
-.tips code { font-family: var(--mono); font-size: 12px; color: var(--text); background: var(--surface); padding: 1px 5px; border-radius: 4px; }
-
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--accent); color: #0e0e0e; font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 10px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
-[hidden] { display: none !important; }
+.tips h2 { color: var(--text); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header class="page-head">
     <div class="tag">// araç</div>
     <h1>Şifre <span>Üretici</span></h1>
     <p class="sub">Rastgele şifre ya da akılda kalan parola cümlesi üret. Gücünü ve tahmini kırılma süresini gör.</p>
@@ -449,15 +404,5 @@ select.num { width: auto; text-align: left; }
 })();
 </script>
 
-<!-- ahm-home: ana sayfa butonu -->
-<a href="./" class="ahm-home" aria-label="Ana sayfaya dön">&larr; ana sayfa</a>
-<style>
-.ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;
-letter-spacing:.04em;color:#f0ece4;background:rgba(14,14,14,.82);border:1px solid #2a2a2a;border-radius:6px;
-padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;
--webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}
-@media print{.ahm-home{display:none}}
-</style>
 </body>
 </html>
