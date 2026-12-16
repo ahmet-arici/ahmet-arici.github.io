@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Spline+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine/astronomy.browser.min.js"></script>
 <style>
@@ -264,6 +265,15 @@
     .card { padding: 16px 12px; border-radius: var(--radius-sm); }
     .btn { padding: 12px 20px; font-size: 14px; }
   }
+</style>
+<style>
+/* Koyu tema */
+[data-theme="dark"] { --bg: #121212; --bg-card: #1b1a1f; --ink: #ece9f2; --ink-soft: #aaa4b6; --ink-faint: #7c7688; --line: #2e2b36; --line-soft: #26232d; --accent: #a99bd6; --accent-soft: #2a2540; --accent-line: #433a66; --gold: #d2bd6a; --gold-soft: #2a2614; --gold-line: #4d4524; }
+[data-theme="dark"] body { background-image: none; }
+[data-theme="dark"] .btn-primary { background: #5b4e86; color: #fff; }
+[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #6c5e9e; }
+[data-theme="dark"] .btn-sm:active:not(:disabled) { color: #121212; }
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { color-scheme: dark; }
 </style>
 </head>
 <body>

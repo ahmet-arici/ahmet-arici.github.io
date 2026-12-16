@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -389,6 +390,16 @@
 
   .hidden { display: none !important; }
 </style>
+<style>
+/* Koyu tema */
+[data-theme="dark"] { --bg: #121212; --ink: #ece9e4; --paper: #1c1b1a; --accent: #f07a3c; --accent-soft: #4a2a17; --muted: #a29a92; --line: #34312e; --correct: #6fd08e; --wrong: #f08a8a; --shadow: 0 1px 0 rgba(0,0,0,.3), 0 8px 24px -8px rgba(0,0,0,.6); }
+[data-theme="dark"] html, [data-theme="dark"] body { background-image: none; }
+[data-theme="dark"] .opt { color: var(--ink); }
+[data-theme="dark"] .opt.correct { background: #16301f !important; }
+[data-theme="dark"] .opt.wrong { background: #3a1c1c !important; }
+.theme-toggle { border: 1px solid var(--line) !important; background: var(--paper) !important; color: var(--ink) !important; font-family: inherit; }
+.theme-toggle:hover { border-color: var(--accent) !important; }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -650,7 +661,7 @@ function genWordProblem() {
 }
 
 // --- GÖRSEL: Şekil dizisi (SVG ile) ---
-function shapeSVG(shape, size = 56, color = '#1a1a1a', rotation = 0) {
+function shapeSVG(shape, size = 56, color = 'currentColor', rotation = 0) {
   const cx = size/2, cy = size/2;
   let inner = '';
   switch(shape) {
@@ -751,19 +762,19 @@ function genMatrixLogic() {
     <div class="visual-block">
       <table style="border-collapse:collapse; font-family:'JetBrains Mono',monospace; font-size:24px;">
         <tr>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${a}</td>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${b}</td>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${c}</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${a}</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${b}</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${c}</td>
         </tr>
         <tr>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${d}</td>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${e}</td>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${f}</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${d}</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${e}</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${f}</td>
         </tr>
         <tr>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${g}</td>
-          <td style="border:2px solid #1a1a1a; padding:16px 24px;">${h}</td>
-          <td style="border:2px solid #c2410c; padding:16px 24px; color:#c2410c; font-weight:600;">?</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${g}</td>
+          <td style="border:2px solid currentColor; padding:16px 24px;">${h}</td>
+          <td style="border:2px solid var(--accent); padding:16px 24px; color:var(--accent); font-weight:600;">?</td>
         </tr>
       </table>
     </div>
