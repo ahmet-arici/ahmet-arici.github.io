@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Araçları — Birleştir, Ayır, Döndür, Küçült</title>
+<meta name="description" content="PDF birleştirme, ayırma, sayfa silme ve döndürme, görselden PDF, PDF&#x27;den görsel, sayfa numarası, filigran ve küçültme. Dosyalar hiçbir sunucuya yüklenmez.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/pdf-araclari.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="PDF Araçları — Birleştir, Ayır, Döndür, Küçült">
+<meta property="og:description" content="PDF birleştirme, ayırma, sayfa silme ve döndürme, görselden PDF, PDF&#x27;den görsel, sayfa numarası, filigran ve küçültme. Dosyalar hiçbir sunucuya yüklenmez.">
+<meta property="og:url" content="https://ahmet-arici.github.io/pdf-araclari.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 1.6rem 1rem; border: 2px dashed var(--border); border-radius: 12px; background: var(--surface); cursor: pointer; text-align: center; transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-dim); }
+.drop b { font-size: 15px; }
+.drop span { font-size: 12px; color: var(--muted); }
+.drop input { display: none; }
+.drop .ic { font-size: 28px; line-height: 1; }
+.drop.compact { flex-direction: row; padding: .8rem 1rem; gap: 12px; }
+.drop.compact .ic { font-size: 20px; }
+
+.flist { display: flex; flex-direction: column; gap: 6px; margin: 1rem 0; }
+.flist:empty { display: none; }
+.fitem { display: grid; grid-template-columns: 22px 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.fitem.dragging { opacity: .4; }
+.fitem.over { border-color: var(--accent); }
+.fitem .grip { cursor: grab; color: var(--muted); font-size: 16px; text-align: center; user-select: none; }
+.fitem .th { width: 46px; height: 58px; border-radius: 4px; background: #fff; border: 1px solid var(--border); overflow: hidden; display: grid; place-items: center; }
+.fitem .th img, .fitem .th canvas { max-width: 100%; max-height: 100%; display: block; }
+.fitem .nm { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fitem .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+.fitem .rng { margin-top: 6px; max-width: 220px; padding: 6px 9px; font-size: 12px; }
+.fitem .btns { display: flex; gap: 4px; }
+.fitem .btns button { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-size: 13px; }
+.fitem .btns button:hover { border-color: var(--accent); color: var(--accent); }
+.fitem.bad .meta { color: var(--red); }
+
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin: 1rem 0; }
+.pgrid:empty { display: none; }
+.pg { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; user-select: none; }
+.pg .box { width: 100%; aspect-ratio: 1 / 1.3; display: grid; place-items: center; overflow: hidden; }
+.pg canvas, .pg img { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .2s; }
+.pg .no { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.pg.sel { border-color: var(--accent); background: var(--accent-dim); }
+.pg.sel .no { color: var(--accent); font-weight: 700; }
+.pg.del { opacity: .35; }
+.pg.del .box::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 48px; color: var(--red); }
+.pg.dragging { opacity: .35; }
+.pg.over { border-color: var(--accent); box-shadow: -4px 0 0 var(--accent); }
+.pg .tools { display: flex; gap: 4px; }
+.pg .tools button { width: 28px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-size: 12px; padding: 0; }
+.pg .tools button:hover { border-color: var(--accent); color: var(--accent); }
+.pg.clickable { cursor: pointer; }
+.pg.drag { cursor: grab; }
+
+.prog { height: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+.prog > div { height: 100%; width: 0; background: var(--accent-fill, var(--accent)); transition: width .2s; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 1em; }
+.status.ok { color: var(--accent); }
+.status.bad { color: var(--red); }
+.sec-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: .8rem; }
+.sec-title h2 { margin: 0; font-size: 1.1rem; }
+.sec-title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 1rem 0; }
+.opts select, .opts input[type=text], .opts input[type=number] { width: 100%; }
+.preview-wm { margin-top: 10px; }
+.tool[hidden] { display: none; }
+.colors { display: flex; gap: 6px; align-items: center; }
+.colors button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
+.colors button.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.big-result { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>PDF <span>Araçları</span></h1>
+    <p class="sub">Birleştir, ayır, sayfa sil ve döndür, görselleri PDF yap, PDF'i görsele çevir, sayfa numarası ve filigran ekle, küçült.</p>
+    <div class="privacy">🔒 Dosyaların hiçbir sunucuya yüklenmez. Tüm işlemler bu tarayıcının içinde yapılır; internet bağlantısı kesilse de çalışır.</div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-tool="merge">Birleştir</button>
+    <button class="tab" data-tool="split">Ayır</button>
+    <button class="tab" data-tool="pages">Sayfa düzenle</button>
+    <button class="tab" data-tool="img2pdf">Görselden PDF</button>
+    <button class="tab" data-tool="pdf2img">PDF'den görsel</button>
+    <button class="tab" data-tool="number">Sayfa numarası</button>
+    <button class="tab" data-tool="wm">Filigran</button>
+    <button class="tab" data-tool="compress">Küçült</button>
+  </div>
+
+  <!-- ===== Birleştir ===== -->
+  <section class="panel tool" data-tool="merge">
+    <div class="sec-title"><div><h2>PDF birleştir</h2><p>Birden fazla PDF'i (ve istersen görseli) tek dosyada topla. Sırayı sürükleyerek veya oklarla değiştir.</p></div></div>
+    <label class="drop" data-drop="merge"><span class="ic">📄</span><b>PDF veya görsel seç</b><span>ya da buraya sürükle bırak · birden fazla dosya seçebilirsin</span><input type="file" accept="application/pdf,.pdf,image/*" multiple></label>
+    <div class="flist" id="mergeList"></div>
+    <div class="row-fields" id="mergeOpts" hidden>
+      <div class="field grow"><label for="mergeName">Dosya adı</label><input type="text" id="mergeName" value="birlesik.pdf"></div>
+      <div class="actions"><button class="btn" id="mergeSort">A→Z sırala</button><button class="btn" id="mergeClear">Temizle</button><button class="btn primary" id="mergeGo">Birleştir ve indir</button></div>
+    </div>
+    <p class="hint">Her dosyanın altındaki kutuya sayfa aralığı yazarak sadece bazı sayfaları alabilirsin (ör. <code>1-3, 5</code>). Boş bırakırsan tüm sayfalar alınır.</p>
+    <div class="prog" hidden><div></div></div><div class="status"></div>
+  </section>
+
+  <!-- ===== Ayır ===== -->
+  <section class="panel tool" data-tool="split" hidden>
+    <div class="sec-title"><div><h2>PDF ayır</h2><p>Sayfa aralıklarına göre böl, her sayfayı ayrı dosya yap ya da seçtiğin sayfaları çıkar.</p></div></div>
+    <label class="drop" data-drop="split"><span class="ic">✂️</span><b>PDF seç</b><span>ya da buraya sürükle bırak</span><input type="file" accept="application/pdf,.pdf"></label>
+    <div id="splitBox" hidden>
+      <div class="flist" id="splitFile"></div>
+      <div class="chips" id="splitMode" style="margin-bottom:12px">
+        <button class="chip active" data-m="ranges">Aralıklara göre</button>
+        <button class="chip" data-m="each">Her sayfa ayrı</button>
+        <button class="chip" data-m="every">Her N sayfada bir</button>
+        <button class="chip" data-m="select">Seçili sayfaları çıkar</button>
+      </div>
+      <div class="row-fields">
+        <div class="field grow" data-for="ranges"><label for="splitRanges">Aralıklar (her biri ayrı dosya olur)</label><input type="text" id="splitRanges" placeholder="ör. 1-3, 4-6, 7-"></div>
+        <div class="field" data-for="every" hidden style="max-width:180px"><label for="splitN">Kaç sayfada bir</label><input type="number" id="splitN" min="1" value="2"></div>
+        <div class="field grow" data-for="select" hidden><label>Seçili sayfalar</label><div class="hint" id="splitSelInfo" style="margin:0;padding:11px 0">Aşağıdaki sayfalara tıklayarak seç.</div></div>
+        <div class="actions"><button class="btn primary" id="splitGo">Ayır ve indir</button></div>
+      </div>
+      <p class="hint" id="splitHint">Örnek: <code>1-3, 4-6, 7-</code> üç dosya üretir; <code>7-</code> “7'den sona kadar” demektir. Birden fazla dosya ZIP olarak iner.</p>
+      <div class="prog" hidden><div></div></div><div class="status"></div>
+      <div class="pgrid" id="splitGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== Sayfa düzenle ===== -->
+  <section class="panel tool" data-tool="pages" hidden>
+    <div class="sec-title"><div><h2>Sayfa düzenle</h2><p>Sayfaları döndür, sil ya da sürükleyerek sırasını değiştir.</p></div></div>
+    <label class="drop" data-drop="pages"><span class="ic">🗂️</span><b>PDF seç</b><span>ya da buraya sürükle bırak</span><input type="file" accept="application/pdf,.pdf"></label>
+    <div id="pagesBox" hidden>
+      <div class="flist" id="pagesFile"></div>
+      <div class="actions">
+        <button class="btn sm" id="pgRotL">↺ Tümünü sola</button>
+        <button class="btn sm" id="pgRotR">↻ Tümünü sağa</button>
+        <button class="btn sm" id="pgRev">⇅ Sırayı ters çevir</button>
+        <button class="btn sm" id="pgReset">Sıfırla</button>
+        <button class="btn primary" id="pagesGo" style="margin-left:auto">Kaydet ve indir</button>
+      </div>
+      <div class="prog" hidden><div></div></div><div class="status"></div>
+      <div class="pgrid" id="pagesGrid"></div>
+      <p class="hint">Sayfayı tutup başka bir sayfanın üstüne bırakarak yerini değiştirebilirsin. 🗑 silinecek olarak işaretler; tekrar basınca geri alır.</p>
+    </div>
+  </section>
+
+  <!-- ===== Görselden PDF ===== -->
+  <section class="panel tool" data-tool="img2pdf" hidden>
+    <div class="sec-title"><div><h2>Görselden PDF</h2><p>JPG, PNG, WEBP görselleri tek PDF yap. Telefonla çekilmiş belge fotoğrafları için idealdir.</p></div></div>
+    <label class="drop" data-drop="img2pdf"><span class="ic">🖼️</span><b>Görsel seç</b><span>ya da buraya sürükle bırak · birden fazla seçebilirsin</span><input type="file" accept="image/*" multiple></label>
+    <div class="flist" id="imgList"></div>
+    <div id="imgOptsBox" hidden>
+      <div class="opts">
+        <div class="field"><label for="imgSize">Sayfa boyutu</label><select id="imgSize"><option value="a4">A4</option><option value="letter">Letter (ABD)</option><option value="fit">Görsel boyutunda</option></select></div>
+        <div class="field"><label for="imgOrient">Yön</label><select id="imgOrient"><option value="auto">Otomatik (görsele göre)</option><option value="p">Dikey</option><option value="l">Yatay</option></select></div>
+        <div class="field"><label for="imgMargin">Kenar boşluğu</label><select id="imgMargin"><option value="0">Yok</option><option value="20" selected>Küçük</option><option value="40">Normal</option></select></div>
+        <div class="field"><label for="imgQ">Kalite</label><select id="imgQ"><option value="orig">Orijinal (dosya büyük olabilir)</option><option value="2000" selected>Yüksek (en fazla 2000 px)</option><option value="1400">Orta (en fazla 1400 px)</option></select></div>
+      </div>
+      <div class="row-fields">
+        <div class="field grow"><label for="imgName">Dosya adı</label><input type="text" id="imgName" value="gorseller.pdf"></div>
+        <div class="actions"><button class="btn" id="imgClear">Temizle</button><button class="btn primary" id="imgGo">PDF oluştur ve indir</button></div>
+      </div>
+    </div>
+    <div class="prog" hidden><div></div></div><div class="status"></div>
+  </section>
+
+  <!-- ===== PDF'den görsel ===== -->
+  <section class="panel tool" data-tool="pdf2img" hidden>
+    <div class="sec-title"><div><h2>PDF'den görsel</h2><p>Her sayfayı PNG veya JPG görsele çevir.</p></div></div>
+    <label class="drop" data-drop="pdf2img"><span class="ic">🖼️</span><b>PDF seç</b><span>ya da buraya sürükle bırak</span><input type="file" accept="application/pdf,.pdf"></label>
+    <div id="p2iBox" hidden>
+      <div class="flist" id="p2iFile"></div>
+      <div class="opts">
+        <div class="field"><label for="p2iFmt">Biçim</label><select id="p2iFmt"><option value="png">PNG (keskin, büyük)</option><option value="jpg" selected>JPG (küçük)</option></select></div>
+        <div class="field"><label for="p2iDpi">Çözünürlük</label><select id="p2iDpi"><option value="72">72 DPI (ekran)</option><option value="150" selected>150 DPI (normal)</option><option value="300">300 DPI (baskı)</option></select></div>
+        <div class="field"><label for="p2iRange">Sayfalar</label><input type="text" id="p2iRange" placeholder="boş = tümü, ör. 1-3, 5"></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="p2iGo">Görsellere çevir ve indir</button></div>
+      <p class="hint">Tek sayfa seçersen doğrudan görsel iner, birden fazlaysa ZIP olarak iner.</p>
+      <div class="prog" hidden><div></div></div><div class="status"></div>
+    </div>
+  </section>
+
+  <!-- ===== Sayfa numarası ===== -->
+  <section class="panel tool" data-tool="number" hidden>
+    <div class="sec-title"><div><h2>Sayfa numarası ekle</h2><p>Her sayfaya numara yaz. Konum, biçim ve başlangıç numarasını seçebilirsin.</p></div></div>
+    <label class="drop" data-drop="number"><span class="ic">#️⃣</span><b>PDF seç</b><span>ya da buraya sürükle bırak</span><input type="file" accept="application/pdf,.pdf"></label>
+    <div id="numBox" hidden>
+      <div class="flist" id="numFile"></div>
+      <div class="opts">
+        <div class="field"><label for="numPos">Konum</label><select id="numPos"><option value="bc" selected>Alt orta</option><option value="br">Alt sağ</option><option value="bl">Alt sol</option><option value="tc">Üst orta</option><option value="tr">Üst sağ</option><option value="tl">Üst sol</option></select></div>
+        <div class="field"><label for="numFmt">Biçim</label><select id="numFmt"><option value="n">1</option><option value="n/t" selected>1 / 10</option><option value="Sayfa n">Sayfa 1</option><option value="Sayfa n / t">Sayfa 1 / 10</option><option value="- n -">- 1 -</option></select></div>
+        <div class="field"><label for="numStart">Başlangıç numarası</label><input type="number" id="numStart" value="1"></div>
+        <div class="field"><label for="numSize">Yazı boyutu</label><select id="numSize"><option value="9">Küçük</option><option value="11" selected>Normal</option><option value="14">Büyük</option></select></div>
+        <div class="field"><label for="numFrom">İlk numaralı sayfa</label><select id="numFrom"><option value="1">1. sayfa (hepsi)</option><option value="2">2. sayfa (kapağı atla)</option><option value="3">3. sayfa</option></select></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="numGo">Numaraları ekle ve indir</button></div>
+      <div class="prog" hidden><div></div></div><div class="status"></div>
+    </div>
+  </section>
+
+  <!-- ===== Filigran ===== -->
+  <section class="panel tool" data-tool="wm" hidden>
+    <div class="sec-title"><div><h2>Filigran ekle</h2><p>Tüm sayfalara “TASLAK”, “GİZLİDİR” gibi bir yazı bas.</p></div></div>
+    <label class="drop" data-drop="wm"><span class="ic">💧</span><b>PDF seç</b><span>ya da buraya sürükle bırak</span><input type="file" accept="application/pdf,.pdf"></label>
+    <div id="wmBox" hidden>
+      <div class="flist" id="wmFile"></div>
+      <div class="opts">
+        <div class="field" style="grid-column: span 2"><label for="wmText">Yazı</label><input type="text" id="wmText" value="GİZLİDİR" maxlength="60"></div>
+        <div class="field"><label for="wmAngle">Yön</label><select id="wmAngle"><option value="diag" selected>Çapraz</option><option value="h">Yatay</option></select></div>
+        <div class="field"><label for="wmOp">Saydamlık</label><select id="wmOp"><option value=".12">Çok hafif</option><option value=".22" selected>Hafif</option><option value=".4">Belirgin</option></select></div>
+        <div class="field"><label for="wmScale">Boyut</label><select id="wmScale"><option value=".5">Küçük</option><option value=".75" selected>Orta</option><option value=".95">Büyük</option></select></div>
+        <div class="field"><label>Renk</label><div class="colors" id="wmColors"><button data-c="#808080" class="active" style="background:#808080" title="Gri"></button><button data-c="#d32f2f" style="background:#d32f2f" title="Kırmızı"></button><button data-c="#1565c0" style="background:#1565c0" title="Mavi"></button><button data-c="#000000" style="background:#000" title="Siyah"></button></div></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="wmGo">Filigranı ekle ve indir</button></div>
+      <p class="hint">Filigran görsel olarak eklenir; böylece Türkçe karakterler (İ, Ş, Ğ…) her PDF okuyucuda doğru görünür.</p>
+      <div class="prog" hidden><div></div></div><div class="status"></div>
+      <div class="pgrid" id="wmPrev" style="grid-template-columns: repeat(auto-fill, minmax(200px, 260px))"></div>
+    </div>
+  </section>
+
+  <!-- ===== Küçült ===== -->
+  <section class="panel tool" data-tool="compress" hidden>
+    <div class="sec-title"><div><h2>PDF küçült</h2><p>Sayfaları sıkıştırılmış görsele çevirerek dosya boyutunu düşürür.</p></div></div>
+    <div class="note" style="margin-bottom:1rem"><b>Bilmen gereken:</b> Bu yöntemde metin <b>seçilemez ve aranamaz</b> hale gelir, linkler ve form alanları kaybolur. Taranmış belgeler ve fotoğraf ağırlıklı PDF'lerde iyi sonuç verir. Sadece yazıdan oluşan PDF'lerde dosya büyüyebilir; o zaman orijinali kullan.</div>
+    <label class="drop" data-drop="compress"><span class="ic">🗜️</span><b>PDF seç</b><span>ya da buraya sürükle bırak</span><input type="file" accept="application/pdf,.pdf"></label>
+    <div id="cmpBox" hidden>
+      <div class="flist" id="cmpFile"></div>
+      <div class="chips" id="cmpLevel" style="margin-bottom:12px">
+        <button class="chip" data-l="low">Az küçült (iyi kalite)</button>
+        <button class="chip active" data-l="mid">Dengeli</button>
+        <button class="chip" data-l="high">Çok küçült (düşük kalite)</button>
+      </div>
+      <div class="opt" style="border:0;padding:0 0 12px"><label for="cmpGray">Siyah-beyaz yap<small>Renk gerekmiyorsa dosya daha da küçülür</small></label><label class="switch"><input type="checkbox" id="cmpGray"><span></span></label></div>
+      <div class="actions"><button class="btn primary" id="cmpGo">Küçült</button></div>
+      <div class="prog" hidden><div></div></div><div class="status"></div>
+      <div class="stats" id="cmpStats" style="margin-top:12px" hidden></div>
+      <div class="big-result" id="cmpResult"></div>
+    </div>
+  </section>
+
+  <div class="tips">
+    <h3>İpuçları ve sınırlar</h3>
+    <ul>
+      <li><strong>Şifreli PDF'ler</strong> işlenemez. Önce PDF'i açıp tarayıcıda <em>Yazdır → PDF olarak kaydet</em> ile şifresiz bir kopya oluştur.</li>
+      <li>Çok büyük dosyalarda (yüzlerce MB) özellikle telefonda tarayıcı yavaşlayabilir. Gerekirse dosyayı önce <em>Ayır</em> ile parçalara böl.</li>
+      <li>Birleştirme, ayırma ve sayfa düzenleme kaliteyi <strong>bozmaz</strong>; sayfalar olduğu gibi kopyalanır.</li>
+      <li>Word ↔ PDF çevirme tarayıcıda düzgün yapılamadığı için burada yok. Word'de <em>Farklı Kaydet → PDF</em> en sağlıklı yoldur.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ROOT = new URL('./', location.href).href;
+  const VENDOR = ROOT + 'assets/vendor/';
+
+  // =============== Kütüphaneleri gerektiğinde yükle ===============
+  let libP = null, pdfjsP = null;
+  function pdfLib() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (!libP) libP = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = VENDOR + 'pdf-lib.min.js';
+      s.onload = () => res(window.PDFLib);
+      s.onerror = () => { libP = null; rej(new Error('PDF kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar dene.')); };
+      document.head.appendChild(s);
+    });
+    return libP;
+  }
+  function pdfjs() {
+    if (!pdfjsP) pdfjsP = import(VENDOR + 'pdfjs/pdf.min.mjs').then(m => {
+      m.GlobalWorkerOptions.workerSrc = VENDOR + 'pdfjs/pdf.worker.min.mjs';
+      return m;
+    }).catch(e => { pdfjsP = null; throw new Error('PDF görüntüleyici yüklenemedi. Sayfayı yenileyip tekrar dene.'); });
+    return pdfjsP;
+  }
+  async function openView(bytes) {   // pdf.js belgesi (önizleme ve görsele çevirme için)
+    const lib = await pdfjs();
+    const task = lib.getDocument({ data: bytes.slice(), wasmUrl: VENDOR + 'pdfjs/wasm/', isEvalSupported: false, enableXfa: false });
+    const doc = await task.promise;
+    doc.close = () => task.destroy();   // işi bitince belleği bırak
+    return doc;
+  }
+  async function openEdit(bytes) {     // pdf-lib belgesi (düzenleme için)
+    const { PDFDocument } = await pdfLib();
+    try { return await PDFDocument.load(bytes, { updateMetadata: false }); }
+    catch (e) {
+      if (/encrypt/i.test(e.message)) throw new Error('Bu PDF şifreli veya korumalı. Önce şifresiz bir kopyasını oluştur (PDF\'i aç → Yazdır → PDF olarak kaydet).');
+      throw new Error('PDF okunamadı. Dosya bozuk olabilir.');
+    }
+  }
+
+  // =============== Yardımcılar ===============
+  const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(b < 10485760 ? 2 : 1).replace('.', ',') + ' MB';
+  const baseName = n => n.replace(/\.[^.]+$/, '');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const readBytes = f => f.arrayBuffer().then(b => new Uint8Array(b));
+  const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  const isImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name);
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  function download(data, name, type) {
+    const blob = data instanceof Blob ? data : new Blob([data], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function ui(tool) {   // ilerleme çubuğu + durum satırı
+    const sec = document.querySelector(`.tool[data-tool="${tool}"]`);
+    const bar = sec.querySelector('.prog'), st = sec.querySelector('.status');
+    return {
+      start(msg) { bar.hidden = false; bar.firstElementChild.style.width = '2%'; st.className = 'status'; st.textContent = msg || 'Hazırlanıyor…'; sec.querySelectorAll('.btn.primary').forEach(b => b.disabled = true); },
+      step(i, n, msg) { bar.firstElementChild.style.width = Math.max(2, Math.round(i / n * 100)) + '%'; if (msg) st.textContent = msg; },
+      ok(msg) { bar.firstElementChild.style.width = '100%'; setTimeout(() => bar.hidden = true, 600); st.className = 'status ok'; st.textContent = msg; sec.querySelectorAll('.btn.primary').forEach(b => b.disabled = false); },
+      fail(e) { bar.hidden = true; st.className = 'status bad'; st.textContent = '⚠ ' + (e && e.message || e); sec.querySelectorAll('.btn.primary').forEach(b => b.disabled = false); console.error(e); },
+      msg(m, cls) { st.className = 'status' + (cls ? ' ' + cls : ''); st.textContent = m; },
+    };
+  }
+
+  // "1-3, 5, 8-" → [[0,1,2],[4],[7..n-1]] (0 tabanlı)
+  function parseRanges(str, n) {
+    const out = [];
+    const parts = String(str).replace(/[–—]/g, '-').split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+    for (const p of parts) {
+      const m = p.match(/^(\d*)\s*-\s*(\d*)$/) || p.match(/^(\d+)$/);
+      if (!m) throw new Error(`“${p}” anlaşılamadı. Örnek: 1-3, 5, 8-`);
+      let a, b;
+      if (m.length === 2) a = b = +m[1];
+      else { a = m[1] ? +m[1] : 1; b = m[2] ? +m[2] : n; }
+      if (a < 1 || b < 1) throw new Error('Sayfa numarası 1\'den başlar.');
+      if (a > n || b > n) throw new Error(`Bu PDF ${n} sayfa; “${p}” sınırın dışında.`);
+      const arr = [];
+      if (a <= b) for (let i = a; i <= b; i++) arr.push(i - 1); else for (let i = a; i >= b; i--) arr.push(i - 1);
+      out.push(arr);
+    }
+    return out;
+  }
+
+  // ---- Basit ZIP yazıcı (sıkıştırmasız; PDF/JPG/PNG zaten sıkıştırılmış) ----
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function makeZip(files) {   // files: [{name, data: Uint8Array}]
+    const enc = new TextEncoder(), chunks = [], central = [];
+    let off = 0;
+    const d = new Date(), dosT = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dosD = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const f of files) {
+      const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, dosT, true); h.setUint16(12, dosD, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+      h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(h.buffer), nm, f.data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, dosT, true); c.setUint16(14, dosD, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+      c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + sz;
+    }
+    const cSize = central.reduce((s, x) => s + x.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cSize, true); e.setUint32(16, off, true);
+    return new Blob([...chunks, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+  }
+
+  // ---- Sayfa önizlemesi (pdf.js) ----
+  async function renderPage(doc, num, maxW, maxH) {
+    const page = await doc.getPage(num);
+    const v1 = page.getViewport({ scale: 1 });
+    const scale = Math.min(maxW / v1.width, (maxH || Infinity) / v1.height);
+    const vp = page.getViewport({ scale });
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.floor(vp.width)); cv.height = Math.max(1, Math.floor(vp.height));
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvas: cv, canvasContext: ctx, viewport: vp }).promise;
+    page.cleanup();
+    return cv;
+  }
+  // Küçük resimleri sırayla, görünür oldukça çiz
+  function lazyThumbs(doc, holders, w) {
+    const queue = [];
+    let busy = false;
+    const run = async () => {
+      if (busy) return; busy = true;
+      while (queue.length) {
+        const { el, n } = queue.shift();
+        try { const cv = await renderPage(doc, n, w * 2, w * 2.6); cv.style.width = '100%'; el.replaceChildren(cv); } catch (e) { el.textContent = '—'; }
+      }
+      busy = false;
+    };
+    const io = new IntersectionObserver(ents => {
+      ents.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); queue.push({ el: en.target, n: +en.target.dataset.n }); } });
+      run();
+    }, { rootMargin: '300px' });
+    holders.forEach(h => io.observe(h));
+    return () => io.disconnect();
+  }
+
+  // ---- Dosya seçme alanı ----
+  function dropzone(name, onFiles) {
+    const z = document.querySelector(`[data-drop="${name}"]`), inp = z.querySelector('input');
+    inp.addEventListener('change', () => { if (inp.files.length) onFiles([...inp.files]); inp.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove('over'); }));
+    z.addEventListener('drop', e => { const fs = [...(e.dataTransfer.files || [])]; if (fs.length) onFiles(fs); });
+    return z;
+  }
+  // Sayfaya yanlışlıkla bırakılan dosya tarayıcıda açılmasın
+  ['dragover', 'drop'].forEach(ev => window.addEventListener(ev, e => { if (!e.target.closest('[data-drop]')) e.preventDefault(); }));
+
+  // Tek dosyalık araçlar için ortak "dosya kartı"
+  async function singleFileCard(listEl, file, bytes) {
+    listEl.innerHTML = `<div class="fitem"><span class="grip">📄</span><div class="th"></div><div style="min-width:0"><div class="nm">${esc(file.name)}</div><div class="meta">${fmtSize(file.size)} · açılıyor…</div></div><div class="btns"></div></div>`;
+    const doc = await openView(bytes);
+    listEl.querySelector('.meta').textContent = `${fmtSize(file.size)} · ${doc.numPages} sayfa`;
+    renderPage(doc, 1, 92, 116).then(cv => listEl.querySelector('.th').replaceChildren(cv)).catch(() => {});
+    return doc;
+  }
+  async function loadSingle(tool, files, listEl, boxEl) {
+    const f = files.find(isPdf);
+    if (!f) { ui(tool).fail(new Error('Lütfen bir PDF dosyası seç.')); return null; }
+    const u = ui(tool); u.msg('');
+    try {
+      const bytes = await readBytes(f);
+      boxEl.hidden = false;
+      const view = await singleFileCard(listEl, f, bytes);
+      return { file: f, bytes, view };
+    } catch (e) {
+      listEl.innerHTML = ''; boxEl.hidden = true;
+      if (e && e.name === 'PasswordException') e = new Error('Bu PDF şifreli. Önce şifresiz bir kopyasını oluştur (PDF\'i aç → Yazdır → PDF olarak kaydet).');
+      u.fail(e); return null;
+    }
+  }
+
+  // ---- Görseli PDF'e gömülebilir hale getir (EXIF yönü + boyut sınırı) ----
+  function jpegOrientation(u8) {
+    if (u8[0] !== 0xFF || u8[1] !== 0xD8) return 0;
+    let i = 2;
+    while (i < u8.length - 4) {
+      if (u8[i] !== 0xFF) return 0;
+      const mk = u8[i + 1], len = (u8[i + 2] << 8) | u8[i + 3];
+      if (mk === 0xE1 && u8[i + 4] === 0x45 && u8[i + 5] === 0x78) {   // "Exif"
+        const t = i + 10, le = u8[t] === 0x49;
+        const r16 = p => le ? u8[p] | (u8[p + 1] << 8) : (u8[p] << 8) | u8[p + 1];
+        const r32 = p => le ? (u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16) | (u8[p + 3] << 24)) >>> 0 : ((u8[p] << 24) | (u8[p + 1] << 16) | (u8[p + 2] << 8) | u8[p + 3]) >>> 0;
+        const ifd = t + r32(t + 4), n = r16(ifd);
+        for (let k = 0; k < n; k++) { const e = ifd + 2 + k * 12; if (r16(e) === 0x0112) return r16(e + 8); }
+        return 1;
+      }
+      if (mk === 0xDA) return 0;
+      i += 2 + len;
+    }
+    return 0;
+  }
+  async function prepImage(file, maxPx) {   // → {kind:'jpg'|'png', bytes, w, h}
+    const bytes = await readBytes(file);
+    const isJpg = bytes[0] === 0xFF && bytes[1] === 0xD8, isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
+    const ori = isJpg ? jpegOrientation(bytes) : 0;
+    let bmp;
+    try { bmp = await createImageBitmap(new Blob([bytes], { type: file.type || 'image/jpeg' }), { imageOrientation: 'from-image' }); }
+    catch (e) { throw new Error(`“${file.name}” açılamadı. Bu tarayıcı bu görsel biçimini desteklemiyor olabilir (ör. HEIC).`); }
+    const w = bmp.width, h = bmp.height;
+    const needResize = maxPx && Math.max(w, h) > maxPx;
+    // Dönüş gerekmiyorsa ve boyut uygunsa orijinal baytları kullan (kalite kaybı yok)
+    if (!needResize && ((isJpg && ori <= 1) || isPng)) { bmp.close && bmp.close(); return { kind: isJpg ? 'jpg' : 'png', bytes, w, h }; }
+    const sc = needResize ? maxPx / Math.max(w, h) : 1;
+    const cv = document.createElement('canvas'); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+    const ctx = cv.getContext('2d');
+    const keepAlpha = isPng || /png|webp|gif/.test(file.type);
+    if (!keepAlpha) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    ctx.drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close && bmp.close();
+    const type = keepAlpha ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise(r => cv.toBlob(r, type, .9));
+    return { kind: keepAlpha ? 'png' : 'jpg', bytes: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height };
+  }
+  const SIZES = { a4: [595.28, 841.89], letter: [612, 792] };
+  async function addImagePage(pdf, img, opt) {
+    const emb = img.kind === 'jpg' ? await pdf.embedJpg(img.bytes) : await pdf.embedPng(img.bytes);
+    let pw, ph;
+    if (opt.size === 'fit') { pw = img.w * 0.75; ph = img.h * 0.75; const k = Math.min(1, 14400 / Math.max(pw, ph)); pw *= k; ph *= k; }
+    else {
+      [pw, ph] = SIZES[opt.size];
+      const land = opt.orient === 'l' || (opt.orient === 'auto' && img.w > img.h);
+      if (land) [pw, ph] = [ph, pw];
+    }
+    const m = opt.size === 'fit' ? 0 : opt.margin;
+    const page = pdf.addPage([pw, ph]);
+    const k = Math.min((pw - 2 * m) / img.w, (ph - 2 * m) / img.h);
+    const dw = img.w * k, dh = img.h * k;
+    page.drawImage(emb, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+  }
+
+  // Döndürülmüş sayfalarda "görünen" koordinatı PDF koordinatına çevir
+  function visualBox(page) {
+    const r = ((page.getRotation().angle % 360) + 360) % 360;
+    const { width: w, height: h } = page.getSize();
+    const W = r % 180 ? h : w, H = r % 180 ? w : h;
+    const map = (vx, vy) => r === 90 ? [w - vy, vx] : r === 180 ? [w - vx, h - vy] : r === 270 ? [vy, h - vx] : [vx, vy];
+    return { r, W, H, map };
+  }
+
+  // =============== Sekmeler ===============
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    document.querySelectorAll('.tool').forEach(s => s.hidden = s.dataset.tool !== t.dataset.tool);
+    history.replaceState(null, '', '#' + t.dataset.tool);
+    const bar = $('tabs'), tr = t.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollTo({ left: bar.scrollLeft + tr.left - br.left - (bar.clientWidth - tr.width) / 2, behavior: 'smooth' });
+  });
+  const fromHash = () => { const t = document.querySelector(`#tabs .tab[data-tool="${location.hash.slice(1)}"]`); if (t && !t.classList.contains('active')) t.click(); };
+  fromHash(); addEventListener('hashchange', fromHash);
+
+  // =============== 1) Birleştir ===============
+  const merge = { items: [] };   // {id, file, kind, pages, bytes, err}
+  let mergeId = 0;
+  dropzone('merge', async files => {
+    const add = files.filter(f => isPdf(f) || isImg(f));
+    if (!add.length) return ui('merge').fail(new Error('Sadece PDF ve görsel dosyaları eklenebilir.'));
+    ui('merge').msg('');
+    for (const f of add) merge.items.push({ id: ++mergeId, file: f, kind: isPdf(f) ? 'pdf' : 'img', pages: null, range: '' });
+    drawMerge();
+    for (const it of merge.items) if (it.pages === null && !it.loading) {
+      it.loading = true;
+      try {
+        it.bytes = await readBytes(it.file);
+        if (it.kind === 'pdf') { it.view = await openView(it.bytes); it.pages = it.view.numPages; }
+        else it.pages = 1;
+      } catch (e) { it.err = e && e.name === 'PasswordException' ? 'şifreli, eklenemez' : 'okunamadı'; it.pages = 0; }
+      drawMerge();
+    }
+  });
+  function drawMerge() {
+    const list = $('mergeList');
+    $('mergeOpts').hidden = !merge.items.length;
+    list.innerHTML = merge.items.map((it, i) => `
+      <div class="fitem${it.err ? ' bad' : ''}" draggable="true" data-id="${it.id}">
+        <span class="grip" title="Sürükle">⋮⋮</span>
+        <div class="th" data-th="${it.id}">${it.kind === 'img' ? '' : ''}</div>
+        <div style="min-width:0"><div class="nm">${i + 1}. ${esc(it.file.name)}</div>
+          <div class="meta">${fmtSize(it.file.size)} · ${it.err ? '⚠ ' + it.err : it.pages === null ? 'okunuyor…' : it.kind === 'img' ? 'görsel · 1 sayfa' : it.pages + ' sayfa'}</div>
+          ${it.kind === 'pdf' && !it.err ? `<input class="rng" type="text" placeholder="sayfalar: tümü" value="${esc(it.range)}" data-rng="${it.id}">` : ''}
+        </div>
+        <div class="btns"><button data-act="up" title="Yukarı">↑</button><button data-act="down" title="Aşağı">↓</button><button data-act="del" title="Kaldır">✕</button></div>
+      </div>`).join('');
+    // küçük resimler
+    merge.items.forEach(it => {
+      const th = list.querySelector(`[data-th="${it.id}"]`); if (!th) return;
+      if (it.thumb) { th.appendChild(it.thumb); return; }
+      if (it.kind === 'img') { const im = new Image(); im.src = URL.createObjectURL(it.file); it.thumb = im; th.appendChild(im); }
+      else if (it.view && !it.thumbing) { it.thumbing = true; renderPage(it.view, 1, 92, 116).then(cv => { it.thumb = cv; const t2 = $('mergeList').querySelector(`[data-th="${it.id}"]`); if (t2) t2.replaceChildren(cv); }).catch(() => {}); }
+    });
+    const total = merge.items.reduce((s, it) => s + (it.pages || 0), 0);
+    if (merge.items.length) ui('merge').msg(`${merge.items.length} dosya · toplam ${total} sayfa`);
+  }
+  $('mergeList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = +b.closest('.fitem').dataset.id, i = merge.items.findIndex(x => x.id === id);
+    if (b.dataset.act === 'del') merge.items.splice(i, 1);
+    if (b.dataset.act === 'up' && i > 0) [merge.items[i - 1], merge.items[i]] = [merge.items[i], merge.items[i - 1]];
+    if (b.dataset.act === 'down' && i < merge.items.length - 1) [merge.items[i + 1], merge.items[i]] = [merge.items[i], merge.items[i + 1]];
+    drawMerge();
+  });
+  $('mergeList').addEventListener('input', e => { const id = +e.target.dataset.rng; if (id) merge.items.find(x => x.id === id).range = e.target.value; });
+  sortable($('mergeList'), '.fitem', (from, to) => { const [x] = merge.items.splice(from, 1); merge.items.splice(to, 0, x); drawMerge(); });
+  $('mergeSort').onclick = () => { merge.items.sort((a, b) => a.file.name.localeCompare(b.file.name, 'tr', { numeric: true })); drawMerge(); };
+  $('mergeClear').onclick = () => { merge.items = []; drawMerge(); ui('merge').msg(''); };
+  $('mergeGo').onclick = async () => {
+    const u = ui('merge');
+    const items = merge.items.filter(it => !it.err);
+    if (!items.length) return u.fail(new Error('Önce dosya ekle.'));
+    if (items.some(it => it.pages === null)) return u.fail(new Error('Dosyalar hâlâ okunuyor, birkaç saniye bekle.'));
+    u.start('Birleştiriliyor…');
+    try {
+      const { PDFDocument } = await pdfLib();
+      const out = await PDFDocument.create();
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        u.step(i, items.length, `${i + 1}/${items.length}: ${it.file.name}`);
+        await tick();
+        if (it.kind === 'img') { await addImagePage(out, await prepImage(it.file, 2400), { size: 'a4', orient: 'auto', margin: 20 }); continue; }
+        const src = await openEdit(it.bytes);
+        let idx = src.getPageIndices();
+        if (it.range.trim()) { try { idx = parseRanges(it.range, idx.length).flat(); } catch (e) { throw new Error(`${it.file.name}: ${e.message}`); } }
+        const pages = await out.copyPages(src, idx);
+        pages.forEach(p => out.addPage(p));
+      }
+      u.step(95, 100, 'Kaydediliyor…');
+      const bytes = await out.save();
+      let name = $('mergeName').value.trim() || 'birlesik.pdf'; if (!/\.pdf$/i.test(name)) name += '.pdf';
+      download(bytes, name, 'application/pdf');
+      u.ok(`✓ ${name} indirildi · ${out.getPageCount()} sayfa · ${fmtSize(bytes.length)}`);
+    } catch (e) { u.fail(e); }
+  };
+
+  // Sürükle-bırak ile sıralama (fare + dokunmatik)
+  function sortable(container, sel, onMove) {
+    let dragEl = null;
+    container.addEventListener('dragstart', e => {
+      const el = e.target.closest(sel); if (!el || e.target.closest('input,button')) { if (el) e.preventDefault(); return; }
+      dragEl = el; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', ''); } catch (_) {}
+    });
+    container.addEventListener('dragover', e => {
+      if (!dragEl) return; e.preventDefault();
+      const over = e.target.closest(sel);
+      container.querySelectorAll('.over').forEach(x => x !== over && x.classList.remove('over'));
+      if (over && over !== dragEl) over.classList.add('over');
+    });
+    container.addEventListener('drop', e => {
+      if (!dragEl) return; e.preventDefault(); e.stopPropagation();
+      const over = e.target.closest(sel), els = [...container.querySelectorAll(sel)];
+      const from = els.indexOf(dragEl), to = over ? els.indexOf(over) : els.length - 1;
+      cleanup(); if (from >= 0 && to >= 0 && from !== to) onMove(from, to);
+    });
+    const cleanup = () => { if (dragEl) dragEl.classList.remove('dragging'); dragEl = null; container.querySelectorAll('.over').forEach(x => x.classList.remove('over')); };
+    container.addEventListener('dragend', cleanup);
+  }
+
+  // =============== 2) Ayır ===============
+  const split = { cur: null, mode: 'ranges', sel: new Set(), stop: null };
+  dropzone('split', async files => {
+    if (split.stop) split.stop();
+    split.cur = await loadSingle('split', files, $('splitFile'), $('splitBox'));
+    split.sel.clear(); $('splitGrid').innerHTML = '';
+    if (!split.cur) return;
+    const n = split.cur.view.numPages;
+    $('splitRanges').value = n > 1 ? `1-${Math.ceil(n / 2)}, ${Math.ceil(n / 2) + 1}-` : '1';
+    if (n === 1) $('splitRanges').value = '1';
+    const grid = $('splitGrid');
+    grid.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pg clickable" data-i="${i}"><div class="box" data-n="${i + 1}"></div><div class="no">${i + 1}</div></div>`).join('');
+    split.stop = lazyThumbs(split.cur.view, [...grid.querySelectorAll('.box')], 110);
+    updSplitSel();
+  });
+  $('splitMode').onclick = e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    split.mode = c.dataset.m;
+    $('splitMode').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+    document.querySelectorAll('[data-for]').forEach(f => f.hidden = f.dataset.for !== split.mode);
+    $('splitHint').hidden = split.mode !== 'ranges';
+  };
+  $('splitGrid').addEventListener('click', e => {
+    const pg = e.target.closest('.pg'); if (!pg) return;
+    const i = +pg.dataset.i;
+    if (split.mode !== 'select') { split.mode = 'select'; $('splitMode').querySelector('[data-m="select"]').click(); }
+    split.sel.has(i) ? split.sel.delete(i) : split.sel.add(i);
+    pg.classList.toggle('sel', split.sel.has(i)); updSplitSel();
+  });
+  function updSplitSel() {
+    const s = [...split.sel].sort((a, b) => a - b);
+    // ardışık sayfaları aralık olarak göster
+    const parts = []; for (let k = 0; k < s.length; k++) { let j = k; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++; parts.push(j > k ? `${s[k] + 1}-${s[j] + 1}` : `${s[k] + 1}`); k = j; }
+    $('splitSelInfo').textContent = s.length ? `${s.length} sayfa: ${parts.join(', ')}` : 'Aşağıdaki sayfalara tıklayarak seç.';
+  }
+  $('splitGo').onclick = async () => {
+    const u = ui('split'), c = split.cur; if (!c) return;
+    const n = c.view.numPages, base = baseName(c.file.name);
+    let groups, names, oneFile = false;
+    try {
+      if (split.mode === 'ranges') {
+        groups = parseRanges($('splitRanges').value, n);
+        if (!groups.length) throw new Error('Aralık yaz. Örnek: 1-3, 5');
+        names = groups.map(g => `${base}_${g[0] + 1}${g.length > 1 ? '-' + (g[g.length - 1] + 1) : ''}.pdf`);
+      } else if (split.mode === 'each') {
+        groups = Array.from({ length: n }, (_, i) => [i]);
+        names = groups.map(g => `${base}_sayfa${String(g[0] + 1).padStart(String(n).length, '0')}.pdf`);
+      } else if (split.mode === 'every') {
+        const k = Math.max(1, parseInt($('splitN').value, 10) || 1); groups = [];
+        for (let i = 0; i < n; i += k) groups.push(Array.from({ length: Math.min(k, n - i) }, (_, j) => i + j));
+        names = groups.map(g => `${base}_${g[0] + 1}-${g[g.length - 1] + 1}.pdf`);
+      } else {
+        if (!split.sel.size) throw new Error('Önce aşağıdan en az bir sayfa seç.');
+        groups = [[...split.sel].sort((a, b) => a - b)]; names = [`${base}_secilen.pdf`]; oneFile = true;
+      }
+    } catch (e) { return u.fail(e); }
+    u.start('Ayrılıyor…');
+    try {
+      const { PDFDocument } = await pdfLib();
+      const src = await openEdit(c.bytes);
+      const outs = [];
+      for (let g = 0; g < groups.length; g++) {
+        u.step(g, groups.length, `${g + 1}/${groups.length} dosya hazırlanıyor…`); await tick();
+        const d = await PDFDocument.create();
+        (await d.copyPages(src, groups[g])).forEach(p => d.addPage(p));
+        outs.push({ name: names[g], data: await d.save() });
+      }
+      if (outs.length === 1) { download(outs[0].data, outs[0].name, 'application/pdf'); u.ok(`✓ ${outs[0].name} indirildi · ${groups[0].length} sayfa`); }
+      else { download(makeZip(outs), base + '_parcalar.zip'); u.ok(`✓ ${outs.length} dosya ZIP olarak indirildi (${base}_parcalar.zip)`); }
+    } catch (e) { u.fail(e); }
+  };
+
+  // =============== 3) Sayfa düzenle ===============
+  const pagesSt = { cur: null, list: [], stop: null };   // list: [{src, rot, del}]
+  dropzone('pages', async files => {
+    if (pagesSt.stop) pagesSt.stop();
+    pagesSt.cur = await loadSingle('pages', files, $('pagesFile'), $('pagesBox'));
+    if (!pagesSt.cur) return;
+    pagesSt.thumbs = {};
+    pagesSt.list = Array.from({ length: pagesSt.cur.view.numPages }, (_, i) => ({ src: i, rot: 0, del: false }));
+    drawPages();
+  });
+  function drawPages() {
+    const grid = $('pagesGrid');
+    grid.innerHTML = pagesSt.list.map((p, i) => `
+      <div class="pg drag${p.del ? ' del' : ''}" draggable="true" data-i="${i}">
+        <div class="box" data-n="${p.src + 1}"></div>
+        <div class="no">${i + 1}${p.src !== i ? ` <span title="Orijinal sayfa">(${p.src + 1})</span>` : ''}</div>
+        <div class="tools"><button data-a="l" title="Sola döndür">↺</button><button data-a="r" title="Sağa döndür">↻</button><button data-a="d" title="${p.del ? 'Geri al' : 'Sil'}">${p.del ? '↩' : '🗑'}</button></div>
+      </div>`).join('');
+    const need = [];
+    grid.querySelectorAll('.box').forEach((b, i) => {
+      const p = pagesSt.list[i], t = pagesSt.thumbs[p.src];
+      if (t) { const im = new Image(); im.src = t; b.appendChild(im); } else need.push(b);
+      b.style.setProperty('--rot', p.rot + 'deg');
+    });
+    applyRot();
+    if (need.length) {
+      if (pagesSt.stop) pagesSt.stop();
+      pagesSt.stop = lazyThumbs(pagesSt.cur.view, need, 110);
+      // çizilince önbelleğe al (yeniden sıralamada tekrar çizilmesin)
+      const mo = new MutationObserver(() => need.forEach(b => { const cv = b.querySelector('canvas'); if (cv && !pagesSt.thumbs[+b.dataset.n - 1]) { pagesSt.thumbs[+b.dataset.n - 1] = cv.toDataURL('image/jpeg', .8); } applyRot(); }));
+      need.forEach(b => mo.observe(b, { childList: true }));
+    }
+    const kept = pagesSt.list.filter(p => !p.del).length;
+    ui('pages').msg(`${kept} sayfa kalacak${pagesSt.list.length - kept ? ` · ${pagesSt.list.length - kept} sayfa silinecek` : ''}`);
+  }
+  function applyRot() {
+    $('pagesGrid').querySelectorAll('.pg').forEach((el, i) => {
+      const m = el.querySelector('canvas,img'); if (m) m.style.transform = `rotate(${pagesSt.list[i].rot}deg)` + (pagesSt.list[i].rot % 180 ? ' scale(.77)' : '');
+    });
+  }
+  $('pagesGrid').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const p = pagesSt.list[+b.closest('.pg').dataset.i];
+    if (b.dataset.a === 'l') p.rot = (p.rot + 270) % 360;
+    if (b.dataset.a === 'r') p.rot = (p.rot + 90) % 360;
+    if (b.dataset.a === 'd') { p.del = !p.del; return drawPages(); }
+    applyRot();
+  });
+  sortable($('pagesGrid'), '.pg', (from, to) => { const [x] = pagesSt.list.splice(from, 1); pagesSt.list.splice(to, 0, x); drawPages(); });
+  $('pgRotL').onclick = () => { pagesSt.list.forEach(p => p.rot = (p.rot + 270) % 360); applyRot(); };
+  $('pgRotR').onclick = () => { pagesSt.list.forEach(p => p.rot = (p.rot + 90) % 360); applyRot(); };
+  $('pgRev').onclick = () => { pagesSt.list.reverse(); drawPages(); };
+  $('pgReset').onclick = () => { pagesSt.list = pagesSt.list.map(p => p).sort((a, b) => a.src - b.src).map(p => ({ src: p.src, rot: 0, del: false })); drawPages(); };
+  $('pagesGo').onclick = async () => {
+    const u = ui('pages'), c = pagesSt.cur; if (!c) return;
+    const keep = pagesSt.list.filter(p => !p.del);
+    if (!keep.length) return u.fail(new Error('Tüm sayfaları silemezsin; en az bir sayfa kalmalı.'));
+    u.start('Kaydediliyor…');
+    try {
+      const { PDFDocument, degrees } = await pdfLib();
+      const src = await openEdit(c.bytes), out = await PDFDocument.create();
+      const pages = await out.copyPages(src, keep.map(p => p.src));
+      pages.forEach((pg, i) => { if (keep[i].rot) pg.setRotation(degrees((pg.getRotation().angle + keep[i].rot) % 360)); out.addPage(pg); });
+      const bytes = await out.save(), name = baseName(c.file.name) + '_duzenlendi.pdf';
+      download(bytes, name, 'application/pdf');
+      u.ok(`✓ ${name} indirildi · ${keep.length} sayfa · ${fmtSize(bytes.length)}`);
+    } catch (e) { u.fail(e); }
+  };
+
+  // =============== 4) Görselden PDF ===============
+  const imgs = { items: [] }; let imgId = 0;
+  dropzone('img2pdf', files => {
+    const add = files.filter(isImg);
+    if (!add.length) return ui('img2pdf').fail(new Error('Sadece görsel dosyaları (JPG, PNG, WEBP…) eklenebilir.'));
+    add.forEach(f => imgs.items.push({ id: ++imgId, file: f, url: URL.createObjectURL(f) }));
+    if (imgs.items.length === add.length && add.length) $('imgName').value = (add.length === 1 ? baseName(add[0].name) : 'gorseller') + '.pdf';
+    drawImgs();
+  });
+  function drawImgs() {
+    $('imgOptsBox').hidden = !imgs.items.length;
+    $('imgList').innerHTML = imgs.items.map((it, i) => `
+      <div class="fitem" draggable="true" data-id="${it.id}">
+        <span class="grip">⋮⋮</span><div class="th"><img src="${it.url}" alt=""></div>
+        <div style="min-width:0"><div class="nm">${i + 1}. ${esc(it.file.name)}</div><div class="meta">${fmtSize(it.file.size)}</div></div>
+        <div class="btns"><button data-act="up">↑</button><button data-act="down">↓</button><button data-act="del">✕</button></div>
+      </div>`).join('');
+    ui('img2pdf').msg(imgs.items.length ? `${imgs.items.length} görsel → ${imgs.items.length} sayfa` : '');
+  }
+  $('imgList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const i = imgs.items.findIndex(x => x.id === +b.closest('.fitem').dataset.id), a = imgs.items;
+    if (b.dataset.act === 'del') { URL.revokeObjectURL(a[i].url); a.splice(i, 1); }
+    if (b.dataset.act === 'up' && i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]];
+    if (b.dataset.act === 'down' && i < a.length - 1) [a[i + 1], a[i]] = [a[i], a[i + 1]];
+    drawImgs();
+  });
+  sortable($('imgList'), '.fitem', (from, to) => { const [x] = imgs.items.splice(from, 1); imgs.items.splice(to, 0, x); drawImgs(); });
+  $('imgClear').onclick = () => { imgs.items.forEach(it => URL.revokeObjectURL(it.url)); imgs.items = []; drawImgs(); };
+  $('imgGo').onclick = async () => {
+    const u = ui('img2pdf'); if (!imgs.items.length) return;
+    u.start('PDF oluşturuluyor…');
+    try {
+      const { PDFDocument } = await pdfLib();
+      const out = await PDFDocument.create();
+      const opt = { size: $('imgSize').value, orient: $('imgOrient').value, margin: +$('imgMargin').value };
+      const maxPx = $('imgQ').value === 'orig' ? 0 : +$('imgQ').value;
+      for (let i = 0; i < imgs.items.length; i++) {
+        u.step(i, imgs.items.length, `${i + 1}/${imgs.items.length}: ${imgs.items[i].file.name}`); await tick();
+        await addImagePage(out, await prepImage(imgs.items[i].file, maxPx), opt);
+      }
+      const bytes = await out.save();
+      let name = $('imgName').value.trim() || 'gorseller.pdf'; if (!/\.pdf$/i.test(name)) name += '.pdf';
+      download(bytes, name, 'application/pdf');
+      u.ok(`✓ ${name} indirildi · ${imgs.items.length} sayfa · ${fmtSize(bytes.length)}`);
+    } catch (e) { u.fail(e); }
+  };
+
+  // =============== 5) PDF'den görsel ===============
+  let p2i = null;
+  dropzone('pdf2img', async files => { p2i = await loadSingle('pdf2img', files, $('p2iFile'), $('p2iBox')); });
+  // Tarayıcıların tuval sınırı (~16 milyon piksel) aşılmasın
+  const MAX_PX = 16e6;
+  async function renderAt(doc, n, dpi) {
+    const page = await doc.getPage(n);
+    const v = page.getViewport({ scale: 1 });
+    let sc = dpi / 72;
+    if (v.width * v.height * sc * sc > MAX_PX) sc = Math.sqrt(MAX_PX / (v.width * v.height));
+    sc = Math.min(sc, 8000 / Math.max(v.width, v.height));
+    const vp = page.getViewport({ scale: sc });
+    const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvas: cv, canvasContext: ctx, viewport: vp }).promise;
+    page.cleanup();
+    return { cv, w: v.width, h: v.height };
+  }
+  const toBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
+  $('p2iGo').onclick = async () => {
+    const u = ui('pdf2img'); if (!p2i) return;
+    const n = p2i.view.numPages, base = baseName(p2i.file.name);
+    let idx;
+    try { idx = $('p2iRange').value.trim() ? [...new Set(parseRanges($('p2iRange').value, n).flat())] : Array.from({ length: n }, (_, i) => i); } catch (e) { return u.fail(e); }
+    const fmt = $('p2iFmt').value, dpi = +$('p2iDpi').value, type = fmt === 'png' ? 'image/png' : 'image/jpeg';
+    u.start('Çevriliyor…');
+    try {
+      const outs = [];
+      for (let k = 0; k < idx.length; k++) {
+        u.step(k, idx.length, `${k + 1}/${idx.length}. sayfa çiziliyor…`);
+        const { cv } = await renderAt(p2i.view, idx[k] + 1, dpi);
+        const blob = await toBlob(cv, type, .88); cv.width = cv.height = 0;
+        outs.push({ name: `${base}_sayfa${String(idx[k] + 1).padStart(String(n).length, '0')}.${fmt}`, data: new Uint8Array(await blob.arrayBuffer()) });
+      }
+      if (outs.length === 1) { download(outs[0].data, outs[0].name, type); u.ok(`✓ ${outs[0].name} indirildi · ${fmtSize(outs[0].data.length)}`); }
+      else { const z = makeZip(outs); download(z, base + '_gorseller.zip'); u.ok(`✓ ${outs.length} görsel ZIP olarak indirildi · ${fmtSize(z.size)}`); }
+    } catch (e) { u.fail(e); }
+  };
+
+  // =============== 6) Sayfa numarası ===============
+  let num = null;
+  dropzone('number', async files => { num = await loadSingle('number', files, $('numFile'), $('numBox')); });
+  $('numGo').onclick = async () => {
+    const u = ui('number'); if (!num) return;
+    u.start('Numaralar ekleniyor…');
+    try {
+      const { StandardFonts, rgb, degrees } = await pdfLib();
+      const doc = await openEdit(num.bytes);
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const pos = $('numPos').value, fmt = $('numFmt').value, size = +$('numSize').value;
+      const start = parseInt($('numStart').value, 10) || 1, from = +$('numFrom').value;
+      const pages = doc.getPages(), total = pages.length - (from - 1) + (start - 1);
+      pages.forEach((pg, i) => {
+        if (i + 1 < from) return;
+        const n = start + i - (from - 1);
+        const text = fmt.replace('n', n).replace('t', total);
+        const { r, W, H, map } = visualBox(pg);
+        const tw = font.widthOfTextAtSize(text, size), m = Math.max(18, Math.min(W, H) * .04);
+        const vx = pos[1] === 'c' ? (W - tw) / 2 : pos[1] === 'r' ? W - m - tw : m;
+        const vy = pos[0] === 'b' ? m * .9 : H - m * .9 - size * .75;
+        const [x, y] = map(vx, vy);
+        pg.drawText(text, { x, y, size, font, color: rgb(.2, .2, .2), rotate: degrees(r) });
+      });
+      const bytes = await doc.save(), name = baseName(num.file.name) + '_numarali.pdf';
+      download(bytes, name, 'application/pdf');
+      u.ok(`✓ ${name} indirildi · ${pages.length - from + 1} sayfaya numara eklendi`);
+    } catch (e) { u.fail(e); }
+  };
+
+  // =============== 7) Filigran ===============
+  let wm = null, wmColor = '#808080';
+  dropzone('wm', async files => { wm = await loadSingle('wm', files, $('wmFile'), $('wmBox')); if (wm) wmPreview(); });
+  $('wmColors').onclick = e => { const b = e.target.closest('button'); if (!b) return; wmColor = b.dataset.c; $('wmColors').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); wmPreview(); };
+  ['wmText', 'wmAngle', 'wmOp', 'wmScale'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(wmPreview.t); wmPreview.t = setTimeout(wmPreview, 250); }));
+  // Yazıyı saydam PNG olarak çiz (Türkçe karakterler her okuyucuda doğru görünsün)
+  async function wmImage(text, color) {
+    const fs = 200, font = `700 ${fs}px "DejaVu Sans", Arial, "Segoe UI", sans-serif`;
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    ctx.font = font;
+    const w = Math.ceil(ctx.measureText(text).width) + 40, h = Math.ceil(fs * 1.3);
+    cv.width = w; cv.height = h;
+    ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.fillText(text, w / 2, h / 2);
+    const blob = await toBlob(cv, 'image/png');
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h };
+  }
+  function wmPlace(W, H, iw, ih, opt) {   // görünen sayfada: merkez, açı ve ölçek
+    const alpha = opt.angle === 'diag' ? Math.atan2(H, W) : 0;
+    const span = opt.angle === 'diag' ? Math.hypot(W, H) : W;
+    const k = Math.min(span * opt.scale / iw, (opt.angle === 'diag' ? Math.min(W, H) * .5 : H * .3) / ih);
+    return { alpha, dw: iw * k, dh: ih * k };
+  }
+  async function applyWatermark(doc, opt) {
+    const { degrees } = await pdfLib();
+    const im = await wmImage(opt.text, opt.color), emb = await doc.embedPng(im.bytes);
+    for (const pg of doc.getPages()) {
+      const { r, W, H } = visualBox(pg), { width: w, height: h } = pg.getSize();
+      const { alpha, dw, dh } = wmPlace(W, H, im.w, im.h, opt);
+      const th = r * Math.PI / 180 + alpha;   // PDF koordinatında toplam açı
+      const cx = w / 2, cy = h / 2;
+      const x = cx - (dw / 2 * Math.cos(th) - dh / 2 * Math.sin(th));
+      const y = cy - (dw / 2 * Math.sin(th) + dh / 2 * Math.cos(th));
+      pg.drawImage(emb, { x, y, width: dw, height: dh, rotate: degrees(th * 180 / Math.PI), opacity: opt.opacity });
+    }
+  }
+  const wmOpts = () => ({ text: $('wmText').value.trim() || 'GİZLİDİR', color: wmColor, angle: $('wmAngle').value, opacity: +$('wmOp').value, scale: +$('wmScale').value });
+  async function wmPreview() {
+    if (!wm) return;
+    try {
+      const { PDFDocument } = await pdfLib();
+      const src = await openEdit(wm.bytes), d = await PDFDocument.create();
+      const [p] = await d.copyPages(src, [0]); d.addPage(p);
+      await applyWatermark(d, wmOpts());
+      const view = await openView(await d.save());
+      const cv = await renderPage(view, 1, 260, 340); view.close();
+      $('wmPrev').innerHTML = '<div class="pg"><div class="box" style="aspect-ratio:auto"></div><div class="no">Önizleme · 1. sayfa</div></div>';
+      $('wmPrev').querySelector('.box').appendChild(cv);
+    } catch (e) { ui('wm').fail(e); }
+  }
+  $('wmGo').onclick = async () => {
+    const u = ui('wm'); if (!wm) return;
+    u.start('Filigran ekleniyor…');
+    try {
+      const doc = await openEdit(wm.bytes);
+      await applyWatermark(doc, wmOpts());
+      const bytes = await doc.save(), name = baseName(wm.file.name) + '_filigranli.pdf';
+      download(bytes, name, 'application/pdf');
+      u.ok(`✓ ${name} indirildi · ${doc.getPageCount()} sayfa`);
+    } catch (e) { u.fail(e); }
+  };
+
+  // =============== 8) Küçült ===============
+  let cmp = null, cmpLevel = 'mid';
+  const LEVELS = { low: { dpi: 150, q: .8 }, mid: { dpi: 110, q: .65 }, high: { dpi: 80, q: .5 } };
+  dropzone('compress', async files => { cmp = await loadSingle('compress', files, $('cmpFile'), $('cmpBox')); $('cmpStats').hidden = true; $('cmpResult').innerHTML = ''; });
+  $('cmpLevel').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; cmpLevel = c.dataset.l; $('cmpLevel').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c)); };
+  $('cmpGo').onclick = async () => {
+    const u = ui('compress'); if (!cmp) return;
+    const L = LEVELS[cmpLevel], gray = $('cmpGray').checked, n = cmp.view.numPages;
+    u.start('Küçültülüyor…'); $('cmpResult').innerHTML = ''; $('cmpStats').hidden = true;
+    try {
+      const { PDFDocument } = await pdfLib();
+      const out = await PDFDocument.create();
+      for (let i = 1; i <= n; i++) {
+        u.step(i - 1, n, `${i}/${n}. sayfa işleniyor…`);
+        const { cv, w, h } = await renderAt(cmp.view, i, L.dpi);
+        if (gray) { const ctx = cv.getContext('2d'); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'source-over'; }
+        const blob = await toBlob(cv, 'image/jpeg', L.q); cv.width = cv.height = 0;
+        const emb = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+        const pg = out.addPage([w, h]); pg.drawImage(emb, { x: 0, y: 0, width: w, height: h });
+      }
+      const bytes = await out.save();
+      const before = cmp.bytes.length, after = bytes.length, pct = Math.round((1 - after / before) * 100);
+      $('cmpStats').hidden = false;
+      $('cmpStats').innerHTML = `<div class="stat"><div class="k">Önce</div><div class="v">${fmtSize(before)}</div></div><div class="stat"><div class="k">Sonra</div><div class="v">${fmtSize(after)}</div></div><div class="stat ${pct > 0 ? 'hl' : ''}"><div class="k">Kazanç</div><div class="v">${pct > 0 ? '%' + pct : 'yok'}</div></div>`;
+      const name = baseName(cmp.file.name) + '_kucuk.pdf';
+      if (after >= before) {
+        u.ok('Dosya küçülmedi.');
+        $('cmpResult').innerHTML = `<div class="note">Sonuç orijinalden <b>büyük</b> (${fmtSize(after)}). Bu PDF büyük ihtimalle zaten yazı ağırlıklı ve iyi sıkıştırılmış; orijinali kullanman daha iyi. İstersen “Çok küçült” seçeneğini dene.</div>`;
+        const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Yine de indir'; b.onclick = () => download(bytes, name, 'application/pdf');
+        $('cmpResult').appendChild(b);
+      } else {
+        download(bytes, name, 'application/pdf');
+        u.ok(`✓ ${name} indirildi · %${pct} küçüldü`);
+      }
+    } catch (e) { u.fail(e); }
+  };
+
+  // Çevrimdışı kullanım için: sayfa açıldıktan sonra kütüphaneleri arka planda indir (service worker önbelleğe alır)
+  addEventListener('load', () => setTimeout(() => {
+    if (!navigator.onLine) return;
+    ['pdf-lib.min.js', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs'].forEach(f => fetch(VENDOR + f, { priority: 'low' }).catch(() => {}));
+  }, 2500));
+
+  window.__pdf = { parseRanges, makeZip, crc32, jpegOrientation, pdfLib, pdfjs, visualBox, wmPlace, get merge() { return merge; } };
+})();
+</script>
+</body>
+</html>
