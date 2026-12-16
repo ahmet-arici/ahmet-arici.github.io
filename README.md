@@ -84,4 +84,4 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 
 ## Ziyaretçi sayacı (GoatCounter)
 
-Sayaç kapalı gelir. Açmak için [goatcounter.com](https://www.goatcounter.com) üzerinde ücretsiz hesap aç, sonra `assets/site.js` içindeki `GOATCOUNTER = ''` satırına kodunu yaz (ör. `'ahmetarici'`). GoatCounter çerez kullanmaz ve kişisel veri toplamaz. İstatistikler `https://KODUN.goatcounter.com` adresinde görünür.
+Sayaç `assets/site.js` içindeki `GOATCOUNTER = 'ahmet-arici'` satırıyla açılır; boş bırakılırsa kapanır. GoatCounter çerez kullanmaz ve kişisel veri toplamaz. İstatistikler [ahmet-arici.goatcounter.com](https://ahmet-arici.goatcounter.com) adresinde görünür. Yerelde (localhost) açılan sayfalar sayılmaz.

@@ -114,7 +114,7 @@
   //   https://ahmetarici.goatcounter.com  ->  GOATCOUNTER = 'ahmetarici'
   // Boş bırakılırsa hiçbir şey yüklenmez. GoatCounter çerez kullanmaz ve
   // kişisel veri toplamaz; sadece sayfa görüntülenme sayısını tutar.
-  var GOATCOUNTER = '';
+  var GOATCOUNTER = 'ahmet-arici';
   var localHost = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
   if (GOATCOUNTER && !localHost && location.protocol === 'https:') {
     var gc = d.createElement('script');
