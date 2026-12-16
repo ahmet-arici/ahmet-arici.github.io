@@ -55,7 +55,8 @@
       d.dispatchEvent(new CustomEvent('themechange', { detail: root.dataset.theme }));
     });
     sync();
-    d.body.appendChild(btn);
+    // Sayfa isterse düğmeyi kendi yerine koyar: <span data-theme-slot></span>
+    (d.querySelector('[data-theme-slot]') || d.body).appendChild(btn);
   }
 
   // ---- Kopyalama ve bildirim ----

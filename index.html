@@ -34,7 +34,7 @@ body::before {
 }
 .wrapper { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
 header.hero { padding: 5rem 0 2.5rem; border-bottom: 1px solid var(--border); animation: fadeUp .5s ease backwards; }
-.tag { display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; }
+.tag { display: flex; align-items: center; gap: 8px; }
 .tag::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 .hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 1rem; }
@@ -50,8 +50,8 @@ header.hero { padding: 5rem 0 2.5rem; border-bottom: 1px solid var(--border); an
 .toolbar .chip { font-size: 12px; padding: 7px 13px; }
 
 .section-label { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; padding: 2rem 0 1rem; display: flex; justify-content: space-between; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1rem; box-shadow: var(--shadow); }
-.card { background: var(--card); padding: 1.5rem 1.4rem; display: flex; flex-direction: column; gap: 9px; text-decoration: none; color: inherit; transition: background .18s; position: relative; overflow: hidden; animation: fadeUp .45s ease backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1rem; box-shadow: var(--shadow); }
+.card { background: var(--card); box-shadow: 0 0 0 1px var(--border); padding: 1.5rem 1.4rem; display: flex; flex-direction: column; gap: 9px; text-decoration: none; color: inherit; transition: background .18s; position: relative; overflow: hidden; animation: fadeUp .45s ease backwards; animation-delay: calc(var(--i, 0) * 30ms); }
 .card:hover, .card:focus-visible { background: var(--card-hover); }
 .card::after { content: '↗'; position: absolute; top: 1.1rem; right: 1.3rem; font-size: 18px; color: var(--accent); opacity: 0; transform: translate(-4px, 4px); transition: opacity .18s, transform .18s; }
 .card:hover::after { opacity: 1; transform: none; }
@@ -63,8 +63,10 @@ header.hero { padding: 5rem 0 2.5rem; border-bottom: 1px solid var(--border); an
 .card mark { background: var(--accent-dim); color: var(--accent); border-radius: 2px; }
 /* Filtrelenince boş hücre kalmasın diye gizli kartlar ızgaradan çıkar */
 .card[hidden] { display: none; }
-/* Ana sayfada tema düğmesi sayfayla birlikte kayar (yapışkan arama çubuğuyla çakışmasın) */
-.theme-toggle { position: absolute; }
+/* Tema düğmesi başlıktaki yerine yerleşir */
+.tag-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.tag-row .tag { margin: 0; }
+.tag-row .theme-toggle { position: static; opacity: 1; }
 .empty { text-align: center; color: var(--muted); padding: 3rem 1rem; font-size: 14px; }
 .empty b { color: var(--text); }
 
@@ -77,12 +79,51 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 
 .footer-name strong { color: var(--text); }
 .github-link { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 6px 14px; border-radius: 6px; transition: border-color .15s, color .15s; display: flex; align-items: center; gap: 6px; }
 .github-link:hover { border-color: var(--border-hover); color: var(--text); }
+
+/* ===== Masaüstü: yatay düzen — solda başlık/arama, sağda tüm kartlar ===== */
+@media (min-width: 1024px) {
+  body { padding: 0 2rem; }
+  .wrapper { max-width: 1760px; min-height: 100vh; display: grid; grid-template-columns: 290px minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: "side main" "foot main"; column-gap: 2.5rem; }
+  .side { grid-area: side; padding-top: 2rem; }
+  .main { grid-area: main; padding: 2rem 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(540px, 1fr)); gap: 0 2rem; align-content: start; }
+  footer { grid-area: foot; margin: 0; padding: 1.2rem 0 1.5rem; flex-direction: column; align-items: flex-start; gap: .7rem; }
+  header.hero { padding: 0 0 1.4rem; animation: none; }
+  .hero h1 { font-size: 2.6rem; margin-bottom: .8rem; }
+  .subtitle { font-size: 14px; }
+  .install { margin-top: 1.2rem; padding: 12px 14px; font-size: 12px; }
+  .toolbar { position: static; background: none; flex-direction: column; align-items: stretch; padding: 1.4rem 0 0; }
+  .search { flex: none; }
+  .section-label { padding: 0 0 .8rem; }
+  .empty { grid-column: 1 / -1; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-bottom: 1.3rem; }
+  .card { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-content: start; padding: 13px 16px; }
+  .card-icon { grid-row: span 2; font-size: 24px; margin: 1px 0 0; }
+  .card-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  /* "Yeni" etiketi ikonun altına: başlığa yer kalsın */
+  .card .new-badge { position: absolute; left: 13px; top: 46px; font-size: 8px; padding: 1px 4px; }
+  .card-desc { font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-tag { display: none; }
+  .card::after { top: auto; bottom: 10px; right: 12px; font-size: 14px; }
+  .card:hover .card-desc { padding-right: 14px; }
+}
+/* Büyük ve yüksek ekranlarda boşluk kalmasın: kartlar biraz büyür */
+@media (min-width: 1600px) and (min-height: 860px) {
+  .main { padding-top: 3rem; }
+  .side { padding-top: 3rem; }
+  .card { padding: 20px 18px; row-gap: 6px; }
+  .card-icon { font-size: 26px; }
+  .card-desc { font-size: 12.5px; line-height: 1.5; }
+  .card .new-badge { left: 15px; top: 54px; }
+  .section-label { padding-bottom: 1rem; }
+  .grid { margin-bottom: 2rem; }
+}
 </style>
 </head>
 <body>
 <div class="wrapper">
+ <aside class="side">
   <header class="hero">
-    <div class="tag">ahmet-arici.github.io</div>
+    <div class="tag-row"><div class="tag" lang="en">ahmet-arici.github.io</div><span data-theme-slot></span></div>
     <h1>Ahmet<br><span>Arıcı</span></h1>
     <p class="subtitle">Küçük ama işe yarayan projeler. Oyunlar, IT araçları ve daha fazlası. Hepsi tarayıcında çalışır.</p>
     <div class="install" id="install">
@@ -103,71 +144,73 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 
       <button class="chip" data-f="new">Yeni</button>
     </div>
   </div>
+ </aside>
 
+ <main class="main">
   <section data-group="oyun">
     <p class="section-label"><span>// oyunlar</span><span class="cnt" data-cnt="oyun">11</span></p>
     <div class="grid">
-    <a class="card" href="yilan.html" data-cat="oyun" data-keys="snake yilan klasik arcade" data-added="2026-12-15">
+    <a class="card" href="yilan.html" data-cat="oyun" data-keys="snake yilan klasik arcade" title="Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları." data-added="2026-12-15">
       <div class="card-icon">🐍</div>
       <div class="card-title">Yılan</div>
       <div class="card-desc">Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="hafiza.html" data-cat="oyun" data-keys="memory eslestirme kart hafiza" data-added="2026-12-15">
+    <a class="card" href="hafiza.html" data-cat="oyun" data-keys="memory eslestirme kart hafiza" title="Kartları çevir, eşleri bul. Üç zorluk, dört kart teması." data-added="2026-12-15">
       <div class="card-icon">🃏</div>
       <div class="card-title">Hafıza Kartları</div>
       <div class="card-desc">Kartları çevir, eşleri bul. Üç zorluk, dört kart teması.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="klavye-hiz.html" data-cat="oyun" data-keys="typing klavye hiz wpm on parmak yazma" data-added="2026-12-15">
+    <a class="card" href="klavye-hiz.html" data-cat="oyun" data-keys="typing klavye hiz wpm on parmak yazma" title="Türkçe kelimelerle yazma hızı (WPM) ve doğruluk testi." data-added="2026-12-15">
       <div class="card-icon">⌨️</div>
       <div class="card-title">10 Parmak Hız Testi</div>
       <div class="card-desc">Türkçe kelimelerle yazma hızı (WPM) ve doğruluk testi.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="xox.html" data-cat="oyun" data-keys="tic tac toe xox iki kisilik" data-added="2026-12-15">
+    <a class="card" href="xox.html" data-cat="oyun" data-keys="tic tac toe xox iki kisilik" title="Bilgisayara karşı veya iki kişilik. Zor seviyede bilgisayar yenilmez." data-added="2026-12-15">
       <div class="card-icon">❌</div>
       <div class="card-title">XOX</div>
       <div class="card-desc">Bilgisayara karşı veya iki kişilik. Zor seviyede bilgisayar yenilmez.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="sayi-oyunlari.html" data-cat="oyun" data-keys="islem hedef sayi tahmin matematik bulmaca" data-added="2026-12-15">
+    <a class="card" href="sayi-oyunlari.html" data-cat="oyun" data-keys="islem hedef sayi tahmin matematik bulmaca" title="Hedef Sayı: 6 sayıyla hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı bul." data-added="2026-12-15">
       <div class="card-icon">🎯</div>
       <div class="card-title">Sayı Oyunları</div>
       <div class="card-desc">Hedef Sayı: 6 sayıyla hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı bul.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="tetris.html" data-cat="oyun" data-keys="tetris blok arcade retro">
+    <a class="card" href="tetris.html" data-cat="oyun" data-keys="tetris blok arcade retro" title="Klasik Tetris oyununun retro tarzda browser versiyonu.">
       <div class="card-icon">🟦</div>
       <div class="card-title">Tetris</div>
       <div class="card-desc">Klasik Tetris oyununun retro tarzda browser versiyonu.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="minesweeper.html" data-cat="oyun" data-keys="mayin tarlasi minesweeper">
+    <a class="card" href="minesweeper.html" data-cat="oyun" data-keys="mayin tarlasi minesweeper" title="Mayın tarlası; üç zorluk seviyeli, karanlık temalı.">
       <div class="card-icon">💣</div>
       <div class="card-title">Void Sweeper</div>
       <div class="card-desc">Mayın tarlası; üç zorluk seviyeli, karanlık temalı.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="wordle.html" data-cat="oyun" data-keys="wordle kelime bulmaca turkce">
+    <a class="card" href="wordle.html" data-cat="oyun" data-keys="wordle kelime bulmaca turkce" title="Türkçe Wordle — 5 harfli kelimeyi 6 denemede bul.">
       <div class="card-icon">🟩</div>
       <div class="card-title">Kelime</div>
       <div class="card-desc">Türkçe Wordle — 5 harfli kelimeyi 6 denemede bul.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="sudoku.html" data-cat="oyun" data-keys="sudoku bulmaca yazdir pdf">
+    <a class="card" href="sudoku.html" data-cat="oyun" data-keys="sudoku bulmaca yazdir pdf" title="Sudoku üretici ve çözücü — dört zorluk seviyesi, yazdırılabilir sayfalar.">
       <div class="card-icon">🧩</div>
       <div class="card-title">Sudoku</div>
       <div class="card-desc">Sudoku üretici ve çözücü — dört zorluk seviyesi, yazdırılabilir sayfalar.</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="2048.html" data-cat="oyun" data-keys="2048 kaydir birlestir">
+    <a class="card" href="2048.html" data-cat="oyun" data-keys="2048 kaydir birlestir" title="Klasik kaydır-birleştir oyunu. 2048&#x27;e ulaş!">
       <div class="card-icon">🔢</div>
       <div class="card-title">2048</div>
       <div class="card-desc">Klasik kaydır-birleştir oyunu. 2048&#x27;e ulaş!</div>
       <span class="card-tag">oyun</span>
     </a>
-    <a class="card" href="adam-asmaca.html" data-cat="oyun" data-keys="adam asmaca hangman kelime">
+    <a class="card" href="adam-asmaca.html" data-cat="oyun" data-keys="adam asmaca hangman kelime" title="Türkçe kelimelerle klasik adam asmaca oyunu.">
       <div class="card-icon">🪢</div>
       <div class="card-title">Adam Asmaca</div>
       <div class="card-desc">Türkçe kelimelerle klasik adam asmaca oyunu.</div>
@@ -179,73 +222,73 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 
   <section data-group="arac">
     <p class="section-label"><span>// araçlar</span><span class="cnt" data-cnt="arac">12</span></p>
     <div class="grid">
-    <a class="card" href="qr-kod.html" data-cat="arac" data-keys="qr kod wifi vcard kartvizit karekod" data-added="2026-12-15">
+    <a class="card" href="qr-kod.html" data-cat="arac" data-keys="qr kod wifi vcard kartvizit karekod" title="Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır." data-added="2026-12-15">
       <div class="card-icon">📱</div>
       <div class="card-title">QR Kod Üretici</div>
       <div class="card-desc">Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="metin-araclari.html" data-cat="arac" data-keys="base64 url encode json format hash md5 sha256 jwt buyuk kucuk harf satir sirala" data-added="2026-12-15">
+    <a class="card" href="metin-araclari.html" data-cat="arac" data-keys="base64 url encode json format hash md5 sha256 jwt buyuk kucuk harf satir sirala" title="Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash ve JWT." data-added="2026-12-15">
       <div class="card-icon">🔤</div>
       <div class="card-title">Metin Araçları</div>
       <div class="card-desc">Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash ve JWT.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="birim-cevirici.html" data-cat="arac" data-keys="birim cevirici mb gb gib mbps bant genisligi indirme suresi" data-added="2026-12-15">
+    <a class="card" href="birim-cevirici.html" data-cat="arac" data-keys="birim cevirici mb gb gib mbps bant genisligi indirme suresi" title="Veri boyutu (MB/GiB), bant genişliği (Mbps/MB/s) ve indirme süresi." data-added="2026-12-15">
       <div class="card-icon">🧮</div>
       <div class="card-title">Birim Çevirici</div>
       <div class="card-desc">Veri boyutu (MB/GiB), bant genişliği (Mbps/MB/s) ve indirme süresi.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="tarih-hesaplayici.html" data-cat="arac" data-keys="tarih gun is gunu resmi tatil bayram takvim" data-added="2026-12-15">
+    <a class="card" href="tarih-hesaplayici.html" data-cat="arac" data-keys="tarih gun is gunu resmi tatil bayram takvim" title="İki tarih arası gün ve iş günü, resmi tatiller, tarihe iş günü ekleme." data-added="2026-12-15">
       <div class="card-icon">📅</div>
       <div class="card-title">Tarih Hesaplayıcı</div>
       <div class="card-desc">İki tarih arası gün ve iş günü, resmi tatiller, tarihe iş günü ekleme.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="sifre-uretici.html" data-cat="arac" data-keys="sifre parola password guvenlik" data-added="2026-12-15">
+    <a class="card" href="sifre-uretici.html" data-cat="arac" data-keys="sifre parola password guvenlik" title="Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör." data-added="2026-12-15">
       <div class="card-icon">🔐</div>
       <div class="card-title">Şifre Üretici</div>
       <div class="card-desc">Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="subnet-hesaplayici.html" data-cat="arac" data-keys="subnet ip cidr ag maske network" data-added="2026-12-15">
+    <a class="card" href="subnet-hesaplayici.html" data-cat="arac" data-keys="subnet ip cidr ag maske network" title="IPv4 ağ adresi, host aralığı, wildcard, binary görünüm ve alt ağlara bölme." data-added="2026-12-15">
       <div class="card-icon">🌐</div>
       <div class="card-title">Subnet Hesaplayıcı</div>
       <div class="card-desc">IPv4 ağ adresi, host aralığı, wildcard, binary görünüm ve alt ağlara bölme.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="pomodoro.html" data-cat="arac" data-keys="pomodoro zamanlayici odak verimlilik">
+    <a class="card" href="pomodoro.html" data-cat="arac" data-keys="pomodoro zamanlayici odak verimlilik" title="Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik.">
       <div class="card-icon">🍅</div>
       <div class="card-title">Pomodoro</div>
       <div class="card-desc">Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="renk-paleti.html" data-cat="arac" data-keys="renk palet hex tasarim">
+    <a class="card" href="renk-paleti.html" data-cat="arac" data-keys="renk palet hex tasarim" title="Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala.">
       <div class="card-icon">🎨</div>
       <div class="card-title">Renk Paleti</div>
       <div class="card-desc">Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="dogum-haritasi.html" data-cat="arac" data-keys="astroloji dogum haritasi burc">
+    <a class="card" href="dogum-haritasi.html" data-cat="arac" data-keys="astroloji dogum haritasi burc" title="Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz.">
       <div class="card-icon">🪐</div>
       <div class="card-title">Doğum Haritası</div>
       <div class="card-desc">Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="beck-testleri.html" data-cat="arac" data-keys="beck depresyon anksiyete test psikoloji">
+    <a class="card" href="beck-testleri.html" data-cat="arac" data-keys="beck depresyon anksiyete test psikoloji" title="Beck Depresyon ve Anksiyete Envanterleri.">
       <div class="card-icon">🧠</div>
       <div class="card-title">Beck Testleri</div>
       <div class="card-desc">Beck Depresyon ve Anksiyete Envanterleri.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="iq-test.html" data-cat="arac" data-keys="iq zeka test mantik">
+    <a class="card" href="iq-test.html" data-cat="arac" data-keys="iq zeka test mantik" title="Görsel mantık sorularından oluşan IQ testi.">
       <div class="card-icon">📐</div>
       <div class="card-title">IQ Test</div>
       <div class="card-desc">Görsel mantık sorularından oluşan IQ testi.</div>
       <span class="card-tag">araç</span>
     </a>
-    <a class="card" href="bioritm.html" data-cat="arac" data-keys="bioritm grafik dongu">
+    <a class="card" href="bioritm.html" data-cat="arac" data-keys="bioritm grafik dongu" title="Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et.">
       <div class="card-icon">🌊</div>
       <div class="card-title">Bioritm</div>
       <div class="card-desc">Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et.</div>
@@ -255,6 +298,7 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 
   </section>
 
   <div class="empty" id="empty" hidden></div>
+ </main>
 
   <footer>
     <span class="footer-name"><strong>Ahmet Arıcı</strong></span>
