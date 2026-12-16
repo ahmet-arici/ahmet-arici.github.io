@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
     <style>
 :root {
     --bg: #1a1a2e;
@@ -32,7 +33,7 @@
     --btn-bg: #e94560;
     --btn-text: white;
 }
-:root.light {
+:root[data-theme="light"] {
     --bg: #f0f4f8;
     --bg-cell: #ffffff;
     --text: #1a1a2e;
@@ -64,13 +65,6 @@ body {
     max-width: 600px;
 }
 h1 { font-size: 2rem; color: var(--accent); letter-spacing: 2px; }
-#themeBtn {
-    background: transparent !important; border: 2px solid var(--border) !important;
-    color: var(--text) !important; padding: 6px 14px !important;
-    border-radius: 20px !important; font-size: 0.85rem !important;
-    font-weight: normal !important; cursor: pointer; transition: all 0.2s;
-}
-#themeBtn:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
 .controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
 select, button {
     padding: 10px 18px; border-radius: 8px; border: none; font-size: 0.95rem; cursor: pointer;
@@ -168,15 +162,17 @@ button:hover { background: #c73652; }
 }
 .cell.same-number { background: rgba(233, 69, 96, 0.35); color: #fff; }
 .cell.same-number.highlighted { background: rgba(233, 69, 96, 0.5); }
-:root.light .cell.highlighted { background: rgba(78, 204, 163, 0.3); }
-:root.light .cell.same-number { background: rgba(233, 69, 96, 0.25); }
-:root.light .cell.same-number.highlighted { background: rgba(233, 69, 96, 0.4); }
+:root[data-theme="light"] .cell.highlighted { background: rgba(78, 204, 163, 0.3); }
+:root[data-theme="light"] .cell.same-number { background: rgba(233, 69, 96, 0.25); }
+:root[data-theme="light"] .cell.same-number.highlighted { background: rgba(233, 69, 96, 0.4); }
+/* ortak tema düğmesi sayfanın genel button stilini almasın */
+.theme-toggle { background: var(--bg-cell) !important; color: var(--text) !important; border: 1px solid var(--border) !important; padding: 0 !important; font-weight: normal !important; border-radius: 6px !important; font-size: 14px !important; }
+.theme-toggle:hover { border-color: var(--accent) !important; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🧩 Sudoku</h1>
-        <button id="themeBtn">☀️ Light Mode</button>
         <div class="controls">
             <label style="font-size:13px;color:var(--text-dim)">Sayfa başına puzzle:</label>
             <select id="puzzleCount">
@@ -543,10 +539,6 @@ document.getElementById('hintBtn').addEventListener('click', () => {
 });
 document.getElementById('saveBtn').addEventListener('click', saveGame);
 document.getElementById('loadBtn').addEventListener('click', loadGame);
-document.getElementById('themeBtn').addEventListener('click', () => {
-    const isLight = document.documentElement.classList.toggle('light');
-    document.getElementById('themeBtn').textContent = isLight ? '🌙 Dark Mode' : '☀️ Light Mode';
-});
 document.getElementById('pdfBtn').addEventListener('click', () => {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF('p', 'mm', 'a4');

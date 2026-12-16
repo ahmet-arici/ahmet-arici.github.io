@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap');
 
@@ -330,6 +331,22 @@
     .controls { display: none; }
     .side-panel:last-child .panel-box:last-child { display: none; }
   }
+</style>
+<style>
+/* ---- Açık tema: sayfa açık, oyun ekranı koyu kalır (el konsolu gibi) ---- */
+[data-theme="light"] { --bg: #eef0f8; --panel: #ffffff; --border: #d3d6ec; --neon-cyan: #0e7490; --neon-pink: #be185d; --neon-yellow: #b45309; --neon-green: #047857; --text: #1e2050; --dim: #6b6fa8; }
+[data-theme="light"] body::after { display: none; }
+[data-theme="light"] body::before { background-image: linear-gradient(rgba(30,32,80,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(30,32,80,.05) 1px, transparent 1px); }
+[data-theme="light"] .panel-box { box-shadow: 0 2px 12px rgba(30,32,80,.06); }
+[data-theme="light"] .panel-value, [data-theme="light"] .overlay-score, [data-theme="light"] .level-badge { text-shadow: none; }
+[data-theme="light"] .game-title { text-shadow: none; animation: none; }
+[data-theme="light"] .overlay { background: rgba(255,255,255,.94); }
+[data-theme="light"] .overlay-title { text-shadow: none; }
+[data-theme="light"] .btn { box-shadow: none; }
+[data-theme="light"] .btn:hover, [data-theme="light"] .touch-btn:active { color: #fff; box-shadow: 0 4px 14px rgba(14,116,144,.3); }
+[data-theme="light"] .canvas-wrapper { box-shadow: 0 6px 24px rgba(30,32,80,.18); border-color: #1e2050; }
+[data-theme="light"] .touch-btn { box-shadow: 0 1px 4px rgba(30,32,80,.08); }
+[data-theme="light"] #nextCanvas { background: #02020f; border-radius: 4px; }
 </style>
 </head>
 <body>
