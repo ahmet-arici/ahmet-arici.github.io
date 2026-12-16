@@ -1,8 +1,8 @@
-# arcahmet.github.io
+# ahmet-arici.github.io
 
 Küçük ama işe yarayan projeler: tarayıcıda çalışan oyunlar ve araçlar.
 
-🔗 **Site:** https://arcahmet.github.io
+🔗 **Site:** https://ahmet-arici.github.io
 
 Her proje tek bir HTML dosyasıdır. Kurulum veya derleme gerekmez. Ortak görünüm `assets/` klasöründen gelir.
 Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez açılan sayfalar çevrimdışı da çalışır.
@@ -11,34 +11,34 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 
 | Proje | Açıklama |
 |---|---|
-| [Tetris](https://arcahmet.github.io/tetris.html) | Klasik Tetris, retro arcade tarzında |
-| [Void Sweeper](https://arcahmet.github.io/minesweeper.html) | Mayın tarlası, üç zorluk seviyesi |
-| [Kelime](https://arcahmet.github.io/wordle.html) | Türkçe Wordle: 5 harfli kelimeyi 6 denemede bul |
-| [Sudoku](https://arcahmet.github.io/sudoku.html) | Sudoku üretici ve çözücü, dört zorluk seviyesi |
-| [2048](https://arcahmet.github.io/2048.html) | Kaydır ve birleştir, 2048'e ulaş |
-| [Adam Asmaca](https://arcahmet.github.io/adam-asmaca.html) | Türkçe kelimelerle adam asmaca |
-| [Yılan](https://arcahmet.github.io/yilan.html) | Klasik yılan oyunu; klavye, kaydırma ve ekran tuşları |
-| [Hafıza Kartları](https://arcahmet.github.io/hafiza.html) | Eşleri bul; üç zorluk, dört kart teması |
-| [10 Parmak Hız Testi](https://arcahmet.github.io/klavye-hiz.html) | Türkçe kelimelerle yazma hızı (WPM) ve doğruluk |
-| [XOX](https://arcahmet.github.io/xox.html) | Bilgisayara karşı veya iki kişilik; zor seviye yenilmez |
-| [Sayı Oyunları](https://arcahmet.github.io/sayi-oyunlari.html) | Hedef Sayı (6 sayıyla hedefe ulaş) ve Sayı Tahmin |
+| [Tetris](https://ahmet-arici.github.io/tetris.html) | Klasik Tetris, retro arcade tarzında |
+| [Void Sweeper](https://ahmet-arici.github.io/minesweeper.html) | Mayın tarlası, üç zorluk seviyesi |
+| [Kelime](https://ahmet-arici.github.io/wordle.html) | Türkçe Wordle: 5 harfli kelimeyi 6 denemede bul |
+| [Sudoku](https://ahmet-arici.github.io/sudoku.html) | Sudoku üretici ve çözücü, dört zorluk seviyesi |
+| [2048](https://ahmet-arici.github.io/2048.html) | Kaydır ve birleştir, 2048'e ulaş |
+| [Adam Asmaca](https://ahmet-arici.github.io/adam-asmaca.html) | Türkçe kelimelerle adam asmaca |
+| [Yılan](https://ahmet-arici.github.io/yilan.html) | Klasik yılan oyunu; klavye, kaydırma ve ekran tuşları |
+| [Hafıza Kartları](https://ahmet-arici.github.io/hafiza.html) | Eşleri bul; üç zorluk, dört kart teması |
+| [10 Parmak Hız Testi](https://ahmet-arici.github.io/klavye-hiz.html) | Türkçe kelimelerle yazma hızı (WPM) ve doğruluk |
+| [XOX](https://ahmet-arici.github.io/xox.html) | Bilgisayara karşı veya iki kişilik; zor seviye yenilmez |
+| [Sayı Oyunları](https://ahmet-arici.github.io/sayi-oyunlari.html) | Hedef Sayı (6 sayıyla hedefe ulaş) ve Sayı Tahmin |
 
 ## Araçlar
 
 | Proje | Açıklama |
 |---|---|
-| [Doğum Haritası](https://arcahmet.github.io/dogum-haritasi.html) | Gezegen konumları, evler ve kişisel analiz |
-| [Beck Testleri](https://arcahmet.github.io/beck-testleri.html) | Beck Depresyon ve Anksiyete Envanterleri |
-| [IQ Test](https://arcahmet.github.io/iq-test.html) | Görsel mantık sorularından oluşan test |
-| [Pomodoro](https://arcahmet.github.io/pomodoro.html) | Odaklanma zamanlayıcısı, görev listesi ve istatistik |
-| [Bioritm](https://arcahmet.github.io/bioritm.html) | Fiziksel, duygusal ve zihinsel döngü grafiği |
-| [Renk Paleti](https://arcahmet.github.io/renk-paleti.html) | 5 farklı modda palet oluştur, hex kodlarını kopyala |
-| [Şifre Üretici](https://arcahmet.github.io/sifre-uretici.html) | Güçlü şifre ve parola cümlesi üretici, entropi ve kırılma süresi |
-| [Subnet Hesaplayıcı](https://arcahmet.github.io/subnet-hesaplayici.html) | IPv4 subnet hesabı, binary görünüm, alt ağlara bölme |
-| [QR Kod Üretici](https://arcahmet.github.io/qr-kod.html) | Link, Wi-Fi, kartvizit, e-posta, SMS için QR; PNG/SVG, Wi-Fi kartı |
-| [Metin Araçları](https://arcahmet.github.io/metin-araclari.html) | Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash, JWT |
-| [Birim Çevirici](https://arcahmet.github.io/birim-cevirici.html) | MB/MiB, bant genişliği (Mbps ↔ MB/s), indirme süresi |
-| [Tarih Hesaplayıcı](https://arcahmet.github.io/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
+| [Doğum Haritası](https://ahmet-arici.github.io/dogum-haritasi.html) | Gezegen konumları, evler ve kişisel analiz |
+| [Beck Testleri](https://ahmet-arici.github.io/beck-testleri.html) | Beck Depresyon ve Anksiyete Envanterleri |
+| [IQ Test](https://ahmet-arici.github.io/iq-test.html) | Görsel mantık sorularından oluşan test |
+| [Pomodoro](https://ahmet-arici.github.io/pomodoro.html) | Odaklanma zamanlayıcısı, görev listesi ve istatistik |
+| [Bioritm](https://ahmet-arici.github.io/bioritm.html) | Fiziksel, duygusal ve zihinsel döngü grafiği |
+| [Renk Paleti](https://ahmet-arici.github.io/renk-paleti.html) | 5 farklı modda palet oluştur, hex kodlarını kopyala |
+| [Şifre Üretici](https://ahmet-arici.github.io/sifre-uretici.html) | Güçlü şifre ve parola cümlesi üretici, entropi ve kırılma süresi |
+| [Subnet Hesaplayıcı](https://ahmet-arici.github.io/subnet-hesaplayici.html) | IPv4 subnet hesabı, binary görünüm, alt ağlara bölme |
+| [QR Kod Üretici](https://ahmet-arici.github.io/qr-kod.html) | Link, Wi-Fi, kartvizit, e-posta, SMS için QR; PNG/SVG, Wi-Fi kartı |
+| [Metin Araçları](https://ahmet-arici.github.io/metin-araclari.html) | Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash, JWT |
+| [Birim Çevirici](https://ahmet-arici.github.io/birim-cevirici.html) | MB/MiB, bant genişliği (Mbps ↔ MB/s), indirme süresi |
+| [Tarih Hesaplayıcı](https://ahmet-arici.github.io/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
 
 > **Not:** Beck testleri ve IQ testi yalnızca bilgi amaçlıdır; tıbbi veya psikolojik teşhis yerine geçmez.
 >
@@ -47,8 +47,8 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 ## Yerelde çalıştırma
 
 ```bash
-git clone https://github.com/arcahmet/arcahmet.github.io.git
-cd arcahmet.github.io
+git clone https://github.com/ahmet-arici/ahmet-arici.github.io.git
+cd ahmet-arici.github.io
 python3 -m http.server 8000
 ```
 
