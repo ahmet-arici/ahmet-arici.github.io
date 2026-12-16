@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDV ve Yüzde Hesaplayıcı — KDV Dahil / Hariç, İskonto</title>
+<meta name="description" content="KDV dahil ve hariç tutar hesaplama (%1, %10, %20), yüzde hesapları, artış/azalış oranı ve zincir iskonto (10+5+3) hesaplayıcı.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/kdv-hesaplayici.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="KDV ve Yüzde Hesaplayıcı — KDV Dahil / Hariç, İskonto">
+<meta property="og:description" content="KDV dahil ve hariç tutar hesaplama (%1, %10, %20), yüzde hesapları, artış/azalış oranı ve zincir iskonto (10+5+3) hesaplayıcı.">
+<meta property="og:url" content="https://ahmet-arici.github.io/kdv-hesaplayici.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.conv { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.conv .field { flex: 1 1 200px; }
+.money { font-size: 20px !important; }
+.seg { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; flex-wrap: wrap; }
+.seg button { font-family: var(--mono); font-size: 12px; background: none; border: 0; color: var(--muted); padding: 8px 12px; border-radius: 7px; cursor: pointer; }
+.seg button.active { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--border); }
+.rate-custom { width: 90px !important; padding: 7px 9px !important; font-size: 13px !important; }
+.big-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 1.2rem; }
+.big-results .res .v { font-size: 20px; }
+@media (max-width: 640px) { .big-results { grid-template-columns: 1fr; } }
+.calc { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.pc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.pc:first-child { border-top: 0; padding-top: 0; }
+.pc input { width: 130px; padding: 8px 10px; font-size: 15px; }
+.pc .eq { font-family: var(--mono); font-size: 17px; color: var(--accent); margin-left: auto; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+.pc .eq:hover { background: var(--accent-dim); }
+@media (max-width: 640px) { .pc .eq { margin-left: 0; width: 100%; } .pc input { width: 110px; } }
+.steps td.num { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>KDV ve <span>Yüzde</span></h1>
+    <p class="sub">KDV dahil ↔ hariç tutar, yüzde hesapları ve zincir iskonto. Tutarları <code>1.234,56</code> veya <code>1234.56</code> biçiminde yazabilirsin.</p>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-sec="kdv">KDV</button>
+    <button class="tab" data-sec="pct">Yüzde</button>
+    <button class="tab" data-sec="disc">İskonto</button>
+  </div>
+
+  <!-- ===== KDV ===== -->
+  <section data-sec="kdv">
+    <div class="panel">
+      <div class="conv">
+        <div class="field"><label for="amt">Tutar (₺)</label><input type="text" class="money" id="amt" value="1.000" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="err" id="amtErr"></div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; align-items:center">
+        <div class="seg" id="mode">
+          <button class="active" data-m="ex">KDV hariç girdim</button>
+          <button data-m="in">KDV dahil girdim</button>
+        </div>
+        <div class="seg" id="rates">
+          <button data-r="1">%1</button>
+          <button data-r="10">%10</button>
+          <button class="active" data-r="20">%20</button>
+          <input type="text" class="rate-custom" id="rateCustom" placeholder="diğer %" inputmode="decimal" aria-label="Başka KDV oranı">
+        </div>
+      </div>
+      <div class="big-results" id="kdvOut"></div>
+      <p class="hint" id="kdvHint">Bir sonuca tıklarsan kopyalanır.</p>
+    </div>
+    <div class="panel">
+      <div class="head-row"><h2>Birden fazla kalem</h2><button class="btn sm" id="lineAdd">+ Satır</button></div>
+      <div class="tbl-wrap"><table class="list" id="lines"></table></div>
+      <p class="hint">Her satıra KDV hariç tutar ve oranını gir; fatura toplamı oranlara göre ayrılır.</p>
+    </div>
+    <div class="panel tips">
+      <h2>Güncel KDV oranları</h2>
+      <ul>
+        <li><b>%20</b> — genel oran: çoğu ürün ve hizmet (elektronik, giyim, yazılım, danışmanlık…).</li>
+        <li><b>%10</b> — bazı gıda ürünleri, lokanta hizmetleri, bazı tekstil ürünleri ve hizmetler.</li>
+        <li><b>%1</b> — temel gıda (ekmek, un…), gazete-dergi, bazı tarım ürünleri.</li>
+        <li>Oranlar 10 Temmuz 2023'ten beri geçerlidir. Ürünün oranından emin değilsen faturayı veya muhasebeni kontrol et.</li>
+        <li><b>Hesap yöntemi:</b> KDV kuruşa yuvarlanır. KDV dahil tutardan geri hesaplarken matrah yuvarlanır, KDV = toplam − matrah alınır; böylece toplam her zaman tutar.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Yüzde ===== -->
+  <section data-sec="pct" hidden>
+    <div class="panel calc">
+      <div class="pc"><input type="text" id="p1a" value="250" inputmode="decimal"><span>sayısının yüzde</span><input type="text" id="p1b" value="18" inputmode="decimal"><span>kaçtır?</span><span class="eq" id="p1"></span></div>
+      <div class="pc"><input type="text" id="p2a" value="45" inputmode="decimal"><span>sayısı</span><input type="text" id="p2b" value="300" inputmode="decimal"><span>sayısının yüzde kaçıdır?</span><span class="eq" id="p2"></span></div>
+      <div class="pc"><input type="text" id="p3a" value="80" inputmode="decimal"><span>değeri</span><input type="text" id="p3b" value="100" inputmode="decimal"><span>olursa değişim yüzde kaç?</span><span class="eq" id="p3"></span></div>
+      <div class="pc"><input type="text" id="p4a" value="1.500" inputmode="decimal"><span>sayısına yüzde</span><input type="text" id="p4b" value="25" inputmode="decimal"><span>eklenirse?</span><span class="eq" id="p4"></span></div>
+      <div class="pc"><input type="text" id="p5a" value="1.500" inputmode="decimal"><span>sayısından yüzde</span><input type="text" id="p5b" value="25" inputmode="decimal"><span>çıkarılırsa?</span><span class="eq" id="p5"></span></div>
+      <div class="pc"><input type="text" id="p6a" value="1.200" inputmode="decimal"><span>sayısı, yüzde</span><input type="text" id="p6b" value="20" inputmode="decimal"><span>artmış hâliyse önceki değer?</span><span class="eq" id="p6"></span></div>
+    </div>
+    <div class="panel tips">
+      <h2>Sık yapılan hata</h2>
+      <ul>
+        <li><b>%25 zam sonra %25 indirim eski fiyatı vermez:</b> 100 → 125 → 93,75. İndirim, artmış fiyat üzerinden hesaplanır.</li>
+        <li><b>Önceki değeri bulmak:</b> %20 artmış 1.200'ün öncesi 1.200 × 0,80 = 960 değil, 1.200 ÷ 1,20 = <b>1.000</b>'dir. (Son satırdaki hesap bu.)</li>
+        <li><b>Yüzde puan ≠ yüzde:</b> faiz %40'tan %50'ye çıkarsa artış 10 <b>puan</b>, oransal olarak <b>%25</b>'tir.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== İskonto ===== -->
+  <section data-sec="disc" hidden>
+    <div class="panel">
+      <div class="row-fields">
+        <div class="field"><label for="dPrice">Liste fiyatı (₺)</label><input type="text" class="money" id="dPrice" value="10.000" inputmode="decimal"></div>
+        <div class="field"><label for="dList">İskontolar (%)</label><input type="text" id="dList" value="10+5+3" placeholder="10+5+3"></div>
+        <div class="field"><label for="dVat">KDV</label><select id="dVat"><option value="0">Ekleme</option><option value="1">%1</option><option value="10">%10</option><option value="20" selected>%20</option></select></div>
+      </div>
+      <div class="err" id="dErr"></div>
+      <div class="big-results" id="dOut"></div>
+      <div class="tbl-wrap" style="margin-top:1rem"><table class="list steps" id="dSteps"></table></div>
+      <p class="hint">Zincir iskontoda her oran bir önceki indirimli fiyata uygulanır. 10+5+3 toplam %18 değil, <b id="dEff">%17,07</b> indirim eder.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  // ---- Sayı okuma / yazma (Türkçe ve İngilizce biçim) ----
+  function parseNum(str) {
+    let s = String(str).trim().replace(/\s|₺|TL|%/gi, '');
+    if (!s) return NaN;
+    const neg = /^-/.test(s); s = s.replace(/^[-+]/, '');
+    const lastDot = s.lastIndexOf('.'), lastComma = s.lastIndexOf(',');
+    if (lastDot >= 0 && lastComma >= 0) {
+      const dec = lastDot > lastComma ? '.' : ',', thou = dec === '.' ? ',' : '.';
+      s = s.split(thou).join('').replace(dec, '.');
+    } else if (lastComma >= 0) {
+      // Tek virgül ondalıktır (Türkçe); birden fazla virgül binlik ayırıcıdır (1,234,567)
+      s = s.split(',').length > 2 ? s.split(',').join('') : s.replace(',', '.');
+    } else if (lastDot >= 0) {
+      if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.split('.').join('');   // 1.000 / 1.234.567 → binlik ayırıcı
+    }
+    if (!/^\d*\.?\d+$|^\d+\.$/.test(s)) return NaN;
+    const v = parseFloat(s);
+    return neg ? -v : v;
+  }
+  const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+  const tl = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+  const num = (v, d = 2) => v.toLocaleString('tr-TR', { maximumFractionDigits: d });
+  const pct = (v, d = 2) => '%' + num(v, d);
+  const res = (k, v, copy, hl) => `<div class="res copyable${hl ? ' hl' : ''}" data-copy="${copy}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  document.addEventListener('click', e => { const el = e.target.closest('[data-copy]'); if (el) Site.copy(el.dataset.copy); });
+  const copyVal = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // ---- KDV ----
+  let mode = 'ex', rate = 20;
+  function kdvCalc(amount, ratePct, m) {
+    const r = ratePct / 100;
+    if (m === 'ex') { const base = r2(amount), vat = r2(base * r); return { base, vat, total: r2(base + vat) }; }
+    const total = r2(amount), base = r2(total / (1 + r)); return { base, vat: r2(total - base), total };
+  }
+  function kdv() {
+    const a = parseNum($('amt').value);
+    $('amtErr').textContent = isNaN(a) ? 'Geçerli bir tutar yaz.' : '';
+    $('amt').classList.toggle('bad', isNaN(a));
+    if (isNaN(a)) { $('kdvOut').innerHTML = ''; return; }
+    const o = kdvCalc(a, rate, mode);
+    $('kdvOut').innerHTML =
+      res('KDV hariç (matrah)', tl(o.base), copyVal(o.base), mode === 'in') +
+      res(`KDV (${pct(rate)})`, tl(o.vat), copyVal(o.vat)) +
+      res('KDV dahil (toplam)', tl(o.total), copyVal(o.total), mode === 'ex');
+  }
+  $('amt').addEventListener('input', kdv);
+  $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; $('mode').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); kdv(); });
+  $('rates').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rate = +b.dataset.r; $('rateCustom').value = ''; $('rates').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); kdv(); });
+  $('rateCustom').addEventListener('input', () => {
+    const v = parseNum($('rateCustom').value);
+    if (!isNaN(v) && v >= 0 && v < 1000) { rate = v; $('rates').querySelectorAll('button').forEach(x => x.classList.remove('active')); kdv(); }
+  });
+
+  // ---- Çoklu kalem ----
+  let lines = [{ a: '1.000', r: 20 }, { a: '250', r: 10 }];
+  function renderLines() {
+    const opts = r => [1, 10, 20, 0].map(v => `<option value="${v}"${v === r ? ' selected' : ''}>%${v}</option>`).join('');
+    let base = 0, byRate = {};
+    const rows = lines.map((l, i) => {
+      const a = parseNum(l.a), ok = !isNaN(a);
+      const o = ok ? kdvCalc(a, l.r, 'ex') : null;
+      if (o) { base += o.base; byRate[l.r] = (byRate[l.r] || 0) + o.vat; }
+      return `<tr><td><input type="text" value="${l.a.replace(/"/g, '')}" data-i="${i}" data-k="a" inputmode="decimal" style="padding:6px 8px;font-size:13px;min-width:110px"${ok ? '' : ' class="bad"'}></td>
+        <td><select data-i="${i}" data-k="r" style="padding:6px 8px;font-size:13px;width:auto">${opts(l.r)}</select></td>
+        <td class="num">${o ? tl(o.vat) : '—'}</td><td class="num">${o ? tl(o.total) : '—'}</td>
+        <td><button class="btn sm" data-del="${i}" title="Sil"${lines.length < 2 ? ' disabled' : ''}>✕</button></td></tr>`;
+    }).join('');
+    const vatTotal = Object.values(byRate).reduce((s, v) => s + v, 0);
+    const rateRows = Object.keys(byRate).sort((a, b) => b - a).map(r => `<tr><td colspan="2" style="color:var(--muted)">KDV %${r}</td><td class="num">${tl(r2(byRate[r]))}</td><td></td><td></td></tr>`).join('');
+    $('lines').innerHTML = `<thead><tr><th>KDV hariç</th><th>Oran</th><th class="num">KDV</th><th class="num">Toplam</th><th></th></tr></thead><tbody>${rows}${rateRows}
+      <tr><td colspan="2"><b>Matrah ${tl(r2(base))}</b></td><td class="num"><b>${tl(r2(vatTotal))}</b></td><td class="num" style="color:var(--accent)"><b>${tl(r2(base + vatTotal))}</b></td><td></td></tr></tbody>`;
+  }
+  $('lines').addEventListener('change', e => { const t = e.target; if (t.dataset.k === 'r') { lines[+t.dataset.i].r = +t.value; renderLines(); } });
+  $('lines').addEventListener('input', e => { const t = e.target; if (t.dataset.k === 'a') { lines[+t.dataset.i].a = t.value; clearTimeout(renderLines.t); renderLines.t = setTimeout(() => { const pos = t.selectionStart, i = t.dataset.i; renderLines(); const n = $('lines').querySelector(`input[data-i="${i}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 400); } });
+  $('lines').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { lines.splice(+b.dataset.del, 1); renderLines(); } });
+  $('lineAdd').onclick = () => { lines.push({ a: '', r: 20 }); renderLines(); const ins = $('lines').querySelectorAll('input'); ins[ins.length - 1].focus(); };
+
+  // ---- Yüzde ----
+  const P = {
+    p1: (a, b) => a * b / 100,
+    p2: (a, b) => b === 0 ? NaN : a / b * 100,
+    p3: (a, b) => a === 0 ? NaN : (b - a) / Math.abs(a) * 100,
+    p4: (a, b) => a * (1 + b / 100),
+    p5: (a, b) => a * (1 - b / 100),
+    p6: (a, b) => b === -100 ? NaN : a / (1 + b / 100),
+  };
+  function pctAll() {
+    for (const k of Object.keys(P)) {
+      const a = parseNum($(k + 'a').value), b = parseNum($(k + 'b').value);
+      const v = isNaN(a) || isNaN(b) ? NaN : P[k](a, b);
+      const el = $(k);
+      if (!isFinite(v)) { el.textContent = '= —'; el.removeAttribute('data-copy'); continue; }
+      let txt;
+      if (k === 'p2') txt = pct(v, 4);
+      else if (k === 'p3') txt = (v > 0 ? '+' : '') + pct(v, 2).replace('%-', '−%') + (v > 0 ? ' artış' : v < 0 ? ' azalış' : '');
+      else txt = num(v, 4);
+      el.textContent = '= ' + txt;
+      el.dataset.copy = v.toLocaleString('tr-TR', { maximumFractionDigits: 4 });
+    }
+  }
+  document.querySelectorAll('section[data-sec="pct"] input').forEach(i => i.addEventListener('input', pctAll));
+
+  // ---- İskonto ----
+  function disc() {
+    const price = parseNum($('dPrice').value);
+    const parts = $('dList').value.split(/[+;\s]+/).filter(Boolean).map(parseNum);
+    const vat = +$('dVat').value;
+    const bad = isNaN(price) || parts.some(p => isNaN(p) || p < 0 || p > 100);
+    $('dErr').textContent = bad ? 'Fiyatı ve iskontoları kontrol et (ör. 10+5+3, her biri 0–100 arası).' : '';
+    if (bad) { $('dOut').innerHTML = ''; $('dSteps').innerHTML = ''; return; }
+    let cur = price;
+    const rows = [`<tr><td>Liste fiyatı</td><td></td><td class="num">${tl(price)}</td></tr>`];
+    for (const p of parts) { const cut = cur * p / 100; cur -= cut; rows.push(`<tr><td>İskonto ${pct(p)}</td><td class="num" style="color:var(--red)">−${tl(r2(cut))}</td><td class="num">${tl(r2(cur))}</td></tr>`); }
+    const net = r2(cur), eff = price ? (1 - cur / price) * 100 : 0;
+    const v = kdvCalc(net, vat, 'ex');
+    if (vat) rows.push(`<tr><td>KDV %${vat}</td><td class="num">+${tl(v.vat)}</td><td class="num"><b>${tl(v.total)}</b></td></tr>`);
+    $('dSteps').innerHTML = `<thead><tr><th>Adım</th><th class="num">Fark</th><th class="num">Fiyat</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+    $('dOut').innerHTML = res('Net fiyat (KDV hariç)', tl(net), copyVal(net), !vat) + res('Toplam iskonto', pct(eff) + ' · ' + tl(r2(price - net)), num(eff, 4)) + res(vat ? `KDV dahil (%${vat})` : 'KDV', vat ? tl(v.total) : '—', vat ? copyVal(v.total) : '', !!vat);
+    $('dEff').textContent = pct(eff);
+  }
+  ['dPrice', 'dList'].forEach(id => $(id).addEventListener('input', disc));
+  $('dVat').addEventListener('change', disc);
+
+  // ---- Sekmeler ----
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    document.querySelectorAll('section[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t.dataset.sec);
+    history.replaceState(null, '', '#' + t.dataset.sec);
+  });
+  const h = location.hash.slice(1);
+  if (h) { const t = document.querySelector(`#tabs .tab[data-sec="${h}"]`); if (t) t.click(); }
+
+  kdv(); renderLines(); pctAll(); disc();
+  window.__kdv = { parseNum, kdvCalc, P };
+})();
+</script>
+</body>
+</html>

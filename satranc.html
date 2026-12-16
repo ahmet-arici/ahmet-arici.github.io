@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satranç — Bilgisayara Karşı veya İki Kişilik</title>
+<meta name="description" content="Tarayıcıda satranç: bilgisayara karşı üç seviye veya iki kişilik. Rok, geçerken alma, terfi, şah-mat, pat ve tekrar kuralları. Türkçe hamle notasyonu.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/satranc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Satranç — Bilgisayara Karşı veya İki Kişilik">
+<meta property="og:description" content="Tarayıcıda satranç: bilgisayara karşı üç seviye veya iki kişilik. Rok, geçerken alma, terfi, şah-mat, pat ve tekrar kuralları. Türkçe hamle notasyonu.">
+<meta property="og:url" content="https://ahmet-arici.github.io/satranc.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+:root { --sq-l: #ebe6d5; --sq-d: #7f955f; --sq-sel: rgba(255, 214, 10, .55); --sq-last: rgba(255, 214, 10, .28); --sq-check: radial-gradient(circle, rgba(255,60,60,.95) 0%, rgba(255,60,60,.5) 45%, transparent 75%); }
+.game { display: grid; grid-template-columns: minmax(0, 560px) minmax(240px, 1fr); gap: 1.4rem; align-items: start; }
+@media (max-width: 860px) { .game { grid-template-columns: 1fr; } }
+.board-wrap { position: relative; width: 100%; max-width: 560px; margin: 0 auto; }
+.board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,.25); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.sq { position: relative; display: grid; place-items: center; cursor: pointer; min-width: 0; min-height: 0; overflow: hidden; }
+.sq.l { background: var(--sq-l); } .sq.d { background: var(--sq-d); }
+.sq.last::before, .sq.sel::before { content: ''; position: absolute; inset: 0; background: var(--sq-last); }
+.sq.sel::before { background: var(--sq-sel); }
+.sq.check::after { content: ''; position: absolute; inset: 0; background: var(--sq-check); }
+.sq .dot { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(0,0,0,.22); z-index: 2; pointer-events: none; }
+.sq .ring { position: absolute; inset: 4%; border-radius: 50%; border: 5px solid rgba(0,0,0,.22); z-index: 2; pointer-events: none; }
+.pc { position: relative; z-index: 1; font-size: calc(min(92vw, 560px) / 8 * .78); line-height: 1; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', 'Apple Symbols', serif; pointer-events: none; transition: transform .12s; }
+.pc.w { color: #fffdf6; -webkit-text-stroke: 1.4px #2a2a2a; text-shadow: 0 2px 2px rgba(0,0,0,.25); }
+.pc.b { color: #1d1d1d; -webkit-text-stroke: .6px #000; text-shadow: 0 1px 1px rgba(255,255,255,.25); }
+.sq.sel .pc { transform: scale(1.08); }
+.coord { position: absolute; font-family: var(--mono); font-size: 10px; font-weight: 700; z-index: 1; pointer-events: none; opacity: .75; }
+.coord.f { right: 4px; bottom: 2px; } .coord.r { left: 4px; top: 2px; }
+.sq.l .coord { color: var(--sq-d); } .sq.d .coord { color: var(--sq-l); }
+.promo { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; z-index: 5; border-radius: 8px; }
+.promo > div { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; gap: 8px; }
+.promo button { width: 64px; height: 64px; border-radius: 10px; border: 1px solid var(--border); background: var(--sq-l); cursor: pointer; font-size: 46px; line-height: 1; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', serif; }
+.promo button:hover { border-color: var(--accent); }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.status { font-family: var(--mono); font-size: 15px; font-weight: 700; padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+.status.end { border-color: var(--accent-line); color: var(--accent); background: var(--accent-dim); }
+.status .thinking { color: var(--muted); font-weight: 400; }
+.caps { font-size: 22px; min-height: 28px; letter-spacing: -2px; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', serif; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.caps small { font-family: var(--mono); font-size: 12px; letter-spacing: 0; color: var(--accent); }
+.moves { max-height: 260px; overflow-y: auto; font-family: var(--mono); font-size: 13px; display: grid; grid-template-columns: 36px 1fr 1fr; gap: 2px 8px; align-content: start; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 80px; }
+.moves .n { color: var(--muted); }
+.moves .cur { color: var(--accent); font-weight: 700; }
+.sel-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sel-row select { width: auto; flex: 1 1 130px; padding: 9px 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:1000px">
+  <header class="page-head" style="padding-bottom:1.2rem">
+    <div class="tag">// oyun</div>
+    <h1>Satranç</h1>
+  </header>
+
+  <div class="game">
+    <div class="board-wrap">
+      <div class="board" id="board" aria-label="Satranç tahtası"></div>
+      <div class="promo" id="promo" hidden><div id="promoBtns"></div></div>
+    </div>
+    <div class="side">
+      <div class="status" id="status">Beyaz oynar</div>
+      <div class="caps" id="capTop"></div>
+      <div class="sel-row">
+        <select id="mode" aria-label="Oyun türü"><option value="ai">Bilgisayara karşı</option><option value="2p">İki kişilik</option></select>
+        <select id="level" aria-label="Seviye"><option value="1">Kolay</option><option value="2" selected>Orta</option><option value="3">Zor</option></select>
+        <select id="color" aria-label="Rengin"><option value="w">Beyazla oyna</option><option value="b">Siyahla oyna</option><option value="r">Rastgele</option></select>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="newBtn">Yeni oyun</button>
+        <button class="btn" id="undoBtn">↶ Geri al</button>
+        <button class="btn" id="flipBtn" title="Tahtayı çevir">⇅ Çevir</button>
+        <button class="btn" id="hintBtn" title="Öneri">💡 İpucu</button>
+      </div>
+      <div class="moves" id="moves"></div>
+      <div class="caps" id="capBot"></div>
+      <div class="actions">
+        <button class="btn sm" id="fenBtn">FEN kopyala</button>
+        <button class="btn sm" id="pgnBtn">Hamleleri kopyala</button>
+      </div>
+      <p class="hint">Taşa tıkla, sonra gideceği kareye tıkla. Notasyon Türkçedir: Ş şah, V vezir, K kale, F fil, A at. Oyun bu tarayıcıda kaydedilir, sayfayı kapatsan da devam edebilirsin.</p>
+    </div>
+  </div>
+</div>
+
+<script id="engineSrc">
+/* ===== Satranç motoru: kurallar + arama. Hem sayfada hem Web Worker içinde çalışır. ===== */
+function ENGINE() {
+  'use strict';
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const isWhite = p => p < 'a';
+  const colorOf = p => p ? (p < 'a' ? 'w' : 'b') : null;
+  const R = i => i >> 3, C = i => i & 7;
+  const on = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+  const KN = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+  const KG = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+  const ORTH = [[-1, 0], [1, 0], [0, -1], [0, 1]], DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  const sqName = i => 'abcdefgh'[C(i)] + (8 - R(i));
+  const sqIdx = s => (8 - parseInt(s[1], 10)) * 8 + 'abcdefgh'.indexOf(s[0]);
+
+  function fromFEN(fen) {
+    const [pos, turn, cas, ep, half, full] = fen.trim().split(/\s+/);
+    const b = new Array(64).fill(null);
+    let i = 0;
+    for (const ch of pos) { if (ch === '/') continue; if (/\d/.test(ch)) i += +ch; else b[i++] = ch; }
+    return { b, turn: turn || 'w', cas: { K: cas.includes('K'), Q: cas.includes('Q'), k: cas.includes('k'), q: cas.includes('q') }, ep: ep && ep !== '-' ? sqIdx(ep) : -1, half: +half || 0, full: +full || 1 };
+  }
+  function toFEN(s) {
+    let out = '';
+    for (let r = 0; r < 8; r++) {
+      let e = 0;
+      for (let c = 0; c < 8; c++) { const p = s.b[r * 8 + c]; if (!p) e++; else { if (e) { out += e; e = 0; } out += p; } }
+      if (e) out += e; if (r < 7) out += '/';
+    }
+    const cas = (s.cas.K ? 'K' : '') + (s.cas.Q ? 'Q' : '') + (s.cas.k ? 'k' : '') + (s.cas.q ? 'q' : '') || '-';
+    return `${out} ${s.turn} ${cas} ${s.ep >= 0 ? sqName(s.ep) : '-'} ${s.half} ${s.full}`;
+  }
+  // Tekrar kontrolü için konum anahtarı (hamle sayaçları hariç)
+  const key = s => toFEN(s).split(' ').slice(0, 4).join(' ');
+
+  function attacked(s, sq, by) {
+    const b = s.b, r = R(sq), c = C(sq);
+    const P = by === 'w' ? 'P' : 'p', N = by === 'w' ? 'N' : 'n', B = by === 'w' ? 'B' : 'b', Rk = by === 'w' ? 'R' : 'r', Q = by === 'w' ? 'Q' : 'q', K = by === 'w' ? 'K' : 'k';
+    const pr = by === 'w' ? r + 1 : r - 1;   // saldıran piyonun satırı
+    if (on(pr, c - 1) && b[pr * 8 + c - 1] === P) return true;
+    if (on(pr, c + 1) && b[pr * 8 + c + 1] === P) return true;
+    for (const [dr, dc] of KN) { const rr = r + dr, cc = c + dc; if (on(rr, cc) && b[rr * 8 + cc] === N) return true; }
+    for (const [dr, dc] of KG) { const rr = r + dr, cc = c + dc; if (on(rr, cc) && b[rr * 8 + cc] === K) return true; }
+    for (const [dr, dc] of ORTH) { let rr = r + dr, cc = c + dc; while (on(rr, cc)) { const p = b[rr * 8 + cc]; if (p) { if (p === Rk || p === Q) return true; break; } rr += dr; cc += dc; } }
+    for (const [dr, dc] of DIAG) { let rr = r + dr, cc = c + dc; while (on(rr, cc)) { const p = b[rr * 8 + cc]; if (p) { if (p === B || p === Q) return true; break; } rr += dr; cc += dc; } }
+    return false;
+  }
+  function kingSq(s, col) { const K = col === 'w' ? 'K' : 'k'; for (let i = 0; i < 64; i++) if (s.b[i] === K) return i; return -1; }
+  const inCheck = (s, col) => { const k = kingSq(s, col); return k >= 0 && attacked(s, k, col === 'w' ? 'b' : 'w'); };
+
+  function pseudo(s, capsOnly) {
+    const b = s.b, me = s.turn, op = me === 'w' ? 'b' : 'w', out = [];
+    const add = (f, t, extra) => out.push(Object.assign({ from: f, to: t, piece: b[f], cap: b[t] }, extra));
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (!p || colorOf(p) !== me) continue;
+      const t = p.toLowerCase(), r = R(i), c = C(i);
+      if (t === 'p') {
+        const dir = me === 'w' ? -1 : 1, start = me === 'w' ? 6 : 1, last = me === 'w' ? 0 : 7;
+        const r1 = r + dir;
+        const pushP = (f, to, extra) => { if (R(to) === last) for (const pr of ['q', 'r', 'b', 'n']) add(f, to, Object.assign({ promo: pr }, extra)); else add(f, to, extra); };
+        if (on(r1, c) && !b[r1 * 8 + c]) {
+          if (!capsOnly || R(r1 * 8 + c) === last) pushP(i, r1 * 8 + c);
+          const r2 = r + 2 * dir;
+          if (!capsOnly && r === start && !b[r2 * 8 + c]) add(i, r2 * 8 + c, { dbl: true });
+        }
+        for (const dc of [-1, 1]) {
+          const cc = c + dc; if (!on(r1, cc)) continue;
+          const to = r1 * 8 + cc;
+          if (b[to] && colorOf(b[to]) === op) pushP(i, to);
+          else if (to === s.ep) add(i, to, { epCap: true, cap: me === 'w' ? 'p' : 'P' });
+        }
+      } else if (t === 'n' || t === 'k') {
+        for (const [dr, dc] of (t === 'n' ? KN : KG)) {
+          const rr = r + dr, cc = c + dc; if (!on(rr, cc)) continue;
+          const to = rr * 8 + cc, q = b[to];
+          if (!q ? !capsOnly : colorOf(q) === op) add(i, to);
+        }
+        if (t === 'k' && !capsOnly) {
+          const home = me === 'w' ? 60 : 4;
+          if (i === home && !attacked(s, home, op)) {
+            const [ks, qs, rook] = me === 'w' ? ['K', 'Q', 'R'] : ['k', 'q', 'r'];
+            if (s.cas[ks] && !b[home + 1] && !b[home + 2] && b[home + 3] === rook && !attacked(s, home + 1, op) && !attacked(s, home + 2, op)) add(i, home + 2, { castle: 'K' });
+            if (s.cas[qs] && !b[home - 1] && !b[home - 2] && !b[home - 3] && b[home - 4] === rook && !attacked(s, home - 1, op) && !attacked(s, home - 2, op)) add(i, home - 2, { castle: 'Q' });
+          }
+        }
+      } else {
+        const dirs = t === 'b' ? DIAG : t === 'r' ? ORTH : DIAG.concat(ORTH);
+        for (const [dr, dc] of dirs) {
+          let rr = r + dr, cc = c + dc;
+          while (on(rr, cc)) {
+            const to = rr * 8 + cc, q = b[to];
+            if (!q) { if (!capsOnly) add(i, to); }
+            else { if (colorOf(q) === op) add(i, to); break; }
+            rr += dr; cc += dc;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function make(s, m) {
+    const b = s.b, u = { cas: Object.assign({}, s.cas), ep: s.ep, half: s.half, full: s.full, capSq: m.to, capP: b[m.to] };
+    const me = s.turn, white = me === 'w';
+    if (m.epCap) { u.capSq = m.to + (white ? 8 : -8); u.capP = b[u.capSq]; b[u.capSq] = null; }
+    b[m.to] = m.promo ? (white ? m.promo.toUpperCase() : m.promo) : b[m.from];
+    b[m.from] = null;
+    if (m.castle) {
+      const home = white ? 60 : 4;
+      if (m.castle === 'K') { b[home + 1] = b[home + 3]; b[home + 3] = null; } else { b[home - 1] = b[home - 4]; b[home - 4] = null; }
+    }
+    const pt = m.piece.toLowerCase();
+    if (pt === 'k') { if (white) { s.cas.K = s.cas.Q = false; } else { s.cas.k = s.cas.q = false; } }
+    for (const sq of [m.from, m.to]) { if (sq === 63) s.cas.K = false; if (sq === 56) s.cas.Q = false; if (sq === 7) s.cas.k = false; if (sq === 0) s.cas.q = false; }
+    s.ep = m.dbl ? (m.from + m.to) >> 1 : -1;
+    s.half = (pt === 'p' || u.capP) ? 0 : s.half + 1;
+    if (!white) s.full++;
+    s.turn = white ? 'b' : 'w';
+    return u;
+  }
+  function unmake(s, m, u) {
+    const b = s.b;
+    s.turn = s.turn === 'w' ? 'b' : 'w';
+    const white = s.turn === 'w';
+    b[m.from] = m.piece; b[m.to] = null;
+    b[u.capSq] = u.capP;
+    if (m.castle) {
+      const home = white ? 60 : 4;
+      if (m.castle === 'K') { b[home + 3] = b[home + 1]; b[home + 1] = null; } else { b[home - 4] = b[home - 1]; b[home - 1] = null; }
+    }
+    s.cas = u.cas; s.ep = u.ep; s.half = u.half; s.full = u.full;
+  }
+  function legal(s, capsOnly) {
+    const me = s.turn, res = [];
+    for (const m of pseudo(s, capsOnly)) { const u = make(s, m); if (!inCheck(s, me)) res.push(m); unmake(s, m, u); }
+    return res;
+  }
+  function perft(s, d) {
+    if (d === 0) return 1;
+    const ms = legal(s); if (d === 1) return ms.length;
+    let n = 0; for (const m of ms) { const u = make(s, m); n += perft(s, d - 1); unmake(s, m, u); }
+    return n;
+  }
+  const uci = m => sqName(m.from) + sqName(m.to) + (m.promo || '');
+
+  // ---- Notasyon (Türkçe harfler) ----
+  const TR = { k: 'Ş', q: 'V', r: 'K', b: 'F', n: 'A', p: '' };
+  function san(s, m, all) {
+    all = all || legal(s);
+    let str;
+    if (m.castle) str = m.castle === 'K' ? 'O-O' : 'O-O-O';
+    else {
+      const t = m.piece.toLowerCase();
+      const capture = !!m.cap;
+      if (t === 'p') str = (capture ? 'abcdefgh'[C(m.from)] + 'x' : '') + sqName(m.to) + (m.promo ? '=' + TR[m.promo] : '');
+      else {
+        const rivals = all.filter(o => o !== m && o.to === m.to && o.piece === m.piece && o.from !== m.from);
+        let dis = '';
+        if (rivals.length) {
+          const sameFile = rivals.some(o => C(o.from) === C(m.from)), sameRank = rivals.some(o => R(o.from) === R(m.from));
+          dis = !sameFile ? 'abcdefgh'[C(m.from)] : !sameRank ? String(8 - R(m.from)) : sqName(m.from);
+        }
+        str = TR[t] + dis + (capture ? 'x' : '') + sqName(m.to);
+      }
+    }
+    const u = make(s, m);
+    if (inCheck(s, s.turn)) str += legal(s).length ? '+' : '#';
+    unmake(s, m, u);
+    return str;
+  }
+
+  function insufficient(s) {
+    const pcs = s.b.filter(Boolean).filter(p => p.toLowerCase() !== 'k');
+    if (pcs.length === 0) return true;
+    if (pcs.length === 1 && /[nbNB]/.test(pcs[0])) return true;
+    if (pcs.every(p => p.toLowerCase() === 'b')) {   // sadece filler, hepsi aynı renk karede
+      const cols = new Set(); s.b.forEach((p, i) => { if (p && p.toLowerCase() === 'b') cols.add((R(i) + C(i)) & 1); });
+      return cols.size === 1;
+    }
+    return false;
+  }
+
+  // ---- Değerlendirme (taş değerleri + konum tabloları) ----
+  const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  const PST = {
+    p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+    ke: [-50,-40,-30,-20,-20,-30,-40,-50, -30,-20,-10,0,0,-10,-20,-30, -30,-10,20,30,30,20,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,20,30,30,20,-10,-30, -30,-30,0,0,0,0,-30,-30, -50,-30,-30,-30,-30,-30,-30,-50],
+  };
+  function evaluate(s) {   // beyaz açısından
+    let score = 0, nonPawn = 0;
+    for (const p of s.b) if (p && !/[pPkK]/.test(p)) nonPawn += VAL[p.toLowerCase()];
+    const endgame = nonPawn <= 1300;
+    for (let i = 0; i < 64; i++) {
+      const p = s.b[i]; if (!p) continue;
+      const t = p.toLowerCase(), w = isWhite(p);
+      const tbl = t === 'k' && endgame ? PST.ke : PST[t];
+      const v = VAL[t] + tbl[w ? i : (7 - R(i)) * 8 + C(i)];
+      score += w ? v : -v;
+    }
+    return score;
+  }
+
+  const MATE = 100000;
+  function search(s, opts) {
+    const deadline = Date.now() + (opts.time || 1500), maxDepth = opts.depth || 3, noise = opts.noise || 0;
+    let nodes = 0, stop = false;
+    const order = ms => {
+      for (const m of ms) m._o = (m.cap ? 10 * VAL[m.cap.toLowerCase()] - VAL[m.piece.toLowerCase()] + 1000 : 0) + (m.promo ? 800 : 0);
+      return ms.sort((a, b) => b._o - a._o);
+    };
+    const sign = () => s.turn === 'w' ? 1 : -1;
+    function qs(alpha, beta, ply) {
+      if ((++nodes & 1023) === 0 && Date.now() > deadline) stop = true;
+      const stand = sign() * evaluate(s);
+      if (stand >= beta) return beta;
+      if (stand > alpha) alpha = stand;
+      if (ply > 8) return alpha;
+      for (const m of order(legal(s, true))) {
+        const u = make(s, m); const v = -qs(-beta, -alpha, ply + 1); unmake(s, m, u);
+        if (stop) return 0;
+        if (v >= beta) return beta;
+        if (v > alpha) alpha = v;
+      }
+      return alpha;
+    }
+    function nega(d, alpha, beta, ply) {
+      if ((++nodes & 1023) === 0 && Date.now() > deadline) stop = true;
+      if (stop) return 0;
+      if (s.half >= 100) return 0;
+      const ms = legal(s);
+      if (!ms.length) return inCheck(s, s.turn) ? -MATE + ply : 0;
+      if (d <= 0) return qs(alpha, beta, 0);
+      for (const m of order(ms)) {
+        const u = make(s, m); const v = -nega(d - 1, -beta, -alpha, ply + 1); unmake(s, m, u);
+        if (stop) return 0;
+        if (v >= beta) return beta;
+        if (v > alpha) alpha = v;
+      }
+      return alpha;
+    }
+    let root = order(legal(s));
+    if (!root.length) return null;
+    let best = root[0], bestScore = -Infinity;
+    for (let d = 1; d <= maxDepth; d++) {
+      let curBest = null, curScore = -Infinity, alpha = -Infinity;
+      const scored = [];
+      for (const m of root) {
+        const u = make(s, m);
+        let v = -nega(d - 1, -Infinity, -alpha + (noise ? noise : 0), 1);
+        unmake(s, m, u);
+        if (stop) break;
+        if (noise) v += Math.random() * noise;
+        scored.push([m, v]);
+        if (v > curScore) { curScore = v; curBest = m; }
+        if (v > alpha) alpha = v;
+      }
+      if (stop && !curBest) break;
+      if (curBest) { best = curBest; bestScore = curScore; }
+      if (stop) break;
+      scored.sort((a, b) => b[1] - a[1]); root = scored.map(x => x[0]);   // en iyi hamle önce
+      if (bestScore > MATE - 100) break;
+    }
+    return { uci: uci(best), score: bestScore, nodes };
+  }
+
+  return { START, fromFEN, toFEN, key, legal, make, unmake, inCheck, attacked, perft, san, uci, insufficient, search, sqName, sqIdx, colorOf };
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const E = ENGINE();
+  const $ = id => document.getElementById(id);
+  const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  const VS = '︎';   // emoji yerine yazı karakteri olarak göster
+  const LS = 'satranc';
+  const AI_OPTS = { 1: { depth: 1, noise: 180, time: 400 }, 2: { depth: 3, noise: 25, time: 1200 }, 3: { depth: 5, noise: 4, time: 2500 } };
+
+  let st, hist, human, flipped = false, sel = -1, legalNow = [], thinking = false, worker = null, token = 0, reqId = 0, hintMove = null;
+
+  // ---- Bilgisayar: Web Worker (sayfa donmasın) ----
+  function initWorker() {
+    try {
+      const src = document.getElementById('engineSrc').textContent + `\nconst E = ENGINE(); self.onmessage = e => { const s = E.fromFEN(e.data.fen); self.postMessage({ id: e.data.id, res: E.search(s, e.data.opts) }); };`;
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    } catch (e) { worker = null; }
+  }
+  function think(fen, opts) {
+    return new Promise(resolve => {
+      const id = ++reqId;
+      if (worker) {
+        const h = e => { if (e.data.id === id) { worker.removeEventListener('message', h); resolve(e.data.res); } };
+        worker.addEventListener('message', h);
+        worker.postMessage({ id, fen, opts });
+      } else setTimeout(() => resolve(E.search(E.fromFEN(fen), opts)), 30);
+    });
+  }
+
+  // ---- Oyun durumu ----
+  function newGame(saved) {
+    token++; thinking = false; sel = -1; hintMove = null;
+    if (worker) { worker.terminate(); initWorker(); }
+    st = E.fromFEN(E.START); hist = [];
+    const c = $('color').value; human = c === 'r' ? (Math.random() < .5 ? 'w' : 'b') : c;
+    if (saved) {
+      human = saved.human || 'w';
+      for (const u of saved.moves || []) { const m = E.legal(st).find(x => E.uci(x) === u); if (!m) break; play(m, true); }
+    }
+    flipped = human === 'b' && $('mode').value === 'ai';
+    render(); save(); maybeAI();
+  }
+  function play(m, silent) {
+    const fenBefore = E.toFEN(st), sanStr = E.san(st, m);
+    E.make(st, m);
+    hist.push({ uci: E.uci(m), san: sanStr, fenBefore, key: E.key(st), from: m.from, to: m.to, cap: m.cap });
+    hintMove = null;
+    if (!silent) { sel = -1; render(); save(); maybeAI(); }
+  }
+  function gameOver() {
+    const moves = E.legal(st);
+    if (!moves.length) return E.inCheck(st, st.turn) ? { text: (st.turn === 'w' ? 'Siyah' : 'Beyaz') + ' kazandı — Şah mat!', win: st.turn === 'w' ? 'b' : 'w' } : { text: 'Berabere — Pat (hamle yok)' };
+    if (st.half >= 100) return { text: 'Berabere — 50 hamle kuralı' };
+    if (E.insufficient(st)) return { text: 'Berabere — Mat için yeterli taş yok' };
+    const k = E.key(st);
+    if (hist.filter(h => h.key === k).length >= 3) return { text: 'Berabere — Üç kez aynı konum' };
+    return null;
+  }
+  const vsAI = () => $('mode').value === 'ai';
+  async function maybeAI() {
+    if (!vsAI() || st.turn === human || gameOver()) return;
+    thinking = true; render();
+    const my = token, opts = AI_OPTS[$('level').value];
+    const start = Date.now();
+    const res = await think(E.toFEN(st), opts);
+    const wait = Math.max(0, 350 - (Date.now() - start));   // çok hızlı oynamasın
+    await new Promise(r => setTimeout(r, wait));
+    if (my !== token) return;
+    thinking = false;
+    const m = res && E.legal(st).find(x => E.uci(x) === res.uci);
+    if (m) play(m); else render();
+  }
+
+  // ---- Çizim ----
+  function render() {
+    const board = $('board'); board.innerHTML = '';
+    legalNow = E.legal(st);
+    const last = hist[hist.length - 1];
+    const checkSq = E.inCheck(st, st.turn) ? st.b.indexOf(st.turn === 'w' ? 'K' : 'k') : -1;
+    const targets = sel >= 0 ? legalNow.filter(m => m.from === sel) : [];
+    for (let k = 0; k < 64; k++) {
+      const i = flipped ? 63 - k : k, r = i >> 3, c = i & 7;
+      const d = document.createElement('div');
+      d.className = 'sq ' + ((r + c) % 2 ? 'd' : 'l');
+      d.dataset.i = i;
+      if (last && (i === last.from || i === last.to)) d.classList.add('last');
+      if (hintMove && (i === hintMove.from || i === hintMove.to)) d.classList.add('sel');
+      if (i === sel) d.classList.add('sel');
+      if (i === checkSq) d.classList.add('check');
+      const p = st.b[i];
+      if (p) { const s = document.createElement('span'); s.className = 'pc ' + (p < 'a' ? 'w' : 'b'); s.textContent = GLYPH[p.toLowerCase()] + VS; d.appendChild(s); }
+      const t = targets.find(m => m.to === i);
+      if (t) { const m = document.createElement('span'); m.className = p || t.epCap ? 'ring' : 'dot'; d.appendChild(m); }
+      if ((flipped ? r === 0 : r === 7)) d.insertAdjacentHTML('beforeend', `<span class="coord f">${'abcdefgh'[c]}</span>`);
+      if ((flipped ? c === 7 : c === 0)) d.insertAdjacentHTML('beforeend', `<span class="coord r">${8 - r}</span>`);
+      board.appendChild(d);
+    }
+    // Durum
+    const over = gameOver(), stEl = $('status');
+    stEl.classList.toggle('end', !!over);
+    if (over) stEl.textContent = over.text;
+    else {
+      const who = st.turn === 'w' ? 'Beyaz' : 'Siyah';
+      stEl.innerHTML = (vsAI() ? (st.turn === human ? 'Sıra sende (' + who + ')' : who + ' (bilgisayar)') : who + ' oynar') + (checkSq >= 0 ? ' — Şah!' : '') + (thinking ? ' <span class="thinking">düşünüyor…</span>' : '');
+    }
+    // Hamle listesi
+    let html = '';
+    for (let n = 0; n < hist.length; n += 2) {
+      html += `<span class="n">${n / 2 + 1}.</span><span${n === hist.length - 1 ? ' class="cur"' : ''}>${hist[n].san}</span><span${n + 1 === hist.length - 1 ? ' class="cur"' : ''}>${hist[n + 1] ? hist[n + 1].san : ''}</span>`;
+    }
+    $('moves').innerHTML = html || '<span class="n" style="grid-column:1/-1">Henüz hamle yok</span>';
+    $('moves').scrollTop = 1e6;
+    // Alınan taşlar
+    const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+    const taken = { w: [], b: [] };   // w: beyazın aldığı (siyah taşlar)
+    hist.forEach((h, idx) => { if (h.cap) taken[idx % 2 === 0 ? 'w' : 'b'].push(h.cap.toLowerCase()); });
+    const ord = 'qrbnp';
+    const line = (col) => {
+      const arr = taken[col].sort((a, b) => ord.indexOf(a) - ord.indexOf(b));
+      const diff = taken[col].reduce((s, p) => s + VAL[p], 0) - taken[col === 'w' ? 'b' : 'w'].reduce((s, p) => s + VAL[p], 0);
+      return arr.map(p => GLYPH[p] + VS).join('') + (diff > 0 ? `<small>+${diff}</small>` : '');
+    };
+    const bottom = flipped ? 'b' : 'w';
+    $('capBot').innerHTML = line(bottom); $('capTop').innerHTML = line(bottom === 'w' ? 'b' : 'w');
+    $('undoBtn').disabled = !hist.length;
+    $('hintBtn').disabled = !!over || thinking || (vsAI() && st.turn !== human);
+    $('level').disabled = !vsAI(); $('color').disabled = !vsAI();
+  }
+
+  // ---- Tıklama ----
+  $('board').addEventListener('click', e => {
+    const sq = e.target.closest('.sq'); if (!sq) return;
+    const i = +sq.dataset.i;
+    if (thinking || gameOver() || (vsAI() && st.turn !== human)) return;
+    const p = st.b[i];
+    if (sel >= 0) {
+      const ms = legalNow.filter(m => m.from === sel && m.to === i);
+      if (ms.length === 1) return play(ms[0]);
+      if (ms.length > 1) return askPromo(ms);
+    }
+    sel = p && E.colorOf(p) === st.turn && legalNow.some(m => m.from === i) ? (sel === i ? -1 : i) : -1;
+    render();
+  });
+  function askPromo(ms) {
+    const white = st.turn === 'w';
+    $('promoBtns').innerHTML = ['q', 'r', 'b', 'n'].map(p => `<button data-p="${p}" style="color:${white ? '#fff' : '#111'};-webkit-text-stroke:${white ? '1.2px #222' : '0'}">${GLYPH[p]}${VS}</button>`).join('');
+    $('promo').hidden = false;
+    $('promoBtns').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; $('promo').hidden = true; play(ms.find(m => m.promo === b.dataset.p)); };
+    $('promo').onclick = ev => { if (ev.target === $('promo')) { $('promo').hidden = true; sel = -1; render(); } };
+  }
+
+  // ---- Düğmeler ----
+  $('newBtn').onclick = () => newGame();
+  $('undoBtn').onclick = () => {
+    if (!hist.length) return;
+    token++; thinking = false;
+    let n = 1;
+    if (vsAI()) { n = st.turn === human ? 2 : 1; if (hist.length < n) n = hist.length; }
+    const keep = hist.slice(0, hist.length - n).map(h => h.uci);
+    st = E.fromFEN(E.START); hist = [];
+    for (const u of keep) play(E.legal(st).find(x => E.uci(x) === u), true);
+    sel = -1; render(); save();
+    if (vsAI() && st.turn !== human) maybeAI();
+  };
+  $('flipBtn').onclick = () => { flipped = !flipped; render(); };
+  $('hintBtn').onclick = async () => {
+    $('hintBtn').disabled = true;
+    const res = await think(E.toFEN(st), { depth: 4, time: 1500 });
+    const m = res && E.legal(st).find(x => E.uci(x) === res.uci);
+    if (m) { hintMove = m; sel = -1; render(); }
+  };
+  $('mode').onchange = () => { save(); render(); maybeAI(); };
+  $('level').onchange = save;
+  $('fenBtn').onclick = () => Site.copy(E.toFEN(st));
+  $('pgnBtn').onclick = () => {
+    let t = ''; hist.forEach((h, i) => { if (i % 2 === 0) t += (i / 2 + 1) + '. '; t += h.san + ' '; });
+    Site.copy(t.trim() || '(hamle yok)');
+  };
+
+  // ---- Kaydet / yükle ----
+  function save() { try { localStorage.setItem(LS, JSON.stringify({ moves: hist.map(h => h.uci), human, mode: $('mode').value, level: $('level').value })); } catch (e) {} }
+  initWorker();
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  if (saved) { if (saved.mode) $('mode').value = saved.mode; if (saved.level) $('level').value = saved.level; }
+  newGame(saved && saved.moves && saved.moves.length ? saved : null);
+
+  window.__satranc = { E, get st() { return st; }, get hist() { return hist; }, play: u => { const m = E.legal(st).find(x => E.uci(x) === u); if (m) play(m); return !!m; }, gameOver };
+})();
+</script>
+</body>
+</html>

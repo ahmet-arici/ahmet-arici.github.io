@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Newsreader:wght@400;500;600&family=Spline+Sans:wght@400;500;600&display=swap');
 
@@ -420,6 +421,13 @@
     .q { padding: 16px; }
     .result-card { padding: 22px; }
   }
+</style>
+<style>
+/* Koyu tema */
+[data-theme="dark"] { --bg: #121212; --bg-card: #1a1c1b; --ink: #e8ece9; --ink-soft: #a6ada9; --ink-faint: #78807b; --line: #2b302d; --line-soft: #242826; --accent: #7fb8a8; --accent-soft: #1f2e2a; --accent-line: #35524a; --c-min: #8cc79c; --c-min-bg: #1e2d22; --c-mild: #8fb4d6; --c-mild-bg: #1d2832; --c-mod: #e0aa5c; --c-mod-bg: #33281a; --c-sev: #e5877b; --c-sev-bg: #3a2220; }
+[data-theme="dark"] body { background-image: none; }
+[data-theme="dark"] .btn-primary { background: #3a6b5f; color: #fff; }
+[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #467e70; }
 </style>
 </head>
 <body>

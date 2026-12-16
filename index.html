@@ -106,6 +106,14 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 
   .card::after { top: auto; bottom: 10px; right: 12px; font-size: 14px; }
   .card:hover .card-desc { padding-right: 14px; }
 }
+/* Alçak ekranlarda (ör. 1366x768 dizüstü) her şey tek ekrana sığsın: açıklama tek satır */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .main, .side { padding-top: 1.2rem; }
+  .card { padding: 11px 16px; }
+  .card-desc { -webkit-line-clamp: 1; }
+  .card .new-badge { top: 40px; }
+  .grid { margin-bottom: 1rem; }
+}
 /* Büyük ve yüksek ekranlarda boşluk kalmasın: kartlar biraz büyür */
 @media (min-width: 1600px) and (min-height: 860px) {
   .main { padding-top: 3rem; }
@@ -148,8 +156,26 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 
 
  <main class="main">
   <section data-group="oyun">
-    <p class="section-label"><span>// oyunlar</span><span class="cnt" data-cnt="oyun">11</span></p>
+    <p class="section-label"><span>// oyunlar</span><span class="cnt" data-cnt="oyun">14</span></p>
     <div class="grid">
+    <a class="card" href="satranc.html" data-cat="oyun" data-keys="satranc chess sah mat bilgisayar strateji" title="Bilgisayara karşı üç seviye veya iki kişilik. Tam kurallar, Türkçe notasyon." data-added="2026-12-16">
+      <div class="card-icon">♟️</div>
+      <div class="card-title">Satranç</div>
+      <div class="card-desc">Bilgisayara karşı üç seviye veya iki kişilik. Tam kurallar, Türkçe notasyon.</div>
+      <span class="card-tag">oyun</span>
+    </a>
+    <a class="card" href="dama.html" data-cat="oyun" data-keys="dama turk damasi checkers draughts strateji" title="Türk daması: zorunlu ve en çok taş alma, uçan dama. Bilgisayara karşı oyna." data-added="2026-12-16">
+      <div class="card-icon">⚪</div>
+      <div class="card-title">Dama</div>
+      <div class="card-desc">Türk daması: zorunlu ve en çok taş alma, uçan dama. Bilgisayara karşı oyna.</div>
+      <span class="card-tag">oyun</span>
+    </a>
+    <a class="card" href="solitaire.html" data-cat="oyun" data-keys="solitaire klondike iskambil kart fal pasyans" title="Klasik Klondike iskambil falı. Sürükle ya da tıkla; 1 veya 3 kart çek." data-added="2026-12-16">
+      <div class="card-icon">♠️</div>
+      <div class="card-title">Solitaire</div>
+      <div class="card-desc">Klasik Klondike iskambil falı. Sürükle ya da tıkla; 1 veya 3 kart çek.</div>
+      <span class="card-tag">oyun</span>
+    </a>
     <a class="card" href="yilan.html" data-cat="oyun" data-keys="snake yilan klasik arcade" title="Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları." data-added="2026-12-15">
       <div class="card-icon">🐍</div>
       <div class="card-title">Yılan</div>
@@ -220,8 +246,32 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 
   </section>
 
   <section data-group="arac">
-    <p class="section-label"><span>// araçlar</span><span class="cnt" data-cnt="arac">12</span></p>
+    <p class="section-label"><span>// araçlar</span><span class="cnt" data-cnt="arac">16</span></p>
     <div class="grid">
+    <a class="card" href="destek-bilgisi.html" data-cat="arac" data-keys="destek bilgisi sistem tarayici isletim sistemi surum rapor helpdesk" title="İşletim sistemi, tarayıcı ve ekran bilgilerini tek tıkla kopyala, destek ekibine gönder." data-added="2026-12-16">
+      <div class="card-icon">🧾</div>
+      <div class="card-title">Destek Bilgisi</div>
+      <div class="card-desc">İşletim sistemi, tarayıcı ve ekran bilgilerini tek tıkla kopyala, destek ekibine gönder.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="donanim-testi.html" data-cat="arac" data-keys="donanim test klavye fare mouse ekran olu piksel mikrofon kamera hoparlor ses" title="Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi." data-added="2026-12-16">
+      <div class="card-icon">🖱️</div>
+      <div class="card-title">Donanım Testi</div>
+      <div class="card-desc">Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="komut-kilavuzu.html" data-cat="arac" data-keys="komut cmd powershell linux mac terminal ipconfig ping sfc dism kilavuz" title="IT destek için CMD, PowerShell, Linux ve macOS komutları; ara ve kopyala." data-added="2026-12-16">
+      <div class="card-icon">💻</div>
+      <div class="card-title">Komut Kılavuzu</div>
+      <div class="card-desc">IT destek için CMD, PowerShell, Linux ve macOS komutları; ara ve kopyala.</div>
+      <span class="card-tag">araç</span>
+    </a>
+    <a class="card" href="kdv-hesaplayici.html" data-cat="arac" data-keys="kdv vergi yuzde iskonto indirim fatura matrah hesap" title="KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları ve zincir iskonto." data-added="2026-12-16">
+      <div class="card-icon">💰</div>
+      <div class="card-title">KDV ve Yüzde Hesaplayıcı</div>
+      <div class="card-desc">KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları ve zincir iskonto.</div>
+      <span class="card-tag">araç</span>
+    </a>
     <a class="card" href="qr-kod.html" data-cat="arac" data-keys="qr kod wifi vcard kartvizit karekod" title="Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır." data-added="2026-12-15">
       <div class="card-icon">📱</div>
       <div class="card-title">QR Kod Üretici</div>

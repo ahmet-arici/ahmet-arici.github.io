@@ -22,6 +22,9 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [10 Parmak Hız Testi](https://ahmet-arici.github.io/klavye-hiz.html) | Türkçe kelimelerle yazma hızı (WPM) ve doğruluk |
 | [XOX](https://ahmet-arici.github.io/xox.html) | Bilgisayara karşı veya iki kişilik; zor seviye yenilmez |
 | [Sayı Oyunları](https://ahmet-arici.github.io/sayi-oyunlari.html) | Hedef Sayı (6 sayıyla hedefe ulaş) ve Sayı Tahmin |
+| [Satranç](https://ahmet-arici.github.io/satranc.html) | Bilgisayara karşı (3 seviye) veya iki kişilik; tam kurallar, Türkçe notasyon |
+| [Dama](https://ahmet-arici.github.io/dama.html) | Türk daması: zorunlu ve en çok taş alma, uçan dama; bilgisayara karşı |
+| [Solitaire](https://ahmet-arici.github.io/solitaire.html) | Klondike iskambil falı; sürükle-bırak, 1 veya 3 kart çekme |
 
 ## Araçlar
 
@@ -39,6 +42,10 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [Metin Araçları](https://ahmet-arici.github.io/metin-araclari.html) | Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash, JWT |
 | [Birim Çevirici](https://ahmet-arici.github.io/birim-cevirici.html) | MB/MiB, bant genişliği (Mbps ↔ MB/s), indirme süresi |
 | [Tarih Hesaplayıcı](https://ahmet-arici.github.io/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
+| [Destek Bilgisi](https://ahmet-arici.github.io/destek-bilgisi.html) | Sistem ve tarayıcı bilgilerini toplar; kopyala, e-postayla gönder, .txt indir |
+| [Donanım Testi](https://ahmet-arici.github.io/donanim-testi.html) | Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi |
+| [Komut Kılavuzu](https://ahmet-arici.github.io/komut-kilavuzu.html) | CMD, PowerShell, Linux ve macOS destek komutları; ara ve kopyala |
+| [KDV ve Yüzde Hesaplayıcı](https://ahmet-arici.github.io/kdv-hesaplayici.html) | KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları, zincir iskonto |
 
 > **Not:** Beck testleri ve IQ testi yalnızca bilgi amaçlıdır; tıbbi veya psikolojik teşhis yerine geçmez.
 >
@@ -59,10 +66,11 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | Dosya | Görevi |
 |---|---|
 | `assets/style.css` | Renkler, açık/koyu tema, butonlar, paneller (yeni sayfalar için) |
-| `assets/site.js` | Ana sayfa butonu, tema düğmesi, kopyalama/toast, service worker kaydı |
+| `assets/site.js` | Ana sayfa butonu, tema düğmesi, kopyalama/toast, ziyaretçi sayacı, service worker kaydı |
 | `sw.js` | Çevrimdışı önbellek (PWA) |
 | `manifest.webmanifest` | Uygulama adı, ikonlar, kısayollar |
 | `assets/vendor/qrcode.js` | qrcode-generator v2.0.4 (MIT) |
+| `sitemap.xml`, `robots.txt` | Arama motorları için sayfa listesi |
 
 ## Yeni proje ekleme
 
@@ -72,3 +80,8 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 4. `sw.js` içindeki `PRECACHE` listesine dosyayı ekle ve `VERSION` değerini değiştir. **Unutulursa kullanıcılar eski sürümü görmeye devam edebilir.**
 5. `index.html` içindeki ilgili bölüme kart ekle (`data-cat`, `data-keys`, `data-added="YYYY-AA-GG"`; 30 gün boyunca "Yeni" etiketi görünür).
 6. Bu README'deki tabloya bir satır ekle.
+7. `sitemap.xml` dosyasına sayfanın adresini ekle.
+
+## Ziyaretçi sayacı (GoatCounter)
+
+Sayaç `assets/site.js` içindeki `GOATCOUNTER = 'ahmet-arici'` satırıyla açılır; boş bırakılırsa kapanır. GoatCounter çerez kullanmaz ve kişisel veri toplamaz. İstatistikler [ahmet-arici.goatcounter.com](https://ahmet-arici.goatcounter.com) adresinde görünür. Yerelde (localhost) açılan sayfalar sayılmaz.

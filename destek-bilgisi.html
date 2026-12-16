@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destek Bilgisi — Sistem ve Tarayıcı Bilgileri</title>
+<meta name="description" content="İşletim sistemi, tarayıcı, ekran çözünürlüğü, dil, saat dilimi ve donanım bilgilerini tek tıkla kopyala. IT destek ekibine göndermek için hazır rapor.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/destek-bilgisi.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Destek Bilgisi — Sistem ve Tarayıcı Bilgileri">
+<meta property="og:description" content="İşletim sistemi, tarayıcı, ekran çözünürlüğü, dil, saat dilimi ve donanım bilgilerini tek tıkla kopyala. IT destek ekibine göndermek için hazır rapor.">
+<meta property="og:url" content="https://ahmet-arici.github.io/destek-bilgisi.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.summary { font-family: var(--mono); font-size: clamp(15px, 2.4vw, 19px); line-height: 1.5; color: var(--accent); overflow-wrap: anywhere; }
+.summary-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.sec-title { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 .6rem; }
+.sec-title:first-child { margin-top: 0; }
+table.info { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.info td { padding: 8px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.info tr:last-child td { border-bottom: 0; }
+table.info td:first-child { color: var(--muted); width: 38%; padding-right: 14px; }
+table.info td:last-child { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+table.info .dim { color: var(--muted); font-family: var(--sans); font-size: 12px; }
+.ok { color: var(--green); } .no { color: var(--red); }
+.report { font-family: var(--mono); font-size: 12px; min-height: 220px; white-space: pre; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } table.info td:first-child { width: 44%; } }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>Destek <span>Bilgisi</span></h1>
+    <p class="sub">Bilgisayarının ve tarayıcının bilgileri aşağıda. IT destek ekibi isterse <b>Raporu kopyala</b> butonuna basıp mesajına yapıştırman yeterli.</p>
+    <div class="privacy">🔒 Bilgiler sadece bu sayfada gösterilir. Hiçbir yere gönderilmez.</div>
+  </header>
+
+  <div class="panel">
+    <div class="summary" id="summary">Bilgiler okunuyor…</div>
+    <div class="summary-sub" id="summarySub"></div>
+    <div class="actions" style="margin-top:1.2rem">
+      <button class="btn primary" id="copyBtn">📋 Raporu kopyala</button>
+      <button class="btn" id="mailBtn">✉️ E-posta ile gönder</button>
+      <button class="btn" id="dlBtn">⬇ .txt indir</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="grid2">
+      <div class="field"><label for="who">Adın (isteğe bağlı)</label><input type="text" id="who" autocomplete="name" placeholder="Ör. Ayşe Yılmaz"></div>
+      <div class="field"><label for="mailTo">Destek e-postası (isteğe bağlı)</label><input type="email" id="mailTo" placeholder="destek@firma.com"></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label for="issue">Sorun kısaca (isteğe bağlı)</label><textarea id="issue" style="min-height:80px" placeholder="Ör. Yazıcıdan çıktı alamıyorum, VPN bağlanmıyor…"></textarea></div>
+    <p class="hint">Bu alanlar rapora eklenir. Destek e-postası bu tarayıcıda hatırlanır.</p>
+  </div>
+
+  <div class="panel" id="details"></div>
+
+  <div class="panel">
+    <div class="head-row"><h2>Rapor önizleme</h2><button class="btn sm" id="copyBtn2">Kopyala</button></div>
+    <textarea class="report" id="report" readonly spellcheck="false"></textarea>
+  </div>
+
+  <div class="panel tips">
+    <h2>Bilmen gerekenler</h2>
+    <ul>
+      <li><b>IP adresi</b> burada yok: tarayıcı kendi IP adresini dış bir servise sormadan bilemez. Bu sayfa hiçbir yere bağlanmaz. Yerel IP için <code>ipconfig</code> (Windows) veya <code>ip a</code> (Linux) kullan.</li>
+      <li><b>Windows 10 / 11 ayrımı</b> sadece Chrome ve Edge'de yapılabilir. Firefox ve Safari ikisini de "Windows 10" gibi gösterir.</li>
+      <li><b>macOS sürümü</b> tarayıcılar tarafından gizlenir (hep 10.15 görünür). Gerçek sürüm için: Apple menüsü → Bu Mac Hakkında.</li>
+      <li><b>Ölçek / yakınlaştırma:</b> Windows ekran ölçeği (%125, %150) ve tarayıcı yakınlaştırması (Ctrl + / Ctrl −) birlikte hesaplanır. Doğru değer için önce <span class="kbd">Ctrl</span> + <span class="kbd">0</span> ile yakınlaştırmayı sıfırla.</li>
+      <li><b>RAM</b> değerini tarayıcı gizlilik için yuvarlar ve bir üst sınırla gösterir (ör. 32 GB'lık bilgisayar "≥ 16 GB" görünebilir). Kesin bilgi için Görev Yöneticisi → Performans.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const nav = navigator;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const UNKNOWN = 'bilinmiyor';
+  const data = [];   // [{title, rows:[[k, v, note]]}]
+
+  // ---- İşletim sistemi ve tarayıcı (önce userAgentData, yoksa UA metni) ----
+  function parseUA(ua) {
+    let os = UNKNOWN, browser = UNKNOWN, engine = '';
+    let m;
+    if (/Windows NT 10/.test(ua)) os = 'Windows 10 / 11';
+    else if ((m = ua.match(/Windows NT (\d+\.\d+)/))) os = 'Windows ' + ({ '6.3': '8.1', '6.2': '8', '6.1': '7', '6.0': 'Vista', '5.1': 'XP' }[m[1]] || 'NT ' + m[1]);
+    else if ((m = ua.match(/Android (\d+(\.\d+)?)/))) os = 'Android ' + m[1];
+    else if ((m = ua.match(/(iPhone|iPad|iPod).*? OS (\d+)_(\d+)/))) os = (m[1] === 'iPad' ? 'iPadOS ' : 'iOS ') + m[2] + '.' + m[3];
+    else if (/Mac OS X/.test(ua)) os = (nav.maxTouchPoints > 1 ? 'iPadOS (masaüstü modu)' : 'macOS');
+    else if (/CrOS/.test(ua)) os = 'ChromeOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    if ((m = ua.match(/Edg(?:e|A|iOS)?\/([\d.]+)/))) browser = 'Microsoft Edge ' + m[1];
+    else if ((m = ua.match(/OPR\/([\d.]+)/))) browser = 'Opera ' + m[1];
+    else if ((m = ua.match(/YaBrowser\/([\d.]+)/))) browser = 'Yandex Browser ' + m[1];
+    else if ((m = ua.match(/SamsungBrowser\/([\d.]+)/))) browser = 'Samsung Internet ' + m[1];
+    else if ((m = ua.match(/(?:Firefox|FxiOS)\/([\d.]+)/))) browser = 'Firefox ' + m[1];
+    else if ((m = ua.match(/CriOS\/([\d.]+)/))) browser = 'Chrome (iOS) ' + m[1];
+    else if ((m = ua.match(/Chrome\/([\d.]+)/))) browser = 'Chrome ' + m[1];
+    else if ((m = ua.match(/Version\/([\d.]+).*Safari/))) browser = 'Safari ' + m[1];
+    if (/Gecko\/\d/.test(ua) && /Firefox/.test(ua)) engine = 'Gecko';
+    else if (/Chrome|Chromium|Edg/.test(ua)) engine = 'Blink';
+    else if (/AppleWebKit/.test(ua)) engine = 'WebKit';
+    return { os, browser, engine };
+  }
+
+  async function highEntropy() {
+    const uad = nav.userAgentData;
+    if (!uad || !uad.getHighEntropyValues) return null;
+    try {
+      return await uad.getHighEntropyValues(['platform', 'platformVersion', 'architecture', 'bitness', 'model', 'fullVersionList', 'wow64']);
+    } catch (e) { return null; }
+  }
+
+  function gpuInfo() {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) return { renderer: 'WebGL kapalı', vendor: '' };
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const v = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      // "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)" → okunur hâle getir
+      const m = /^ANGLE \(([^,]+),\s*(.+?)(?:\s+Direct3D\S*.*|\s+\(0x[0-9A-Fa-f]+\).*)?(?:,\s*[^,]+)?\)$/.exec(r);
+      return { renderer: m ? m[2].trim() : r, vendor: m ? m[1] : v };
+    } catch (e) { return { renderer: UNKNOWN, vendor: '' }; }
+  }
+
+  function tzOffset() {
+    const o = -new Date().getTimezoneOffset(), s = o >= 0 ? '+' : '−', a = Math.abs(o);
+    return `UTC${s}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+  }
+  const yesNo = b => b ? '<span class="ok">✓ açık</span>' : '<span class="no">✗ kapalı</span>';
+  const yesNoTxt = b => b ? 'açık' : 'kapalı';
+  const fmtBytes = b => b >= 1e9 ? (b / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' GB' : (b / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' MB';
+
+  async function collect() {
+    const ua = nav.userAgent;
+    const base = parseUA(ua);
+    const he = await highEntropy();
+    let os = base.os, browser = base.browser, arch = '';
+    if (he) {
+      if (he.platform === 'Windows' && he.platformVersion) {
+        const major = parseInt(he.platformVersion.split('.')[0], 10);
+        os = major >= 13 ? 'Windows 11' : major > 0 ? 'Windows 10' : 'Windows 7 / 8 / 8.1';
+      } else if (he.platform === 'macOS' && he.platformVersion) {
+        os = 'macOS ' + he.platformVersion.split('.').slice(0, 2).join('.');
+      } else if (he.platform === 'Android' && he.platformVersion) {
+        os = 'Android ' + he.platformVersion + (he.model ? ' (' + he.model + ')' : '');
+      } else if (he.platform === 'Chrome OS' || he.platform === 'ChromeOS') os = 'ChromeOS ' + (he.platformVersion || '');
+      if (he.architecture) arch = (he.architecture === 'x86' ? (he.bitness === '64' ? 'x64 (64 bit)' : 'x86 (32 bit)') : he.architecture === 'arm' ? 'ARM' + (he.bitness === '64' ? '64' : '') : he.architecture) + (he.wow64 ? ' — 32 bit tarayıcı, 64 bit sistem' : '');
+      const brands = (he.fullVersionList || []).filter(b => !/Not.?A.?Brand|Chromium/i.test(b.brand));
+      const pick = brands.find(b => /Edge|Opera|Yandex|Brave|Vivaldi|Samsung/i.test(b.brand)) || brands.find(b => /Chrome/i.test(b.brand));
+      if (pick) browser = pick.brand.replace('Google ', '').replace('Microsoft ', 'Microsoft ') + ' ' + pick.version;
+    }
+    if (!arch) {
+      if (/Win64|x64|WOW64|x86_64|amd64/i.test(ua)) arch = 'x64 (64 bit)';
+      else if (/arm64|aarch64/i.test(ua)) arch = 'ARM64';
+    }
+    if (nav.brave && /Chrome/.test(browser)) browser = browser.replace('Chrome', 'Brave');
+
+    const dpr = window.devicePixelRatio || 1;
+    const sw = screen.width, sh = screen.height;
+    const gpu = gpuInfo();
+    const conn = nav.connection || {};
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || UNKNOWN;
+    const now = new Date();
+
+    let storage = '';
+    try { if (nav.storage && nav.storage.estimate) { const e = await nav.storage.estimate(); if (e.quota) storage = fmtBytes(e.quota); } } catch (e) {}
+    let battery = '';
+    try { if (nav.getBattery) { const b = await nav.getBattery(); if (!(b.level === 1 && b.charging && b.chargingTime === 0)) battery = Math.round(b.level * 100) + '%' + (b.charging ? ' (şarj oluyor)' : ''); } } catch (e) {}
+    let lsOk = false; try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); lsOk = true; } catch (e) {}
+
+    const sections = [
+      { title: 'Sistem', rows: [
+        ['İşletim sistemi', os],
+        ['Mimari', arch || UNKNOWN],
+        ['İşlemci çekirdeği (iş parçacığı)', nav.hardwareConcurrency || UNKNOWN],
+        ['RAM (yaklaşık)', nav.deviceMemory ? '≥ ' + nav.deviceMemory + ' GB' : UNKNOWN, nav.deviceMemory ? 'tarayıcı yuvarlar ve üst sınır koyar' : 'bu tarayıcı göstermiyor'],
+        ['Ekran kartı', gpu.renderer + (gpu.vendor && !gpu.renderer.includes(gpu.vendor) ? ' (' + gpu.vendor + ')' : '')],
+        ['Dokunmatik', nav.maxTouchPoints > 0 ? 'var (' + nav.maxTouchPoints + ' nokta)' : 'yok'],
+        ...(battery ? [['Batarya', battery]] : []),
+      ] },
+      { title: 'Tarayıcı', rows: [
+        ['Tarayıcı', browser],
+        ['Motor', base.engine || UNKNOWN],
+        ['Çerezler', nav.cookieEnabled, 'bool'],
+        ['Yerel depolama', lsOk, 'bool'],
+        ['PDF görüntüleyici', nav.pdfViewerEnabled === undefined ? UNKNOWN : nav.pdfViewerEnabled, nav.pdfViewerEnabled === undefined ? '' : 'bool'],
+        ['Depolama kotası', storage || UNKNOWN],
+        ['User-Agent', ua],
+      ] },
+      { title: 'Ekran', rows: [
+        ['Çözünürlük (mantıksal)', `${sw} × ${sh}`],
+        ['Fiziksel çözünürlük', `${Math.round(sw * dpr)} × ${Math.round(sh * dpr)}`, 'yaklaşık'],
+        ['Ölçek / yakınlaştırma', Math.round(dpr * 100) + '%'],
+        ['Pencere boyutu', `${window.innerWidth} × ${window.innerHeight}`],
+        ['Renk derinliği', screen.colorDepth + ' bit'],
+        ['Yön', (screen.orientation && screen.orientation.type || '').startsWith('portrait') ? 'dikey' : 'yatay'],
+        ['Tema tercihi', matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'açık'],
+      ] },
+      { title: 'Bölge ve dil', rows: [
+        ['Dil', nav.language || UNKNOWN],
+        ['Tercih edilen diller', (nav.languages || []).join(', ') || UNKNOWN],
+        ['Saat dilimi', `${tz} (${tzOffset()})`],
+        ['Yerel saat', now.toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'medium' })],
+      ] },
+      { title: 'Ağ', rows: [
+        ['Bağlantı', nav.onLine ? 'çevrimiçi' : 'çevrimdışı'],
+        ...(conn.effectiveType ? [['Bağlantı kalitesi', conn.effectiveType.toUpperCase() + (conn.downlink ? ` · ~${conn.downlink} Mbps` : '') + (conn.rtt !== undefined ? ` · ~${conn.rtt} ms` : ''), 'tarayıcının tahmini']] : []),
+        ...(conn.saveData ? [['Veri tasarrufu', 'açık']] : []),
+        ['Sayfa adresi', location.protocol === 'https:' ? 'güvenli (HTTPS)' : location.protocol.replace(':', '')],
+      ] },
+    ];
+    const summary = `${os} · ${browser.replace(/^(\S+(?: \S+)?) (\d+)\.[\d.]*$/, '$1 $2')} · ${sw}×${sh} @${Math.round(dpr * 100)}%`;
+    return { sections, summary, when: now };
+  }
+
+  let info = null;
+  function reportText() {
+    if (!info) return '';
+    const L = [];
+    L.push('DESTEK BİLGİSİ');
+    L.push('Tarih: ' + info.when.toLocaleString('tr-TR'));
+    if ($('who').value.trim()) L.push('Kullanıcı: ' + $('who').value.trim());
+    if ($('issue').value.trim()) { L.push(''); L.push('SORUN:'); L.push($('issue').value.trim()); }
+    L.push(''); L.push('ÖZET: ' + info.summary);
+    for (const s of info.sections) {
+      L.push(''); L.push('[' + s.title.toLocaleUpperCase('tr-TR') + ']');
+      for (const [k, v, note] of s.rows) {
+        const val = note === 'bool' ? yesNoTxt(v) : String(v) + (note ? ' (' + note + ')' : '');
+        L.push(k + ': ' + val);
+      }
+    }
+    L.push(''); L.push('— ahmet-arici.github.io/destek-bilgisi.html');
+    return L.join('\n');
+  }
+  function render() {
+    $('summary').textContent = info.summary;
+    $('summarySub').textContent = 'Bilgiler ' + info.when.toLocaleTimeString('tr-TR') + ' itibarıyla okundu.';
+    $('details').innerHTML = info.sections.map(s =>
+      `<div class="sec-title">${esc(s.title)}</div><table class="info">` +
+      s.rows.map(([k, v, note]) => `<tr><td>${esc(k)}</td><td>${note === 'bool' ? yesNo(v) : esc(v) + (note ? ` <span class="dim">(${esc(note)})</span>` : '')}</td></tr>`).join('') +
+      '</table>').join('');
+    $('report').value = reportText();
+  }
+
+  ['who', 'issue'].forEach(id => $(id).addEventListener('input', () => { $('report').value = reportText(); }));
+  try { $('mailTo').value = localStorage.getItem('destekMail') || ''; } catch (e) {}
+  $('mailTo').addEventListener('change', () => { try { localStorage.setItem('destekMail', $('mailTo').value.trim()); } catch (e) {} });
+
+  const copy = () => Site.copy(reportText());
+  $('copyBtn').onclick = copy; $('copyBtn2').onclick = copy;
+  $('mailBtn').onclick = () => {
+    const subj = 'Destek talebi' + ($('who').value.trim() ? ' — ' + $('who').value.trim() : '');
+    let body = reportText();
+    if (body.length > 1800) body = body.replace(/\nUser-Agent: .*\n/, '\n');   // bazı e-posta programları uzun adresleri keser
+    location.href = 'mailto:' + encodeURIComponent($('mailTo').value.trim()) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  };
+  $('dlBtn').onclick = () => {
+    const blob = new Blob(['﻿' + reportText().replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'destek-bilgisi-' + new Date().toISOString().slice(0, 10) + '.txt';
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  async function refresh() { info = await collect(); render(); }
+  refresh();
+  window.addEventListener('resize', () => { clearTimeout(refresh.t); refresh.t = setTimeout(refresh, 300); });
+  window.__destek = { parseUA, reportText: () => reportText(), get info() { return info; } };
+})();
+</script>
+</body>
+</html>

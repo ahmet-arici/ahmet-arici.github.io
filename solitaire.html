@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solitaire (Klondike) — İskambil Falı</title>
+<meta name="description" content="Klasik Klondike solitaire: kartları sürükle veya tıkla, 1 ya da 3 kart çekme, geri alma, otomatik bitirme. Reklamsız, tarayıcıda.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/solitaire.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Solitaire (Klondike) — İskambil Falı">
+<meta property="og:description" content="Klasik Klondike solitaire: kartları sürükle veya tıkla, 1 ya da 3 kart çekme, geri alma, otomatik bitirme. Reklamsız, tarayıcıda.">
+<meta property="og:url" content="https://ahmet-arici.github.io/solitaire.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.sol { --cw: 92px; --ch: calc(var(--cw) * 1.4); --gap: 12px; --down: calc(var(--ch) * .12); --upo: calc(var(--ch) * .27); user-select: none; -webkit-user-select: none; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 1rem; }
+.bar .stats { display: flex; gap: 14px; font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: auto; }
+.bar .stats b { color: var(--text); }
+.bar select { width: auto; padding: 8px 10px; font-size: 13px; }
+.top, .tab { display: grid; grid-template-columns: repeat(7, var(--cw)); gap: var(--gap); justify-content: center; }
+.top { margin-bottom: calc(var(--gap) * 1.6); }
+.pile { position: relative; width: var(--cw); height: var(--ch); border-radius: 8px; border: 2px dashed var(--border); }
+.pile.found::before { content: attr(data-suit); position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--cw) * .42); color: var(--border); font-family: 'Segoe UI Symbol', 'DejaVu Sans', serif; }
+.pile.stock { cursor: pointer; }
+.pile.stock.empty::before { content: '↻'; position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--cw) * .45); color: var(--muted); }
+.tab .pile { height: auto; min-height: var(--ch); border-color: transparent; }
+.tab .pile.empty { border-color: var(--border); height: var(--ch); }
+.pile.drop { border-color: var(--accent) !important; background: var(--accent-dim); }
+.card { position: absolute; left: -2px; width: var(--cw); height: var(--ch); border-radius: 8px; background: #fffdf8; border: 1px solid #c9c2b2; box-shadow: 0 1px 2px rgba(0,0,0,.2); color: #1c1c1c; font-family: 'DejaVu Sans', 'Segoe UI', sans-serif; cursor: grab; touch-action: none; }
+.card.red { color: #c62828; }
+.card .c { position: absolute; top: 4px; left: 6px; font-size: calc(var(--cw) * .2); font-weight: 700; line-height: 1; display: flex; flex-direction: column; align-items: center; }
+.card .c i { font-style: normal; font-size: calc(var(--cw) * .19); font-family: 'Segoe UI Symbol', 'DejaVu Sans', serif; }
+.card .c2 { top: auto; left: auto; bottom: 4px; right: 6px; transform: rotate(180deg); }
+.card .m { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--cw) * .46); font-family: 'Segoe UI Symbol', 'DejaVu Sans', serif; opacity: .9; }
+.card.down { background: repeating-linear-gradient(45deg, #2f6b52 0 6px, #2a5f49 6px 12px); border: 3px solid #f4efe2; cursor: default; }
+.card.down > * { display: none; }
+.card.drag { box-shadow: 0 12px 24px rgba(0,0,0,.35); z-index: 1000 !important; cursor: grabbing; transition: none; }
+.card.glow { box-shadow: 0 0 0 3px var(--accent), 0 0 18px var(--accent); }
+.card.fly { transition: transform .25s ease; }
+.win { text-align: center; padding: 1.4rem; border: 1px solid var(--accent-line); background: var(--accent-dim); border-radius: 12px; margin-bottom: 1rem; }
+.win h2 { color: var(--accent); margin: 0 0 .3rem; }
+@media (max-width: 760px) { .bar .stats { margin-left: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head" style="padding-bottom:1rem">
+    <div class="tag">// oyun</div>
+    <h1>Solitaire</h1>
+  </header>
+
+  <div class="sol" id="sol">
+    <div class="bar">
+      <button class="btn primary sm" id="newBtn">Yeni oyun</button>
+      <button class="btn sm" id="undoBtn">↶ Geri al</button>
+      <button class="btn sm" id="hintBtn">💡 İpucu</button>
+      <button class="btn sm" id="autoBtn" hidden>⚡ Otomatik bitir</button>
+      <select id="draw" aria-label="Kart çekme"><option value="1">1 kart çek</option><option value="3">3 kart çek</option></select>
+      <div class="stats"><span>Süre <b id="time">0:00</b></span><span>Hamle <b id="moves">0</b></span><span>Kazanılan <b id="wins">0</b></span></div>
+    </div>
+    <div id="winBox" class="win" hidden><h2>Tebrikler, kazandın! 🎉</h2><p id="winTxt" style="margin:0 0 .8rem"></p><button class="btn primary" id="again">Tekrar oyna</button></div>
+    <div class="top">
+      <div class="pile stock" id="stock"></div>
+      <div class="pile" id="waste" style="border-color:transparent"></div>
+      <div></div>
+      <div class="pile found" data-pile="f0" data-suit="♠"></div>
+      <div class="pile found" data-pile="f1" data-suit="♥"></div>
+      <div class="pile found" data-pile="f2" data-suit="♦"></div>
+      <div class="pile found" data-pile="f3" data-suit="♣"></div>
+    </div>
+    <div class="tab" id="tab"></div>
+  </div>
+
+  <div class="tips" style="margin-top:2rem">
+    <h3>Nasıl oynanır?</h3>
+    <ul>
+      <li>Amaç: tüm kartları sağ üstteki 4 alana, her türden <strong>As'tan Papaz'a</strong> sırayla dizmek.</li>
+      <li>Alttaki sütunlarda kartları <strong>bir küçük ve ters renk</strong> olacak şekilde dizersin (ör. kırmızı 7 üstüne siyah 6).</li>
+      <li>Boş sütuna sadece <strong>Papaz (K)</strong> konabilir.</li>
+      <li>Kartı <strong>sürükleyebilir</strong> ya da <strong>tıklayabilirsin</strong>: tıklayınca gidebileceği en uygun yere kendisi gider.</li>
+      <li>Sol üstteki desteye tıklayınca kart çekilir. Deste bitince ↻ ile baştan dolaşırsın.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const red = c => c.s === 1 || c.s === 2;
+  const LS = 'solitaire', LSW = 'solitaireWins';
+  let S, undo = [], timer = null, dragging = null;
+
+  // ---- Durum ----
+  function deal() {
+    const deck = [];
+    for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) deck.push({ s, r, up: false });
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    const tab = [];
+    for (let c = 0; c < 7; c++) { tab.push(deck.splice(0, c + 1)); tab[c][c].up = true; }
+    return { stock: deck, waste: [], found: [[], [], [], []], tab, moves: 0, time: 0, draw: +$('draw').value, won: false, started: false };
+  }
+  const snap = () => JSON.stringify(S);
+  function commit(prev) { undo.push(prev); if (undo.length > 300) undo.shift(); S.moves++; S.started = true; afterMove(); }
+
+  // ---- Kurallar ----
+  const top = a => a[a.length - 1];
+  const canFound = (card, f) => { const t = top(S.found[f]); return card.s === f && (t ? t.r === card.r - 1 : card.r === 1); };
+  const canTab = (card, c) => { const t = top(S.tab[c]); return t ? (t.up && red(t) !== red(card) && t.r === card.r + 1) : card.r === 13; };
+  // Kaynaktan taşınacak kartlar: {from:'w'|'f0'..|'t3', idx}
+  function cardsAt(src) {
+    if (src.from === 'w') return S.waste.length ? [top(S.waste)] : [];
+    if (src.from[0] === 'f') { const f = S.found[+src.from[1]]; return f.length ? [top(f)] : []; }
+    const col = S.tab[+src.from[1]]; return col.slice(src.idx);
+  }
+  function removeFrom(src, n) {
+    if (src.from === 'w') S.waste.pop();
+    else if (src.from[0] === 'f') S.found[+src.from[1]].pop();
+    else { const col = S.tab[+src.from[1]]; col.splice(col.length - n, n); if (col.length && !top(col).up) top(col).up = true; }
+  }
+  function legalTo(src, dest) {
+    const cards = cardsAt(src); if (!cards.length || !cards[0].up) return false;
+    if (dest === src.from) return false;
+    if (dest[0] === 'f') return cards.length === 1 && canFound(cards[0], +dest[1]);
+    return canTab(cards[0], +dest[1]);
+  }
+  function move(src, dest) {
+    if (!legalTo(src, dest)) return false;
+    const prev = snap(), cards = cardsAt(src).slice();
+    removeFrom(src, cards.length);
+    if (dest[0] === 'f') S.found[+dest[1]].push(cards[0]); else S.tab[+dest[1]].push(...cards);
+    commit(prev); return true;
+  }
+  function bestDest(src) {
+    const cards = cardsAt(src); if (!cards.length) return null;
+    if (cards.length === 1 && src.from[0] !== 'f') { const f = cards[0].s; if (canFound(cards[0], f)) return 'f' + f; }
+    // önce dolu sütun, sonra boş sütun (Papaz'ı boşa taşımak zaten sütunun en altındaysa anlamsız)
+    const fromCol = src.from[0] === 't' ? +src.from[1] : -1;
+    for (const wantEmpty of [false, true]) for (let c = 0; c < 7; c++) {
+      if (c === fromCol || (!S.tab[c].length) !== wantEmpty) continue;
+      if (wantEmpty && fromCol >= 0 && src.idx === 0) continue;
+      if (canTab(cards[0], c)) return 't' + c;
+    }
+    return null;
+  }
+  function drawStock() {
+    const prev = snap();
+    if (!S.stock.length) {
+      if (!S.waste.length) return;
+      S.stock = S.waste.reverse().map(c => (c.up = false, c)); S.waste = [];
+    } else {
+      for (let i = 0; i < S.draw && S.stock.length; i++) { const c = S.stock.pop(); c.up = true; S.waste.push(c); }
+    }
+    commit(prev);
+  }
+  const allUp = () => !S.stock.length && !S.waste.length && S.tab.every(col => col.every(c => c.up));
+  function findHint() {
+    // 1) temel alana gidebilen  2) kapalı kart açan veya sütun boşaltan tablo hamlesi  3) atık kartı  4) desteden çek
+    const srcs = [];
+    S.tab.forEach((col, c) => col.forEach((card, i) => { if (card.up) srcs.push({ from: 't' + c, idx: i }); }));
+    if (S.waste.length) srcs.push({ from: 'w' });
+    for (const s of srcs) { const cards = cardsAt(s); if (cards.length === 1 && canFound(cards[0], cards[0].s)) return { src: s, dest: 'f' + cards[0].s }; }
+    for (const s of srcs) {
+      if (s.from === 'w') continue;
+      const col = S.tab[+s.from[1]];
+      const reveals = s.idx > 0 && !col[s.idx - 1].up;
+      if (!reveals && s.idx > 0) continue;    // açık karttan açık karta gereksiz taşıma
+      if (s.idx === 0 && col[0].r === 13) continue;   // zaten en altta olan Papaz
+      for (let c = 0; c < 7; c++) if (c !== +s.from[1] && canTab(col[s.idx], c)) return { src: s, dest: 't' + c };
+    }
+    if (S.waste.length) { const d = bestDest({ from: 'w' }); if (d) return { src: { from: 'w' }, dest: d }; }
+    if (S.stock.length || S.waste.length) return { stock: true };
+    return null;
+  }
+
+  // ---- Çizim ----
+  function cardEl(card) {
+    const d = document.createElement('div');
+    d.className = 'card' + (card.up ? '' : ' down') + (red(card) ? ' red' : '');
+    const r = RANKS[card.r], s = SUITS[card.s];
+    d.innerHTML = `<span class="c">${r}<i>${s}</i></span><span class="m">${s}</span><span class="c c2">${r}<i>${s}</i></span>`;
+    d.setAttribute('aria-label', card.up ? r + ' ' + s : 'kapalı kart');
+    return d;
+  }
+  function sizes() {
+    const w = $('sol').clientWidth;
+    const cw = Math.max(40, Math.min(100, Math.floor((w - 6 * 12) / 7)));
+    $('sol').style.setProperty('--cw', cw + 'px');
+    $('sol').style.setProperty('--gap', (cw < 60 ? 5 : 12) + 'px');
+    if (cw < 60) $('sol').style.setProperty('--cw', Math.floor((w - 6 * 5) / 7) + 'px');
+  }
+  function render() {
+    const stock = $('stock'); stock.innerHTML = ''; stock.classList.toggle('empty', !S.stock.length);
+    if (S.stock.length) { const c = cardEl(S.stock[0]); c.style.top = '-2px'; stock.appendChild(c); }
+    const waste = $('waste'); waste.innerHTML = '';
+    const show = S.waste.slice(-(S.draw === 3 ? 3 : 1));
+    show.forEach((card, k) => {
+      const el = cardEl(card); el.style.top = '-2px'; el.style.left = `calc(${k} * var(--cw) * .22 - 2px)`;
+      if (k === show.length - 1) { el.dataset.src = 'w'; }
+      else el.style.pointerEvents = 'none';
+      waste.appendChild(el);
+    });
+    document.querySelectorAll('.found').forEach((p, f) => {
+      p.innerHTML = '';
+      const col = S.found[f];
+      if (col.length > 1) { const u = cardEl(top(col.slice(0, -1))); u.style.top = '-2px'; p.appendChild(u); }
+      if (col.length) { const el = cardEl(top(col)); el.style.top = '-2px'; el.dataset.src = 'f' + f; p.appendChild(el); }
+    });
+    const tab = $('tab'); tab.innerHTML = '';
+    S.tab.forEach((col, c) => {
+      const p = document.createElement('div'); p.className = 'pile' + (col.length ? '' : ' empty'); p.dataset.pile = 't' + c;
+      let y = 0;
+      col.forEach((card, i) => {
+        const el = cardEl(card); el.style.top = `calc(${y})`; el.style.zIndex = i + 1;
+        if (card.up) { el.dataset.src = 't' + c; el.dataset.idx = i; }
+        p.appendChild(el);
+        y = (y ? y + ' + ' : '') + (card.up ? 'var(--upo)' : 'var(--down)');
+      });
+      p.style.height = `calc(${y || '0px'} + var(--ch))`;
+      tab.appendChild(p);
+    });
+    $('moves').textContent = S.moves;
+    $('undoBtn').disabled = !undo.length;
+    $('autoBtn').hidden = !(allUp() && !S.won);
+    $('winBox').hidden = !S.won;
+    $('wins').textContent = +(localStorage.getItem(LSW) || 0);
+    showTime();
+  }
+  function showTime() { const t = S.time; $('time').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  function afterMove() {
+    if (!S.won && S.found.every(f => f.length === 13)) {
+      S.won = true;
+      try { localStorage.setItem(LSW, +(localStorage.getItem(LSW) || 0) + 1); } catch (e) {}
+      $('winTxt').textContent = `${S.moves} hamlede, ${$('time').textContent} sürede bitirdin.`;
+    }
+    render(); save();
+  }
+  function save() { try { localStorage.setItem(LS, snap()); } catch (e) {} }
+  function tick() { if (S.started && !S.won && !document.hidden) { S.time++; showTime(); if (S.time % 5 === 0) save(); } }
+
+  // ---- Sürükle bırak + tıklama ----
+  const sol = $('sol');
+  sol.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const el = e.target.closest('.card[data-src]');
+    if (!el) return;
+    const src = { from: el.dataset.src, idx: el.dataset.idx !== undefined ? +el.dataset.idx : 0 };
+    let els = [el];
+    if (src.from[0] === 't') els = [...el.parentElement.querySelectorAll('.card[data-src]')].filter(x => +x.dataset.idx >= src.idx);
+    dragging = { src, els, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+  sol.addEventListener('pointermove', e => {
+    if (!dragging || e.pointerId !== dragging.pid) return;
+    const dx = e.clientX - dragging.x0, dy = e.clientY - dragging.y0;
+    if (!dragging.moved && Math.hypot(dx, dy) < 6) return;
+    dragging.moved = true;
+    dragging.els.forEach(el => { el.classList.add('drag'); el.style.transform = `translate(${dx}px, ${dy}px)`; });
+    const dest = targetAt(dragging.els[0], dragging.src);
+    document.querySelectorAll('.pile.drop').forEach(p => p.classList.remove('drop'));
+    if (dest) document.querySelector(`[data-pile="${dest}"]`).classList.add('drop');
+  });
+  const endDrag = e => {
+    if (!dragging || e.pointerId !== dragging.pid) return;
+    const d = dragging; dragging = null;
+    document.querySelectorAll('.pile.drop').forEach(p => p.classList.remove('drop'));
+    if (!d.moved) { const dest = bestDest(d.src); if (dest) move(d.src, dest); else shake(d.els); return; }
+    const dest = e.type === 'pointerup' ? targetAt(d.els[0], d.src) : null;
+    if (!(dest && move(d.src, dest))) d.els.forEach(el => { el.classList.remove('drag'); el.classList.add('fly'); el.style.transform = ''; setTimeout(() => el.classList.remove('fly'), 260); });
+  };
+  sol.addEventListener('pointerup', endDrag);
+  sol.addEventListener('pointercancel', endDrag);
+  function targetAt(el, src) {
+    const r = el.getBoundingClientRect();
+    let best = null, area = 0;
+    document.querySelectorAll('[data-pile]').forEach(p => {
+      const id = p.dataset.pile;
+      if (!legalTo(src, id)) return;
+      const q = p.getBoundingClientRect();
+      const ix = Math.max(0, Math.min(r.right, q.right) - Math.max(r.left, q.left));
+      const iy = Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top));
+      if (ix * iy > area) { area = ix * iy; best = id; }
+    });
+    return best;
+  }
+  function shake(els) { els.forEach(el => el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 220 })); }
+
+  $('stock').addEventListener('click', drawStock);
+  $('newBtn').onclick = $('again').onclick = () => { S = deal(); undo = []; render(); save(); };
+  $('undoBtn').onclick = () => { if (!undo.length) return; const keep = { time: S.time }; S = JSON.parse(undo.pop()); S.time = keep.time; S.moves++; render(); save(); };
+  $('draw').onchange = () => { S = deal(); undo = []; render(); save(); };
+  $('hintBtn').onclick = () => {
+    const h = findHint();
+    document.querySelectorAll('.glow').forEach(x => x.classList.remove('glow'));
+    if (!h) return Site.toast('Hamle kalmadı. Yeni oyun başlatabilirsin.');
+    let el;
+    if (h.stock) el = $('stock').querySelector('.card') || $('stock');
+    else el = h.src.from === 'w' ? $('waste').querySelector('[data-src="w"]') : document.querySelector(`.card[data-src="${h.src.from}"][data-idx="${h.src.idx}"]`);
+    if (!el) return;
+    el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1400);
+  };
+  $('autoBtn').onclick = function auto() {
+    if (S.won) return;
+    for (let c = 0; c < 7; c++) {
+      const t = top(S.tab[c]);
+      if (t && canFound(t, t.s)) { move({ from: 't' + c, idx: S.tab[c].length - 1 }, 'f' + t.s); return setTimeout(auto, 70); }
+    }
+  };
+  addEventListener('resize', sizes);
+
+  // ---- Başlat ----
+  try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { S = null; }
+  if (S && S.tab && !S.won) $('draw').value = S.draw; else S = deal();
+  sizes(); render();
+  timer = setInterval(tick, 1000);
+
+  window.__sol = { get S() { return S; }, set S(v) { S = v; render(); }, move, bestDest, findHint, drawStock, render, canTab, canFound };
+})();
+</script>
+</body>
+</html>

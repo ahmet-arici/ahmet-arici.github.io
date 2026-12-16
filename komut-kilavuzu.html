@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Komut Kılavuzu — Windows, PowerShell, Linux ve macOS Komutları</title>
+<meta name="description" content="IT destek için aranabilir komut listesi: ipconfig, netsh, sfc, DISM, robocopy, gpupdate, PowerShell ve Linux komutları. Açıklama, örnek ve tek tıkla kopyalama.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/komut-kilavuzu.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Komut Kılavuzu — Windows, PowerShell, Linux ve macOS Komutları">
+<meta property="og:description" content="IT destek için aranabilir komut listesi: ipconfig, netsh, sfc, DISM, robocopy, gpupdate, PowerShell ve Linux komutları. Açıklama, örnek ve tek tıkla kopyalama.">
+<meta property="og:url" content="https://ahmet-arici.github.io/komut-kilavuzu.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: .8rem; }
+.toolbar .search { position: relative; flex: 1 1 260px; }
+.toolbar .search input { padding-left: 36px; font-family: var(--sans); }
+.toolbar .search::before { content: '⌕'; position: absolute; left: 12px; top: 50%; transform: translateY(-52%); color: var(--muted); font-size: 18px; pointer-events: none; }
+.filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.2rem; }
+.count { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: .6rem; }
+.cat-title { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 .6rem; display: flex; justify-content: space-between; }
+.cmd { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: start; }
+.cmd:hover { border-color: var(--border-hover); }
+.cmd-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.cmd code.c { font-size: 13.5px; color: var(--accent); background: var(--surface); padding: 4px 8px; border-radius: 6px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.os { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+.os.cmd-os { color: var(--blue); border-color: rgba(124,199,255,.35); }
+.os.ps { color: #a78bfa; border-color: rgba(167,139,250,.35); }
+.os.linux { color: var(--orange); border-color: rgba(240,165,0,.35); }
+.os.mac { color: var(--green); border-color: rgba(78,204,163,.35); }
+.adm { font-family: var(--mono); font-size: 10px; color: var(--red); border: 1px solid rgba(255,107,107,.35); padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+[data-theme="light"] .os.ps { color: #6d28d9; }
+.desc { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.desc b { color: var(--text); font-weight: 500; }
+.desc code { font-size: 12px; }
+.cmd .btn { padding: 6px 10px; font-size: 11px; }
+mark { background: var(--accent-dim); color: inherit; border-radius: 2px; }
+.empty { text-align: center; color: var(--muted); padding: 2.5rem 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>Komut <span>Kılavuzu</span></h1>
+    <p class="sub">IT destekte en çok kullanılan Windows (CMD ve PowerShell), Linux ve macOS komutları. Ara, filtrele, tek tıkla kopyala.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="search"><input type="text" id="q" placeholder="Ara: ip, dns, disk, kullanıcı, yazıcı…" autocomplete="off" aria-label="Komutlarda ara"></div>
+  </div>
+  <div class="filters">
+    <div class="chips" id="osChips">
+      <button class="chip active" data-os="all">Tümü</button>
+      <button class="chip" data-os="cmd">Windows CMD</button>
+      <button class="chip" data-os="ps">PowerShell</button>
+      <button class="chip" data-os="linux">Linux</button>
+      <button class="chip" data-os="mac">macOS</button>
+    </div>
+    <div class="chips" id="catChips"></div>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+
+  <div class="panel tips" style="margin-top:1.5rem">
+    <h2>Bilmen gerekenler</h2>
+    <ul>
+      <li><span class="adm">yönetici</span> etiketli komutlar Windows'ta <b>Yönetici olarak çalıştırılan</b> Komut İstemi / PowerShell, Linux'ta <code>sudo</code> ister. Windows'ta: Başlat → "cmd" yaz → sağ tık → Yönetici olarak çalıştır.</li>
+      <li><code>&lt;hedef&gt;</code>, <code>&lt;kullanıcı&gt;</code> gibi açılı parantezli yerleri kendi değerinle değiştir (parantezleri de sil).</li>
+      <li>PowerShell komutları <b>Windows PowerShell 5.1</b> ve <b>PowerShell 7</b> ile çalışır. CMD komutlarının çoğu PowerShell'de de çalışır.</li>
+      <li>Silme, biçimlendirme ve <code>reset</code> içeren komutları çalıştırmadan önce iki kez kontrol et.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  // [işletim sistemi, kategori, komut, açıklama, yönetici gerekir mi]
+  // os: cmd | ps | linux | mac   —   açıklamada `kod` → <code>, **kalın** → <b>
+  const D = [
+    // ---------------- Ağ ----------------
+    ['cmd', 'Ağ', 'ipconfig /all', 'Tüm ağ kartlarının IP, MAC (fiziksel adres), ağ geçidi, DNS ve DHCP bilgilerini gösterir.'],
+    ['cmd', 'Ağ', 'ipconfig /release && ipconfig /renew', 'DHCP\'den aldığın IP adresini bırakır ve yenisini ister. "IP alamıyor" sorunlarında ilk adım.'],
+    ['cmd', 'Ağ', 'ipconfig /flushdns', 'DNS önbelleğini temizler. Site taşındıktan sonra eski adrese gitme sorununu çözer.'],
+    ['cmd', 'Ağ', 'ipconfig /displaydns', 'DNS önbelleğindeki kayıtları listeler.'],
+    ['cmd', 'Ağ', 'ping -n 10 <hedef>', 'Hedefe 10 paket gönderir; kayıp ve gecikmeyi gösterir. Sürekli ping için `-t` (durdurmak: Ctrl+C).'],
+    ['cmd', 'Ağ', 'tracert <hedef>', 'Hedefe giden yolu (atlamaları) gösterir. Bağlantının nerede koptuğunu bulmak için.'],
+    ['cmd', 'Ağ', 'pathping <hedef>', 'tracert + ping karışımı: her atlamadaki paket kaybını ölçer. Birkaç dakika sürer.'],
+    ['cmd', 'Ağ', 'nslookup <alan-adı> 8.8.8.8', 'Alan adını belirtilen DNS sunucusuna sorar. Sunucuyu yazmazsan bilgisayarın DNS\'i kullanılır. MX için: `nslookup -type=mx <alan-adı>`'],
+    ['cmd', 'Ağ', 'netstat -ano', 'Açık bağlantıları ve dinlenen portları, işlem numarasıyla (PID) gösterir. PID\'i Görev Yöneticisi\'nde ara.'],
+    ['cmd', 'Ağ', 'netstat -ano | findstr :<port>', 'Belirli bir portu hangi işlemin kullandığını bulur. Örnek: `findstr :3389`'],
+    ['cmd', 'Ağ', 'arp -a', 'Yerel ağda konuştuğun cihazların IP → MAC tablosu.'],
+    ['cmd', 'Ağ', 'route print', 'Yönlendirme tablosunu gösterir. VPN sonrası trafik yanlış yere gidiyorsa bak.'],
+    ['cmd', 'Ağ', 'getmac /v', 'Ağ kartlarının MAC adreslerini adlarıyla listeler.'],
+    ['cmd', 'Ağ', 'netsh wlan show profiles', 'Bilgisayarda kayıtlı Wi-Fi ağlarını listeler.'],
+    ['cmd', 'Ağ', 'netsh wlan show profile name="<ağ-adı>" key=clear', 'Kayıtlı Wi-Fi ağının şifresini gösterir ("Anahtar İçeriği" satırı).', 1],
+    ['cmd', 'Ağ', 'netsh wlan show interfaces', 'Bağlı Wi-Fi ağı, sinyal gücü (%), kanal ve bağlantı hızı.'],
+    ['cmd', 'Ağ', 'netsh wlan show wlanreport', 'Son 3 günün Wi-Fi kopma raporunu HTML olarak oluşturur (C:\\ProgramData\\Microsoft\\Windows\\WlanReport).', 1],
+    ['cmd', 'Ağ', 'netsh winsock reset', 'Winsock kataloğunu sıfırlar. "İnternet var ama tarayıcı açmıyor" durumlarında. Yeniden başlatma gerekir.', 1],
+    ['cmd', 'Ağ', 'netsh int ip reset', 'TCP/IP ayarlarını varsayılana döndürür. Yeniden başlatma gerekir.', 1],
+    ['cmd', 'Ağ', 'netsh advfirewall set allprofiles state off', 'Windows Güvenlik Duvarı\'nı tüm profillerde kapatır (test için). Açmak için `state on`. Kapalı bırakma!', 1],
+    ['ps', 'Ağ', 'Test-NetConnection <hedef> -Port 443', 'Belirli bir porta TCP bağlantısı açılabiliyor mu test eder (TcpTestSucceeded: True/False). Telnet\'e gerek kalmaz.'],
+    ['ps', 'Ağ', 'Get-NetIPConfiguration', 'Ağ kartı, IP, ağ geçidi ve DNS özetini düzenli gösterir.'],
+    ['ps', 'Ağ', 'Resolve-DnsName <alan-adı> -Type MX', 'DNS sorgusu. Tür: A, AAAA, MX, TXT, CNAME, NS, SRV.'],
+    ['ps', 'Ağ', 'Get-NetAdapter | Restart-NetAdapter', 'Tüm ağ kartlarını kapatıp açar (bağlantı kısa süre kopar).', 1],
+    ['ps', 'Ağ', 'Get-NetTCPConnection -State Listen | Sort LocalPort', 'Dinlenen tüm TCP portlarını ve sahibi olan işlemi (OwningProcess) listeler.'],
+    ['linux', 'Ağ', 'ip a', 'Ağ arayüzleri ve IP adresleri (eski komut: `ifconfig`).'],
+    ['linux', 'Ağ', 'ip r', 'Yönlendirme tablosu ve varsayılan ağ geçidi.'],
+    ['linux', 'Ağ', 'ss -tulpn', 'Dinlenen TCP/UDP portları ve hangi programın açtığı (netstat\'ın yenisi).', 1],
+    ['linux', 'Ağ', 'dig <alan-adı> MX +short', 'DNS sorgusu. Belirli sunucuya sormak için: `dig @1.1.1.1 <alan-adı>`'],
+    ['linux', 'Ağ', 'curl -I https://<site>', 'Sitenin HTTP başlıklarını getirir: durum kodu, yönlendirme, sunucu.'],
+    ['linux', 'Ağ', 'mtr <hedef>', 'Canlı traceroute + ping; her atlamadaki kaybı gösterir. Kurulu değilse: `sudo apt install mtr`'],
+    ['linux', 'Ağ', 'nmcli device wifi list', 'Çevredeki Wi-Fi ağlarını sinyal gücüyle listeler (NetworkManager).'],
+    ['mac', 'Ağ', 'networksetup -listallhardwareports', 'Ağ arayüzlerini (Wi-Fi, Ethernet) ve MAC adreslerini listeler.'],
+    ['mac', 'Ağ', 'sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder', 'macOS DNS önbelleğini temizler.', 1],
+    ['mac', 'Ağ', 'ipconfig getifaddr en0', 'Wi-Fi (genelde en0) IP adresini gösterir.'],
+
+    // ---------------- Sistem bilgisi ----------------
+    ['cmd', 'Sistem bilgisi', 'systeminfo', 'Windows sürümü, kurulum tarihi, son açılış, RAM, yüklü güncellemeler, etki alanı.'],
+    ['cmd', 'Sistem bilgisi', 'winver', 'Windows sürüm ve derleme numarasını pencerede gösterir (ör. 23H2).'],
+    ['cmd', 'Sistem bilgisi', 'hostname', 'Bilgisayar adını yazar.'],
+    ['cmd', 'Sistem bilgisi', 'whoami /all', 'Oturumdaki kullanıcı, SID, üye olduğu gruplar ve yetkiler.'],
+    ['cmd', 'Sistem bilgisi', 'msinfo32', 'Sistem Bilgisi penceresi: anakart, BIOS, sürücüler, IRQ… Dışa aktarılabilir.'],
+    ['cmd', 'Sistem bilgisi', 'wmic bios get serialnumber', 'Seri numarası (servis etiketi). Yeni Windows\'ta wmic kaldırılıyor; PowerShell karşılığı aşağıda.'],
+    ['ps', 'Sistem bilgisi', 'Get-CimInstance Win32_BIOS | Select SerialNumber, SMBIOSBIOSVersion', 'Seri numarası ve BIOS sürümü (wmic\'in yerini alır).'],
+    ['ps', 'Sistem bilgisi', 'Get-ComputerInfo | Select OsName, OsDisplayVersion, OsBuildNumber, CsModel, CsTotalPhysicalMemory', 'İşletim sistemi sürümü, model ve RAM özeti.'],
+    ['ps', 'Sistem bilgisi', 'Get-CimInstance Win32_PhysicalMemory | Select Manufacturer, Capacity, Speed, DeviceLocator', 'Takılı RAM modülleri: üretici, boyut (bayt), hız ve slot.'],
+    ['ps', 'Sistem bilgisi', '(Get-CimInstance Win32_OperatingSystem).LastBootUpTime', 'Bilgisayarın en son ne zaman açıldığını gösterir. "Yeniden başlattım" iddiasını kontrol etmek için 🙂'],
+    ['ps', 'Sistem bilgisi', 'Get-HotFix | Sort InstalledOn -Desc | Select -First 10', 'Son yüklenen 10 Windows güncellemesi (KB numarası, tarih).'],
+    ['ps', 'Sistem bilgisi', 'Get-Package | Sort Name | Select Name, Version', 'Yüklü programların listesi (Programlar ve Özellikler\'e benzer).'],
+    ['cmd', 'Sistem bilgisi', 'powercfg /batteryreport', 'Batarya sağlık raporu (tasarım kapasitesi / tam şarj kapasitesi). battery-report.html oluşturur.'],
+    ['cmd', 'Sistem bilgisi', 'powercfg /energy', 'Enerji verimliliği sorunlarını 60 saniye izler, HTML rapor üretir.', 1],
+    ['linux', 'Sistem bilgisi', 'uname -a', 'Çekirdek sürümü ve mimari.'],
+    ['linux', 'Sistem bilgisi', 'cat /etc/os-release', 'Dağıtım adı ve sürümü (Ubuntu 22.04 vb.).'],
+    ['linux', 'Sistem bilgisi', 'lscpu', 'İşlemci modeli, çekirdek ve iş parçacığı sayısı.'],
+    ['linux', 'Sistem bilgisi', 'free -h', 'RAM ve swap kullanımı (okunabilir birimlerle).'],
+    ['linux', 'Sistem bilgisi', 'sudo dmidecode -s system-serial-number', 'Seri numarası.', 1],
+    ['linux', 'Sistem bilgisi', 'uptime', 'Ne kadar süredir açık ve sistem yükü (load average).'],
+    ['mac', 'Sistem bilgisi', 'sw_vers', 'macOS sürümü ve derleme numarası.'],
+    ['mac', 'Sistem bilgisi', 'system_profiler SPHardwareDataType', 'Model, işlemci, RAM ve seri numarası.'],
+
+    // ---------------- Disk ve dosya ----------------
+    ['cmd', 'Disk ve dosya', 'chkdsk C: /f', 'C: sürücüsündeki dosya sistemi hatalarını onarır. Sistem diskinde bir sonraki açılışta çalışır. Bozuk sektör taraması için `/r` (çok uzun sürer).', 1],
+    ['cmd', 'Disk ve dosya', 'robocopy <kaynak> <hedef> /E /Z /R:2 /W:5 /MT:16 /LOG:kopya.log', 'Klasörü alt klasörleriyle, kopma olursa kaldığı yerden devam ederek çok iş parçacıklı kopyalar ve log tutar.'],
+    ['cmd', 'Disk ve dosya', 'robocopy <kaynak> <hedef> /MIR', 'Hedefi kaynağın birebir kopyası yapar. **Dikkat:** kaynakta olmayan dosyaları hedeften SİLER.'],
+    ['cmd', 'Disk ve dosya', 'cleanmgr /sageset:1 & cleanmgr /sagerun:1', 'Disk Temizleme: önce neyin silineceğini seç, sonra aynı ayarla çalıştır.'],
+    ['cmd', 'Disk ve dosya', 'dir /s /a <klasör> | find "File(s)"', 'Klasördeki dosya sayısı ve toplam boyut (Türkçe Windows\'ta "Dosya" yaz).'],
+    ['cmd', 'Disk ve dosya', 'takeown /f <klasör> /r /d y && icacls <klasör> /grant Administrators:F /t', 'Erişim reddedilen klasörün sahipliğini alır ve Yöneticilere tam yetki verir.', 1],
+    ['cmd', 'Disk ve dosya', 'icacls <klasör>', 'Klasörün NTFS izinlerini listeler. Yedeklemek için: `icacls <klasör> /save izin.txt /t`'],
+    ['cmd', 'Disk ve dosya', 'net use Z: \\\\<sunucu>\\<paylaşım> /persistent:yes', 'Ağ paylaşımını Z: sürücüsü olarak bağlar. Kaldırmak: `net use Z: /delete`'],
+    ['cmd', 'Disk ve dosya', 'manage-bde -status', 'BitLocker durumu: hangi sürücü şifreli, yüzde kaç, koruma açık mı.', 1],
+    ['cmd', 'Disk ve dosya', 'manage-bde -protectors -get C:', 'C: için BitLocker kurtarma anahtarı (Sayısal Parola) ve kimliği.', 1],
+    ['ps', 'Disk ve dosya', 'Get-Volume', 'Sürücülerin boyutu, boş alanı ve dosya sistemi.'],
+    ['ps', 'Disk ve dosya', 'Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus, Size', 'Fiziksel diskler: SSD/HDD, sağlık durumu.'],
+    ['ps', 'Disk ve dosya', 'Get-ChildItem C:\\ -Recurse -File -ErrorAction SilentlyContinue | Sort Length -Desc | Select -First 20 FullName, @{n="MB";e={[math]::Round($_.Length/1MB)}}', 'C: sürücüsündeki en büyük 20 dosya. Disk doldu şikayetlerinde. Biraz sürer.'],
+    ['linux', 'Disk ve dosya', 'df -h', 'Disklerin doluluk durumu.'],
+    ['linux', 'Disk ve dosya', 'du -sh * | sort -h', 'Bulunduğun klasördeki alt klasörlerin boyutu, küçükten büyüğe.'],
+    ['linux', 'Disk ve dosya', 'lsblk -f', 'Diskler, bölümler, dosya sistemleri ve bağlama noktaları.'],
+    ['linux', 'Disk ve dosya', 'sudo smartctl -a /dev/sda', 'Diskin SMART sağlık bilgisi (smartmontools paketi).', 1],
+    ['linux', 'Disk ve dosya', 'rsync -avh --progress <kaynak>/ <hedef>/', 'Klasörü kopyalar/eşitler; tekrar çalıştırınca sadece değişenleri aktarır.'],
+    ['linux', 'Disk ve dosya', 'find / -type f -size +1G 2>/dev/null', '1 GB\'dan büyük dosyaları bulur.'],
+
+    // ---------------- Onarım ----------------
+    ['cmd', 'Onarım', 'sfc /scannow', 'Bozuk Windows sistem dosyalarını tarar ve onarır. 10-20 dakika sürer.', 1],
+    ['cmd', 'Onarım', 'DISM /Online /Cleanup-Image /RestoreHealth', 'Windows bileşen deposunu Windows Update\'ten onarır. sfc düzeltemezse önce bunu, sonra tekrar sfc çalıştır.', 1],
+    ['cmd', 'Onarım', 'DISM /Online /Cleanup-Image /StartComponentCleanup', 'Eski güncelleme dosyalarını temizleyerek WinSxS klasörünü küçültür.', 1],
+    ['cmd', 'Onarım', 'shutdown /r /o /t 0', 'Gelişmiş başlangıç seçenekleriyle yeniden başlatır (Güvenli Mod, Sistem Geri Yükleme, BIOS).'],
+    ['cmd', 'Onarım', 'shutdown /r /t 0', 'Hemen yeniden başlatır. Hızlı Başlatma (Fast Startup) açıkken "Kapat" tam kapatmaz; yeniden başlat tam başlatır.'],
+    ['cmd', 'Onarım', 'bcdedit /set {current} safeboot minimal', 'Bir sonraki açılışta Güvenli Mod\'a girer. Normale dönmek: `bcdedit /deletevalue {current} safeboot`', 1],
+    ['cmd', 'Onarım', 'mdsched', 'Windows Bellek Tanılama: yeniden başlatıp RAM\'i test eder.'],
+    ['cmd', 'Onarım', 'rstrui', 'Sistem Geri Yükleme sihirbazını açar.'],
+    ['cmd', 'Onarım', 'verifier', 'Sürücü Doğrulayıcı: mavi ekrana sebep olan sürücüyü bulmak için. Dikkatli kullan, ileri seviye.', 1],
+    ['ps', 'Onarım', 'Get-WinEvent -LogName System -MaxEvents 50 | Where Level -le 2', 'Sistem günlüğündeki son kritik/hata kayıtları (Olay Görüntüleyici\'yi açmadan).'],
+    ['ps', 'Onarım', 'Get-WinEvent -FilterHashtable @{LogName="System"; Id=41,1074,6008} -MaxEvents 20', 'Beklenmedik kapanmalar (41, 6008) ve kimin kapattığı (1074).'],
+
+    // ---------------- Kullanıcı ve yetki ----------------
+    ['cmd', 'Kullanıcı ve yetki', 'net user', 'Bilgisayardaki yerel kullanıcıları listeler.'],
+    ['cmd', 'Kullanıcı ve yetki', 'net user <kullanıcı> <yeni-şifre>', 'Yerel kullanıcının şifresini değiştirir. Şifreyi yazmadan `*` koyarsan gizli sorar.', 1],
+    ['cmd', 'Kullanıcı ve yetki', 'net user <kullanıcı> /domain', 'Etki alanı kullanıcısının bilgisi: hesap kilitli mi, şifre ne zaman değişmiş/bitecek, gruplar.'],
+    ['cmd', 'Kullanıcı ve yetki', 'net localgroup Administrators <kullanıcı> /add', 'Kullanıcıyı yerel yöneticiler grubuna ekler. Türkçe Windows\'ta grup adı "Administrators" veya "Yöneticiler".', 1],
+    ['cmd', 'Kullanıcı ve yetki', 'runas /user:<etki-alanı>\\<kullanıcı> cmd', 'Başka bir kullanıcı olarak komut istemi açar.'],
+    ['cmd', 'Kullanıcı ve yetki', 'klist purge', 'Kerberos biletlerini temizler; grup üyeliği değişikliği oturumu kapatmadan bazı durumlarda böyle yansır.'],
+    ['ps', 'Kullanıcı ve yetki', 'Get-ADUser <kullanıcı> -Properties LockedOut, PasswordLastSet, PasswordExpired, LastLogonDate', 'AD kullanıcı durumu (RSAT / ActiveDirectory modülü gerekir).'],
+    ['ps', 'Kullanıcı ve yetki', 'Unlock-ADAccount <kullanıcı>', 'Kilitlenmiş AD hesabını açar (RSAT gerekir, yetkili hesap).', 1],
+    ['ps', 'Kullanıcı ve yetki', 'Get-LocalGroupMember Administrators', 'Yerel yönetici grubunun üyeleri.'],
+    ['linux', 'Kullanıcı ve yetki', 'sudo passwd <kullanıcı>', 'Kullanıcının şifresini değiştirir.', 1],
+    ['linux', 'Kullanıcı ve yetki', 'sudo usermod -aG <grup> <kullanıcı>', 'Kullanıcıyı gruba ekler (ör. sudo, docker). Etkisi için oturum kapatılıp açılmalı.', 1],
+    ['linux', 'Kullanıcı ve yetki', 'chmod 640 <dosya> && chown <kullanıcı>:<grup> <dosya>', 'Dosya izni ve sahibi. 640 = sahibi oku/yaz, grup oku, diğerleri hiçbir şey.'],
+
+    // ---------------- Süreç ve servis ----------------
+    ['cmd', 'Süreç ve servis', 'tasklist /svc', 'Çalışan işlemler ve her birinin içinde çalışan servisler.'],
+    ['cmd', 'Süreç ve servis', 'taskkill /im <program.exe> /f', 'Programı zorla kapatır. PID ile: `taskkill /pid <PID> /f`'],
+    ['cmd', 'Süreç ve servis', 'sc query <servis>', 'Servisin durumu (RUNNING / STOPPED).'],
+    ['cmd', 'Süreç ve servis', 'net stop spooler && del /q /f %systemroot%\\System32\\spool\\PRINTERS\\* && net start spooler', 'Yazıcı kuyruğunu temizler: takılı kalan baskı işlerini siler, Yazdırma Biriktiricisi\'ni yeniden başlatır.', 1],
+    ['ps', 'Süreç ve servis', 'Get-Service | Where Status -eq Running', 'Çalışan servisler.'],
+    ['ps', 'Süreç ve servis', 'Restart-Service <servis> -Force', 'Servisi yeniden başlatır. Ör. `Restart-Service Spooler`', 1],
+    ['ps', 'Süreç ve servis', 'Get-Process | Sort CPU -Desc | Select -First 10 Name, CPU, @{n="RAM MB";e={[math]::Round($_.WS/1MB)}}', 'En çok işlemci kullanan 10 işlem ve RAM kullanımı.'],
+    ['ps', 'Süreç ve servis', 'Get-ScheduledTask | Where State -ne Disabled | Select TaskPath, TaskName, State', 'Etkin zamanlanmış görevler.'],
+    ['linux', 'Süreç ve servis', 'systemctl status <servis>', 'Servis durumu ve son log satırları.'],
+    ['linux', 'Süreç ve servis', 'sudo systemctl restart <servis>', 'Servisi yeniden başlatır.', 1],
+    ['linux', 'Süreç ve servis', 'journalctl -u <servis> -n 100 --no-pager', 'Servisin son 100 log satırı. Canlı izlemek için `-f`.'],
+    ['linux', 'Süreç ve servis', 'top', 'Canlı işlem listesi (çıkmak: q). Daha okunaklısı: `htop`'],
+    ['linux', 'Süreç ve servis', 'kill -9 <PID>', 'İşlemi zorla sonlandırır. İsimle: `pkill <ad>`'],
+
+    // ---------------- Güncelleme ve politika ----------------
+    ['cmd', 'Güncelleme ve politika', 'gpupdate /force', 'Grup İlkesi\'ni hemen yeniden uygular (normalde 90 dakikada bir).'],
+    ['cmd', 'Güncelleme ve politika', 'gpresult /r', 'Kullanıcıya ve bilgisayara uygulanan Grup İlkesi nesneleri (GPO) özeti.'],
+    ['cmd', 'Güncelleme ve politika', 'gpresult /h rapor.html', 'Ayrıntılı GPO raporunu HTML dosyasına yazar.', 1],
+    ['cmd', 'Güncelleme ve politika', 'winget upgrade --all', 'winget ile yüklü programların hepsini günceller. Sadece listelemek için: `winget upgrade`'],
+    ['cmd', 'Güncelleme ve politika', 'winget install <program>', 'Program yükler. Ara: `winget search <ad>`. Ör. `winget install 7zip.7zip`'],
+    ['cmd', 'Güncelleme ve politika', 'net stop wuauserv && net stop bits && ren %systemroot%\\SoftwareDistribution SoftwareDistribution.old && net start bits && net start wuauserv', 'Windows Update önbelleğini sıfırlar. Güncellemeler takılı kaldığında veya hata verdiğinde.', 1],
+    ['cmd', 'Güncelleme ve politika', 'dsregcmd /status', 'Azure AD / Entra ID katılım durumu (AzureAdJoined, DomainJoined) ve PRT durumu.'],
+    ['ps', 'Güncelleme ve politika', 'Test-ComputerSecureChannel -Repair', 'Bilgisayarın etki alanıyla güven ilişkisini onarır ("güven ilişkisi başarısız oldu" hatası). Etki alanı yetkisi gerekir.', 1],
+    ['linux', 'Güncelleme ve politika', 'sudo apt update && sudo apt upgrade -y', 'Debian/Ubuntu paketlerini günceller.', 1],
+    ['linux', 'Güncelleme ve politika', 'sudo dnf upgrade -y', 'Fedora/RHEL/Rocky paketlerini günceller.', 1],
+    ['mac', 'Güncelleme ve politika', 'softwareupdate -l', 'Bekleyen macOS güncellemelerini listeler. Yüklemek için: `sudo softwareupdate -ia`'],
+
+    // ---------------- Uzak bağlantı ----------------
+    ['cmd', 'Uzak bağlantı', 'mstsc /v:<bilgisayar>', 'Uzak Masaüstü bağlantısı açar. Tam ekran yerine pencere: `/w:1280 /h:800`'],
+    ['cmd', 'Uzak bağlantı', 'shutdown /r /m \\\\<bilgisayar> /t 60 /c "Bakım için yeniden başlatılıyor"', 'Uzaktaki bilgisayarı 60 sn sonra mesajla yeniden başlatır. İptal: `shutdown /a /m \\\\<bilgisayar>`', 1],
+    ['cmd', 'Uzak bağlantı', 'quser /server:<bilgisayar>', 'Uzak bilgisayarda (veya terminal sunucuda) oturum açmış kullanıcılar.'],
+    ['cmd', 'Uzak bağlantı', 'logoff <oturum-ID> /server:<bilgisayar>', 'Sunucudaki takılı RDP oturumunu kapatır (ID\'yi quser verir).', 1],
+    ['cmd', 'Uzak bağlantı', 'msra /offerra', 'Windows Uzaktan Yardım: kullanıcıya yardım teklif et.'],
+    ['ps', 'Uzak bağlantı', 'Enter-PSSession -ComputerName <bilgisayar>', 'Uzak bilgisayarda PowerShell oturumu açar (WinRM açık olmalı).'],
+    ['ps', 'Uzak bağlantı', 'Invoke-Command -ComputerName <pc1>,<pc2> -ScriptBlock { hostname; Get-Date }', 'Birden fazla bilgisayarda aynı komutu çalıştırır.'],
+    ['linux', 'Uzak bağlantı', 'ssh <kullanıcı>@<sunucu>', 'SSH ile bağlanır. Farklı port: `-p 2222`'],
+    ['linux', 'Uzak bağlantı', 'scp <dosya> <kullanıcı>@<sunucu>:/tmp/', 'Dosyayı SSH üzerinden sunucuya kopyalar.'],
+    ['linux', 'Uzak bağlantı', 'ssh-keygen -t ed25519 && ssh-copy-id <kullanıcı>@<sunucu>', 'SSH anahtarı üretir ve sunucuya yükler; sonra şifresiz giriş yapılır.'],
+  ];
+  const OS_NAME = { cmd: 'CMD', ps: 'PowerShell', linux: 'Linux', mac: 'macOS' };
+  const OS_CLS = { cmd: 'cmd-os', ps: 'ps', linux: 'linux', mac: 'mac' };
+  const CATS = [...new Set(D.map(d => d[1]))];
+  const $ = id => document.getElementById(id);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const norm = s => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+  const fmtDesc = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  // Ek arama kelimeleri (Türkçe ek/ses değişimi yüzünden bulunamayanlar için)
+  const EXTRA = {
+    'net stop spooler': 'yazici kuyruk print spooler baski takildi',
+    'key=clear': 'wifi sifre parola kablosuz',
+    'manage-bde -protectors': 'bitlocker kurtarma anahtar recovery key',
+    'ren %systemroot%': 'guncelleme takildi update hata',
+    'Test-ComputerSecureChannel': 'guven iliskisi trust relationship domain',
+    'Unlock-ADAccount': 'kilitli hesap kilit ac',
+    'net winsock': 'internet yok tarayici',
+    'netsh winsock': 'internet yok tarayici acmiyor',
+    'powercfg /batteryreport': 'pil batarya saglik',
+    'chkdsk': 'disk hata bozuk',
+    'LastBootUpTime': 'acilis zamani uptime yeniden baslatma',
+  };
+  const extra = cmd => Object.keys(EXTRA).filter(k => cmd.includes(k)).map(k => EXTRA[k]).join(' ');
+  const items = D.map(([os, cat, cmd, desc, adm], i) => ({ i, os, cat, cmd, desc, adm: !!adm, hay: norm(cmd + ' ' + desc + ' ' + cat + ' ' + OS_NAME[os] + ' ' + extra(cmd)) }));
+
+  $('catChips').innerHTML = '<button class="chip active" data-cat="all">Tüm kategoriler</button>' + CATS.map(c => `<button class="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  let os = 'all', cat = 'all';
+
+  function hl(htmlStr, terms) {
+    // Sadece etiket dışındaki metinde vurgula
+    if (!terms.length) return htmlStr;
+    return htmlStr.replace(/(^|>)([^<]+)/g, (m, a, text) => {
+      const n = norm(text);
+      if (n.length !== text.length) return m;
+      let out = '', last = 0;
+      const ranges = [];
+      for (const t of terms) { let k = n.indexOf(t); while (k >= 0) { ranges.push([k, k + t.length]); k = n.indexOf(t, k + t.length); } }
+      ranges.sort((x, y) => x[0] - y[0]);
+      for (const [s, e] of ranges) { if (s < last) continue; out += text.slice(last, s) + '<mark>' + text.slice(s, e) + '</mark>'; last = e; }
+      return a + out + text.slice(last);
+    });
+  }
+
+  function render() {
+    const terms = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
+    const shown = items.filter(it => (os === 'all' || it.os === os) && (cat === 'all' || it.cat === cat) && terms.every(t => it.hay.includes(t)));
+    $('count').textContent = shown.length + ' komut';
+    if (!shown.length) { $('list').innerHTML = `<div class="empty">Sonuç yok. Başka bir kelime dene veya filtreyi kaldır.</div>`; return; }
+    let html = '';
+    for (const c of CATS) {
+      const g = shown.filter(it => it.cat === c);
+      if (!g.length) continue;
+      html += `<div class="cat-title"><span>// ${esc(c)}</span><span>${g.length}</span></div>`;
+      html += g.map(it => `<div class="cmd">
+        <div class="cmd-line"><code class="c">${hl(esc(it.cmd), terms)}</code><span class="os ${OS_CLS[it.os]}">${OS_NAME[it.os]}</span>${it.adm ? '<span class="adm">yönetici</span>' : ''}</div>
+        <button class="btn" data-copy="${it.i}" title="Komutu kopyala">Kopyala</button>
+        <div class="desc">${hl(fmtDesc(it.desc), terms)}</div>
+      </div>`).join('');
+    }
+    $('list').innerHTML = html;
+  }
+
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) Site.copy(D[+b.dataset.copy][2]); });
+  $('q').addEventListener('input', () => { render(); syncUrl(); });
+  document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
+  function bindChips(id, attr, set) {
+    $(id).addEventListener('click', e => {
+      const ch = e.target.closest('.chip'); if (!ch) return;
+      set(ch.dataset[attr]);
+      $(id).querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === ch));
+      render(); syncUrl();
+    });
+  }
+  bindChips('osChips', 'os', v => os = v);
+  bindChips('catChips', 'cat', v => cat = v);
+  function syncUrl() {
+    const u = new URLSearchParams();
+    if ($('q').value.trim()) u.set('q', $('q').value.trim());
+    if (os !== 'all') u.set('os', os);
+    history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
+  }
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('q')) $('q').value = sp.get('q');
+  if (sp.get('os')) { const ch = document.querySelector(`#osChips [data-os="${sp.get('os')}"]`); if (ch) ch.click(); }
+  render();
+  window.__komut = { count: D.length, items };
+})();
+</script>
+</body>
+</html>

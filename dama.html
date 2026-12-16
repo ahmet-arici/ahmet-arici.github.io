@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dama — Türk Daması, Bilgisayara Karşı</title>
+<meta name="description" content="Türk daması: düz hamleler, zorunlu ve en çok taş alma kuralı, uçan dama. Bilgisayara karşı üç seviye veya iki kişilik oyna.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/dama.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Dama — Türk Daması, Bilgisayara Karşı">
+<meta property="og:description" content="Türk daması: düz hamleler, zorunlu ve en çok taş alma kuralı, uçan dama. Bilgisayara karşı üç seviye veya iki kişilik oyna.">
+<meta property="og:url" content="https://ahmet-arici.github.io/dama.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+:root { --cell-a: #e9d9b6; --cell-b: #dcc79c; --line: rgba(80, 55, 20, .25); --w1: #fbf6ea; --w2: #d9ceb4; --b1: #4a4a4a; --b2: #161616; }
+.game { display: grid; grid-template-columns: minmax(0, 560px) minmax(240px, 1fr); gap: 1.4rem; align-items: start; }
+@media (max-width: 860px) { .game { grid-template-columns: 1fr; } }
+.board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%; max-width: 560px; margin: 0 auto; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,.25); border: 6px solid #8a6a3a; user-select: none; -webkit-user-select: none; touch-action: manipulation; background: var(--cell-a); }
+.cell { position: relative; display: grid; place-items: center; cursor: pointer; min-width: 0; min-height: 0; box-shadow: inset 0 0 0 .5px var(--line); }
+.cell.a { background: var(--cell-a); } .cell.b { background: var(--cell-b); }
+.cell.last { background: #e8cf7d; }
+.cell.capd::after { content: '×'; position: absolute; color: #b4321e; font-weight: 700; font-size: 26px; opacity: .8; }
+.cell .mv { position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(46, 120, 40, .55); z-index: 3; pointer-events: none; }
+.pz { width: 78%; height: 78%; border-radius: 50%; position: relative; z-index: 2; display: grid; place-items: center; transition: transform .15s; pointer-events: none; }
+.pz.w { background: radial-gradient(circle at 35% 30%, var(--w1), var(--w2)); box-shadow: 0 3px 0 #a99a7a, 0 5px 8px rgba(0,0,0,.3), inset 0 0 0 4px rgba(0,0,0,.06); }
+.pz.b { background: radial-gradient(circle at 35% 30%, var(--b1), var(--b2)); box-shadow: 0 3px 0 #000, 0 5px 8px rgba(0,0,0,.4), inset 0 0 0 4px rgba(255,255,255,.06); }
+.pz.k::after { content: '♛\FE0E'; font-size: calc(min(90vw, 560px) / 8 * .42); line-height: 1; font-family: 'Segoe UI Symbol', 'DejaVu Sans', serif; }
+.pz.w.k::after { color: #b8860b; } .pz.b.k::after { color: #f0c64a; }
+.cell.can .pz { box-shadow: 0 0 0 3px rgba(46, 140, 40, .8), 0 3px 0 rgba(0,0,0,.35); }
+.cell.sel .pz { transform: translateY(-3px) scale(1.06); box-shadow: 0 0 0 4px #2e8c28, 0 8px 12px rgba(0,0,0,.35); }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.status { font-family: var(--mono); font-size: 15px; font-weight: 700; padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+.status.end { border-color: var(--accent-line); color: var(--accent); background: var(--accent-dim); }
+.status small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.count { display: flex; gap: 10px; }
+.count > div { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-family: var(--mono); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.count i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+.count .cw i { background: var(--w1); border: 1px solid #a99a7a; } .count .cb i { background: var(--b2); border: 1px solid #555; }
+.count b { margin-left: auto; font-size: 16px; }
+.sel-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sel-row select { width: auto; flex: 1 1 130px; padding: 9px 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:1000px">
+  <header class="page-head" style="padding-bottom:1.2rem">
+    <div class="tag">// oyun</div>
+    <h1>Dama</h1>
+  </header>
+
+  <div class="game">
+    <div class="board" id="board" aria-label="Dama tahtası"></div>
+    <div class="side">
+      <div class="status" id="status">Beyaz oynar</div>
+      <div class="count"><div class="cw"><i></i>Beyaz <b id="cntW">16</b></div><div class="cb"><i></i>Siyah <b id="cntB">16</b></div></div>
+      <div class="sel-row">
+        <select id="mode" aria-label="Oyun türü"><option value="ai">Bilgisayara karşı</option><option value="2p">İki kişilik</option></select>
+        <select id="level" aria-label="Seviye"><option value="1">Kolay</option><option value="2" selected>Orta</option><option value="3">Zor</option></select>
+        <select id="color" aria-label="Rengin"><option value="1">Beyazla oyna</option><option value="-1">Siyahla oyna</option></select>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="newBtn">Yeni oyun</button>
+        <button class="btn" id="undoBtn">↶ Geri al</button>
+      </div>
+      <div class="tips">
+        <h3>Kurallar (Türk daması)</h3>
+        <ul>
+          <li>Taşlar <strong>ileri ve yana</strong> birer kare gider, geri gidemez. Çapraz hamle yoktur.</li>
+          <li>Taş almak <strong>zorunludur</strong>. Birden fazla yol varsa <strong>en çok taş alan</strong> yol seçilmelidir.</li>
+          <li>Taş, yanındaki rakibin üstünden atlayıp arkasındaki boş kareye geçerek alır. Alabildiği sürece devam eder.</li>
+          <li>Son sıraya ulaşan taş <strong>dama</strong> olur (♛). Dama düz çizgide istediği kadar gider ve uzaktaki taşı da alabilir; alış sırasında geri dönemez.</li>
+          <li>Rakibin tüm taşlarını alan ya da rakibini hamlesiz bırakan kazanır.</li>
+        </ul>
+      </div>
+      <p class="hint">Taşa tıkla, sonra yeşil noktaya tıkla. Çoklu alışta her adımı sırayla tıkla. Oynayabilecek taşlar yeşil çerçeveyle gösterilir.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // Tahta: 64 kare, 0 boş, 1 beyaz taş, 2 beyaz dama, -1 siyah taş, -2 siyah dama. Beyaz yukarı (satır azalır) gider.
+  const LS = 'dama';
+  const sgn = v => v > 0 ? 1 : v < 0 ? -1 : 0;
+  const R = i => i >> 3, C = i => i & 7;
+  const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+  function startBoard() {
+    const b = new Array(64).fill(0);
+    for (let i = 8; i < 24; i++) b[i] = -1;
+    for (let i = 40; i < 56; i++) b[i] = 1;
+    return b;
+  }
+
+  // ---- Hamle üretimi ----
+  // Hamle: { from, path: [kareler], caps: [alınan kareler] }
+  function genMoves(b, side) {
+    let caps = [], best = 0;
+    for (let i = 0; i < 64; i++) {
+      if (sgn(b[i]) !== side) continue;
+      const found = [];
+      capDFS(b, i, i, Math.abs(b[i]) === 2, side, null, [], [], found);
+      for (const m of found) {
+        if (m.caps.length > best) { best = m.caps.length; caps = [m]; }
+        else if (m.caps.length === best) caps.push(m);
+      }
+    }
+    if (best > 0) return caps;
+    const out = [];
+    for (let i = 0; i < 64; i++) {
+      if (sgn(b[i]) !== side) continue;
+      const king = Math.abs(b[i]) === 2, r = R(i), c = C(i);
+      for (const [dr, dc] of DIRS) {
+        if (!king && dr === side) continue;    // taş geri gidemez (beyaz için dr=+1 geri)
+        let rr = r + dr, cc = c + dc;
+        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === 0) {
+          out.push({ from: i, path: [rr * 8 + cc], caps: [] });
+          if (!king) break;
+          rr += dr; cc += dc;
+        }
+      }
+    }
+    return out;
+  }
+  function capDFS(b, from, pos, king, side, lastDir, path, caps, out) {
+    const r = R(pos), c = C(pos);
+    let any = false;
+    for (let d = 0; d < 4; d++) {
+      const [dr, dc] = DIRS[d];
+      if (!king && dr === side) continue;
+      if (king && lastDir !== null && dr === -DIRS[lastDir][0] && dc === -DIRS[lastDir][1]) continue;   // 180° dönüş yok
+      let rr = r + dr, cc = c + dc;
+      if (king) while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === 0) { rr += dr; cc += dc; }
+      if (!(rr >= 0 && rr < 8 && cc >= 0 && cc < 8)) continue;
+      const over = rr * 8 + cc;
+      if (sgn(b[over]) !== -side) continue;
+      let lr = rr + dr, lc = cc + dc;
+      while (lr >= 0 && lr < 8 && lc >= 0 && lc < 8 && b[lr * 8 + lc] === 0) {
+        const land = lr * 8 + lc;
+        const piece = b[pos], taken = b[over];
+        b[over] = 0; b[pos] = 0; b[land] = piece;   // alınan taş hemen kalkar
+        any = true;
+        capDFS(b, from, land, king, side, d, path.concat(land), caps.concat(over), out);
+        b[land] = 0; b[pos] = piece; b[over] = taken;
+        if (!king) break;
+        lr += dr; lc += dc;
+      }
+    }
+    if (!any && caps.length) out.push({ from, path, caps });
+  }
+  function apply(b, m) {
+    const piece = b[m.from];
+    b[m.from] = 0;
+    for (const c of m.caps) b[c] = 0;
+    const to = m.path[m.path.length - 1];
+    b[to] = piece;
+    if (Math.abs(piece) === 1 && R(to) === (piece > 0 ? 0 : 7)) b[to] = piece * 2;
+    return b;
+  }
+  const mkey = m => m.from + ':' + m.path.join('-');
+
+  // ---- Değerlendirme + arama ----
+  function evaluate(b) {   // beyaz açısından
+    let s = 0, wk = 0, bk = 0, wm = 0, bm = 0;
+    for (let i = 0; i < 64; i++) {
+      const v = b[i]; if (!v) continue;
+      if (v === 1) { wm++; s += 100 + (6 - R(i)) * 6 + (C(i) > 1 && C(i) < 6 ? 2 : 0); }
+      else if (v === -1) { bm++; s -= 100 + (R(i) - 1) * 6 + (C(i) > 1 && C(i) < 6 ? 2 : 0); }
+      else if (v === 2) { wk++; s += 320; }
+      else { bk++; s -= 320; }
+    }
+    return s;
+  }
+  function search(b, side, depth, timeMs, noise) {
+    const deadline = Date.now() + timeMs;
+    let stop = false, nodes = 0;
+    function nega(d, alpha, beta, s, ply) {
+      if ((++nodes & 511) === 0 && Date.now() > deadline) stop = true;
+      const ms = genMoves(b, s);
+      if (!ms.length) return -100000 + ply;
+      if (d <= 0 && !ms[0].caps.length) return s * evaluate(b);
+      if (d <= -6) return s * evaluate(b);
+      ms.sort((x, y) => y.caps.length - x.caps.length);
+      for (const m of ms) {
+        const nb = b.slice(); apply(b, m);
+        const v = -nega(d - 1, -beta, -alpha, -s, ply + 1);
+        for (let i = 0; i < 64; i++) b[i] = nb[i];
+        if (stop) return 0;
+        if (v >= beta) return beta;
+        if (v > alpha) alpha = v;
+      }
+      return alpha;
+    }
+    let root = genMoves(b, side);
+    if (!root.length) return null;
+    if (root.length === 1) return root[0];
+    let best = root[0];
+    for (let d = 1; d <= depth; d++) {
+      let curBest = null, curScore = -Infinity;
+      const scored = [];
+      for (const m of root) {
+        const nb = b.slice(); apply(b, m);
+        let v = -nega(d - 1, -Infinity, -curScore + noise, -side, 1);
+        for (let i = 0; i < 64; i++) b[i] = nb[i];
+        if (stop) break;
+        v += Math.random() * noise;
+        scored.push([m, v]);
+        if (v > curScore) { curScore = v; curBest = m; }
+      }
+      if (curBest && !stop) best = curBest; else if (curBest && d === 1) best = curBest;
+      if (stop) break;
+      scored.sort((x, y) => y[1] - x[1]); root = scored.map(x => x[0]);
+    }
+    return best;
+  }
+  const AI = { 1: { depth: 2, time: 300, noise: 60 }, 2: { depth: 5, time: 900, noise: 12 }, 3: { depth: 9, time: 2200, noise: 2 } };
+
+  // ---- Oyun durumu ----
+  let board, turn, hist, human, sel = -1, prefix = [], cands = [], legal = [], thinking = false, token = 0, quiet = 0;
+
+  function newGame(saved) {
+    token++; thinking = false;
+    board = startBoard(); turn = 1; hist = []; quiet = 0;
+    human = +$('color').value;
+    if (saved) {
+      human = saved.human || 1;
+      for (const k of saved.moves || []) { const m = genMoves(board, turn).find(x => mkey(x) === k); if (!m) break; doMove(m, true); }
+    }
+    resetSel(); render(); save(); maybeAI();
+  }
+  function doMove(m, silent) {
+    const moved = board[m.from];
+    hist.push({ m, board: board.slice(), turn, quiet });
+    apply(board, m);
+    quiet = (m.caps.length || Math.abs(moved) === 1) ? 0 : quiet + 1;
+    turn = -turn;
+    if (!silent) { resetSel(); render(); save(); maybeAI(); }
+  }
+  function resetSel() { sel = -1; prefix = []; cands = []; }
+  function result() {
+    const w = board.filter(v => v > 0).length, bl = board.filter(v => v < 0).length;
+    if (!w || !bl) return { text: (w ? 'Beyaz' : 'Siyah') + ' kazandı — rakibin taşı kalmadı', win: w ? 1 : -1 };
+    if (!genMoves(board, turn).length) return { text: (turn === 1 ? 'Siyah' : 'Beyaz') + ' kazandı — rakip hamle yapamıyor', win: -turn };
+    if (w === 1 && bl === 1 && board.some(v => v === 2) && board.some(v => v === -2)) return { text: 'Berabere — iki tek dama' };
+    if (quiet >= 100) return { text: 'Berabere — 50 hamledir taş alınmadı' };
+    return null;
+  }
+  const vsAI = () => $('mode').value === 'ai';
+  function maybeAI() {
+    if (!vsAI() || turn === human || result()) return;
+    thinking = true; render();
+    const my = token;
+    setTimeout(() => {
+      if (my !== token) return;
+      const o = AI[$('level').value];
+      const m = search(board.slice(), turn, o.depth, o.time, o.noise);
+      thinking = false;
+      if (m) doMove(m); else render();
+    }, 380);
+  }
+
+  // ---- Çizim ----
+  function render() {
+    legal = result() ? [] : genMoves(board, turn);
+    const mustCap = legal.length && legal[0].caps.length > 0;
+    const myTurn = !thinking && (!vsAI() || turn === human);
+    const flip = vsAI() && human === -1;
+    // Seçim sırasında ara konumu göster
+    const view = board.slice();
+    let curPos = sel;
+    const capd = new Set();
+    if (sel >= 0 && prefix.length) {
+      const m = cands[0];
+      const piece = view[sel]; view[sel] = 0;
+      curPos = prefix[prefix.length - 1]; view[curPos] = piece;
+      for (let k = 0; k < prefix.length; k++) { capd.add(m.caps[k]); view[m.caps[k]] = 0; }
+    }
+    const nextSteps = new Set(cands.map(m => m.path[prefix.length]).filter(x => x !== undefined));
+    const last = hist.length ? hist[hist.length - 1].m : null;
+    const lastSq = new Set(last ? [last.from, ...last.path] : []);
+    const movable = new Set(myTurn && sel < 0 ? legal.map(m => m.from) : []);
+    const el = $('board'); el.innerHTML = '';
+    for (let k = 0; k < 64; k++) {
+      const i = flip ? 63 - k : k;
+      const d = document.createElement('div');
+      d.className = 'cell ' + ((R(i) + C(i)) % 2 ? 'b' : 'a');
+      d.dataset.i = i;
+      if (lastSq.has(i) && sel < 0) d.classList.add('last');
+      if (capd.has(i)) d.classList.add('capd');
+      const v = view[i];
+      if (v) { const p = document.createElement('div'); p.className = 'pz ' + (v > 0 ? 'w' : 'b') + (Math.abs(v) === 2 ? ' k' : ''); d.appendChild(p); }
+      if (i === curPos && sel >= 0) d.classList.add('sel');
+      if (movable.has(i) && mustCap) d.classList.add('can');
+      if (nextSteps.has(i)) d.insertAdjacentHTML('beforeend', '<span class="mv"></span>');
+      el.appendChild(d);
+    }
+    const res = result(), st = $('status');
+    st.classList.toggle('end', !!res);
+    if (res) st.textContent = res.text;
+    else {
+      const who = turn === 1 ? 'Beyaz' : 'Siyah';
+      const txt = vsAI() ? (turn === human ? 'Sıra sende (' + who + ')' : who + ' (bilgisayar) düşünüyor…') : who + ' oynar';
+      const n = mustCap ? legal[0].caps.length : 0;
+      st.innerHTML = txt + (n ? `<small>Taş almak zorunlu: ${n} taş alan hamle yapmalısın.</small>` : '');
+    }
+    $('cntW').textContent = board.filter(v => v > 0).length;
+    $('cntB').textContent = board.filter(v => v < 0).length;
+    $('undoBtn').disabled = !hist.length;
+    $('level').disabled = $('color').disabled = !vsAI();
+  }
+
+  // ---- Tıklama: adım adım ----
+  $('board').addEventListener('click', e => {
+    const cell = e.target.closest('.cell'); if (!cell) return;
+    const i = +cell.dataset.i;
+    if (thinking || result() || (vsAI() && turn !== human)) return;
+    if (sel >= 0) {
+      const next = cands.filter(m => m.path[prefix.length] === i);
+      if (next.length) {
+        prefix.push(i); cands = next;
+        const done = cands.filter(m => m.path.length === prefix.length);
+        if (done.length) return doMove(done[0]);
+        return render();
+      }
+      if (prefix.length) return;   // çoklu alış ortasında başka yere tıklanmaz
+    }
+    const own = legal.filter(m => m.from === i);
+    if (own.length && sel !== i) { sel = i; prefix = []; cands = own; } else resetSel();
+    render();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel >= 0) { resetSel(); render(); } });
+
+  $('newBtn').onclick = () => newGame();
+  $('undoBtn').onclick = () => {
+    if (!hist.length) return;
+    token++; thinking = false;
+    let n = 1;
+    if (vsAI()) n = turn === human ? 2 : 1;
+    n = Math.min(n, hist.length);
+    const h = hist[hist.length - n];
+    hist.length -= n; board = h.board; turn = h.turn; quiet = h.quiet;
+    resetSel(); render(); save(); maybeAI();
+  };
+  $('mode').onchange = () => { resetSel(); save(); render(); maybeAI(); };
+  $('level').onchange = save;
+  $('color').onchange = () => newGame();
+
+  function save() { try { localStorage.setItem(LS, JSON.stringify({ moves: hist.map(h => mkey(h.m)), human, mode: $('mode').value, level: $('level').value })); } catch (e) {} }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  if (saved) { if (saved.mode) $('mode').value = saved.mode; if (saved.level) $('level').value = saved.level; if (saved.human) $('color').value = saved.human; }
+  newGame(saved && saved.moves && saved.moves.length ? saved : null);
+
+  window.__dama = { genMoves, apply, search, get board() { return board; }, set board(b) { board = b; }, get turn() { return turn; }, set turn(t) { turn = t; }, render, result, doMove, get hist() { return hist; } };
+})();
+</script>
+</body>
+</html>

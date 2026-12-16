@@ -5,6 +5,7 @@
    - <html data-theme="..."> olan sayfalara tema düğmesi ekler
    - PWA için service worker'ı kaydeder
    - Site.copy(text) ve Site.toast(msg) yardımcılarını sağlar
+   - GOATCOUNTER doluysa gizliliğe saygılı ziyaretçi sayacını yükler
    ========================================================================== */
 (function () {
   'use strict';
@@ -107,6 +108,21 @@
     return Promise.resolve(fallback());
   }
   window.Site = { copy: copy, toast: toast };
+
+  // ---- Ziyaretçi sayacı (GoatCounter) ----
+  // goatcounter.com'da ücretsiz hesap açınca aldığın kodu yaz. Örnek:
+  //   https://ahmetarici.goatcounter.com  ->  GOATCOUNTER = 'ahmetarici'
+  // Boş bırakılırsa hiçbir şey yüklenmez. GoatCounter çerez kullanmaz ve
+  // kişisel veri toplamaz; sadece sayfa görüntülenme sayısını tutar.
+  var GOATCOUNTER = 'ahmet-arici';
+  var localHost = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
+  if (GOATCOUNTER && !localHost && location.protocol === 'https:') {
+    var gc = d.createElement('script');
+    gc.async = true;
+    gc.src = 'https://gc.zgo.at/count.js';
+    gc.setAttribute('data-goatcounter', 'https://' + GOATCOUNTER + '.goatcounter.com/count');
+    d.head.appendChild(gc);
+  }
 
   // ---- PWA: service worker ----
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
