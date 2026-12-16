@@ -42,6 +42,7 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [Metin Araçları](https://ahmet-arici.github.io/metin-araclari.html) | Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash, JWT |
 | [Birim Çevirici](https://ahmet-arici.github.io/birim-cevirici.html) | MB/MiB, bant genişliği (Mbps ↔ MB/s), indirme süresi |
 | [Tarih Hesaplayıcı](https://ahmet-arici.github.io/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
+| [PDF Araçları](https://ahmet-arici.github.io/pdf-araclari.html) | Birleştir, ayır, sayfa sil/döndür/sırala, görselden PDF, PDF'den görsel, sayfa numarası, filigran, küçült |
 | [Destek Bilgisi](https://ahmet-arici.github.io/destek-bilgisi.html) | Sistem ve tarayıcı bilgilerini toplar; kopyala, e-postayla gönder, .txt indir |
 | [Donanım Testi](https://ahmet-arici.github.io/donanim-testi.html) | Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi |
 | [Komut Kılavuzu](https://ahmet-arici.github.io/komut-kilavuzu.html) | CMD, PowerShell, Linux ve macOS destek komutları; ara ve kopyala |
@@ -70,6 +71,8 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | `sw.js` | Çevrimdışı önbellek (PWA) |
 | `manifest.webmanifest` | Uygulama adı, ikonlar, kısayollar |
 | `assets/vendor/qrcode.js` | qrcode-generator v2.0.4 (MIT) |
+| `assets/vendor/pdf-lib.min.js` | pdf-lib v1.17.1 (MIT): PDF düzenleme |
+| `assets/vendor/pdfjs/` | PDF.js v6.5.438 legacy build (Apache-2.0): PDF görüntüleme; `wasm/` görüntü çözücüleri (BSD/MIT) |
 | `sitemap.xml`, `robots.txt` | Arama motorları için sayfa listesi |
 
 ## Yeni proje ekleme
