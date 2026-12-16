@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@300;400;700;800&display=swap');
 
@@ -317,6 +318,14 @@ header {
 }
 .dot.c { background: var(--correct); }
 .dot.p { background: var(--present); }
+</style>
+<style>
+/* ---- Koyu tema ---- */
+[data-theme="dark"] { --bg: #121213; --surface: #1a1a1b; --border: #3a3a3c; --text: #e8e6e1; --subtext: #8d8a83; --correct: #538d4e; --present: #b59f3b; --absent: #3a3a3c; --correct-light: #1e2f20; --present-light: #2f2a16; --absent-light: #222224; --key-bg: #818384; --key-text: #ffffff; --accent: #e0604d; }
+[data-theme="dark"] .tile.filled { border-color: #6a6a6c; }
+[data-theme="dark"] .key { box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+/* sağ üstteki tema düğmesi seri sayacıyla çakışmasın */
+@media (max-width: 600px) { header { padding-right: 56px; } }
 </style>
 </head>
 <body>

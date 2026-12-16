@@ -25,7 +25,8 @@
       "padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;" +
       "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}" +
       ".ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}" +
-      "@media print{.ahm-home{display:none}}";
+      "@media print{.ahm-home{display:none}}" +
+      ":where([data-theme=light]) .ahm-home{background:rgba(255,253,248,.9);color:#1b1b1b;border-color:#d8d3c6}";
     d.head.appendChild(st);
     var a = d.createElement('a');
     a.href = ROOT; a.className = 'ahm-home';
@@ -38,6 +39,19 @@
   // Sayfa açılırken titreme olmasın diye tema, <head> içindeki küçük bir
   // satır içi script ile önceden ayarlanır. Burada sadece düğme eklenir.
   if (root.hasAttribute('data-theme')) {
+    // Temel görünüm (sıfır özgüllük): style.css kullanan sayfalarda onun kuralları geçerli olur,
+    // kendi CSS'i olan eski oyun sayfalarında da düğme düzgün görünür.
+    var ts = d.createElement('style');
+    ts.textContent =
+      ":where(.theme-toggle){position:fixed;top:12px;right:12px;z-index:2147483000;width:34px;height:30px;border-radius:6px;" +
+      "border:1px solid #2a2a2a;background:rgba(14,14,14,.82);color:#f0ece4;cursor:pointer;font-size:14px;line-height:1;" +
+      "display:grid;place-items:center;padding:0;opacity:.8;transition:opacity .15s,border-color .15s;" +
+      "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}" +
+      ":where(.theme-toggle):hover{opacity:1;border-color:#c8f35a}" +
+      ":where([data-theme=light]) :where(.theme-toggle){background:rgba(255,253,248,.9);color:#1b1b1b;border-color:#d8d3c6}" +
+      ":where([data-theme=light]) :where(.theme-toggle):hover{border-color:#4d7c0f}" +
+      "@media print{.theme-toggle{display:none}}";
+    d.head.insertBefore(ts, d.head.firstChild);
     var btn = d.createElement('button');
     btn.className = 'theme-toggle';
     var sync = function () {
