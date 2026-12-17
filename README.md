@@ -43,6 +43,7 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [Birim Çevirici](https://ahmet-arici.github.io/birim-cevirici.html) | MB/MiB, bant genişliği (Mbps ↔ MB/s), indirme süresi |
 | [Tarih Hesaplayıcı](https://ahmet-arici.github.io/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
 | [PDF Araçları](https://ahmet-arici.github.io/pdf-araclari.html) | Birleştir, ayır, sayfa sil/döndür/sırala, görselden PDF, PDF'den görsel, sayfa numarası, filigran, küçült |
+| [Atbash Çevirici](https://ahmet-arici.github.io/atbash.html) | Türk alfabesiyle (29 harf) ters alfabe şifreleme/çözme, harf tablosu, paylaşılabilir link |
 | [Destek Bilgisi](https://ahmet-arici.github.io/destek-bilgisi.html) | Sistem ve tarayıcı bilgilerini toplar; kopyala, e-postayla gönder, .txt indir |
 | [Donanım Testi](https://ahmet-arici.github.io/donanim-testi.html) | Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi |
 | [Komut Kılavuzu](https://ahmet-arici.github.io/komut-kilavuzu.html) | CMD, PowerShell, Linux ve macOS destek komutları; ara ve kopyala |
