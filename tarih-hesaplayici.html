@@ -8,14 +8,14 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="canonical" href="https://ahmet-arici.github.io/tarih-hesaplayici.html">
+<link rel="canonical" href="https://ahmetarici.tr/tarih-hesaplayici.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:site_name" content="ahmetarici.tr">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Tarih Hesaplayıcı — Ahmet Arıcı">
 <meta property="og:description" content="İki tarih arasındaki gün ve iş günü sayısı (Türkiye resmi tatilleri dahil), tarihe gün/iş günü ekleme ve yıllık resmi tatil listesi.">
-<meta property="og:url" content="https://ahmet-arici.github.io/tarih-hesaplayici.html">
-<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:url" content="https://ahmetarici.tr/tarih-hesaplayici.html">
+<meta property="og:image" content="https://ahmetarici.tr/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -336,10 +336,10 @@ input[type=date] { font-size: 16px; }
   $('icsBtn').onclick = () => {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     const ev = holidays(year).map((h, i) => [
-      'BEGIN:VEVENT', `UID:tr-tatil-${iso(h.t)}-${i}@ahmet-arici.github.io`, `DTSTAMP:${stamp}`,
+      'BEGIN:VEVENT', `UID:tr-tatil-${iso(h.t)}-${i}@ahmetarici.tr`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${iso(h.t).replace(/-/g, '')}`, `DTEND;VALUE=DATE:${iso(h.t + DAY).replace(/-/g, '')}`,
       `SUMMARY:${h.name}${h.half ? ' (yarım gün)' : ''}${h.est ? ' (tahmini)' : ''}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n'));
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ahmet-arici.github.io//Resmi Tatiller//TR', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:Resmi Tatiller ${year}`, ...ev, 'END:VCALENDAR'].join('\r\n');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ahmetarici.tr//Resmi Tatiller//TR', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:Resmi Tatiller ${year}`, ...ev, 'END:VCALENDAR'].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
     const a = document.createElement('a'); a.href = url; a.download = `resmi-tatiller-${year}.ics`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ahmet-arici.github.io — ortak script
+   ahmetarici.tr — ortak script
    Tüm sayfalarda <script src="assets/site.js" defer></script> ile yüklenir.
    - Ana sayfa dışındaki sayfalara "← ana sayfa" butonu ekler
    - <html data-theme="..."> olan sayfalara tema düğmesi ekler
