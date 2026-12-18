@@ -9,7 +9,7 @@
    - CSS/JS/görsel:   önbellekten hemen ver, arkada güncelle (stale-while-revalidate)
    - Google Fonts ve CDN kütüphaneleri: ilk kullanımda önbelleğe alınır
    ========================================================================== */
-const VERSION = 'v10-2026-12-18';
+const VERSION = 'v11-2026-12-18';
 const PRECACHE = 'precache-' + VERSION;
 const RUNTIME = 'runtime-' + VERSION;
 const EXTERNAL = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com'];
@@ -34,6 +34,7 @@ const FILES = [
   'bioritm.html',
   'birim-cevirici.html',
   'dama.html',
+  'tavla.html',
   'destek-bilgisi.html',
   'dogum-haritasi.html',
   'donanim-testi.html',
