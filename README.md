@@ -42,7 +42,7 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [Metin Araçları](https://ahmet-arici.github.io/metin-araclari.html) | Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash, JWT |
 | [Birim Çevirici](https://ahmet-arici.github.io/birim-cevirici.html) | MB/MiB, bant genişliği (Mbps ↔ MB/s), indirme süresi |
 | [Tarih Hesaplayıcı](https://ahmet-arici.github.io/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
-| [PDF Araçları](https://ahmet-arici.github.io/pdf-araclari.html) | Birleştir, ayır, sayfa sil/döndür/sırala, görselden PDF, PDF'den görsel, sayfa numarası, filigran, küçült |
+| [PDF Araçları](https://ahmet-arici.github.io/pdf-araclari.html) | Birleştir, ayır, **PDF → Word / Excel (Türkçe OCR)**, sayfa sil/döndür/sırala, görselden PDF, PDF'den görsel, sayfa numarası, filigran, küçült |
 | [Atbash Çevirici](https://ahmet-arici.github.io/atbash.html) | Türk alfabesiyle (29 harf) ters alfabe şifreleme/çözme, harf tablosu, paylaşılabilir link |
 | [Destek Bilgisi](https://ahmet-arici.github.io/destek-bilgisi.html) | Sistem ve tarayıcı bilgilerini toplar; kopyala, e-postayla gönder, .txt indir |
 | [Donanım Testi](https://ahmet-arici.github.io/donanim-testi.html) | Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi |
@@ -74,6 +74,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | `assets/vendor/qrcode.js` | qrcode-generator v2.0.4 (MIT) |
 | `assets/vendor/pdf-lib.min.js` | pdf-lib v1.17.1 (MIT): PDF düzenleme |
 | `assets/vendor/pdfjs/` | PDF.js v6.5.438 legacy build (Apache-2.0): PDF görüntüleme; `wasm/` görüntü çözücüleri (BSD/MIT) |
+| `assets/vendor/tesseract/` | Tesseract.js v7.0.0 + core v7.0.0 (Apache-2.0) ve Türkçe dil verisi `tur` 4.0.0_best_int (Apache-2.0, @tesseract.js-data/tur): OCR; sadece taranmış sayfa okunurken yüklenir |
 | `sitemap.xml`, `robots.txt` | Arama motorları için sayfa listesi |
 
 ## Yeni proje ekleme
