@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PDF Araçları — Birleştir, Ayır, Döndür, Küçült</title>
-<meta name="description" content="PDF birleştirme, ayırma, sayfa silme ve döndürme, görselden PDF, PDF&#x27;den görsel, sayfa numarası, filigran ve küçültme. Dosyalar hiçbir sunucuya yüklenmez.">
+<title>PDF Araçları — Birleştir, Ayır, Word/Excel'e Çevir (OCR)</title>
+<meta name="description" content="PDF birleştirme, ayırma, PDF&#x27;den Word ve Excel&#x27;e çevirme (Türkçe OCR), sayfa silme ve döndürme, görselden PDF, sayfa numarası, filigran ve küçültme. Dosyalar hiçbir sunucuya yüklenmez.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ahmet-arici.github.io">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="PDF Araçları — Birleştir, Ayır, Döndür, Küçült">
-<meta property="og:description" content="PDF birleştirme, ayırma, sayfa silme ve döndürme, görselden PDF, PDF&#x27;den görsel, sayfa numarası, filigran ve küçültme. Dosyalar hiçbir sunucuya yüklenmez.">
+<meta property="og:title" content="PDF Araçları — Birleştir, Ayır, Word/Excel'e Çevir (OCR)">
+<meta property="og:description" content="PDF birleştirme, ayırma, PDF&#x27;den Word ve Excel&#x27;e çevirme (Türkçe OCR), sayfa silme ve döndürme, görselden PDF, sayfa numarası, filigran ve küçültme. Dosyalar hiçbir sunucuya yüklenmez.">
 <meta property="og:url" content="https://ahmet-arici.github.io/pdf-araclari.html">
 <meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -85,6 +85,11 @@
 .colors { display: flex; gap: 6px; align-items: center; }
 .colors button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
 .colors button.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.cvt-pages { display: flex; flex-wrap: wrap; gap: 6px; }
+.pchip { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+.pchip.ocr { border-color: var(--accent); color: var(--accent); }
+.pchip.low { border-color: var(--orange); color: var(--orange); }
+#cvtText { width: 100%; font-family: var(--mono); font-size: 12px; white-space: pre; tab-size: 12; }
 .big-result { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 </style>
 </head>
@@ -93,7 +98,7 @@
   <header class="page-head">
     <div class="tag">// araç</div>
     <h1>PDF <span>Araçları</span></h1>
-    <p class="sub">Birleştir, ayır, sayfa sil ve döndür, görselleri PDF yap, PDF'i görsele çevir, sayfa numarası ve filigran ekle, küçült.</p>
+    <p class="sub">Birleştir, ayır, Word ve Excel'e çevir (Türkçe OCR), sayfa sil ve döndür, görselleri PDF yap, PDF'i görsele çevir, sayfa numarası ve filigran ekle, küçült.</p>
     <div class="privacy">🔒 Dosyaların hiçbir sunucuya yüklenmez. Tüm işlemler bu tarayıcının içinde yapılır; internet bağlantısı kesilse de çalışır.</div>
   </header>
 
@@ -101,6 +106,7 @@
     <button class="tab active" data-tool="merge">Birleştir</button>
     <button class="tab" data-tool="split">Ayır</button>
     <button class="tab" data-tool="pages">Sayfa düzenle</button>
+    <button class="tab" data-tool="convert">Word / Excel'e çevir</button>
     <button class="tab" data-tool="img2pdf">Görselden PDF</button>
     <button class="tab" data-tool="pdf2img">PDF'den görsel</button>
     <button class="tab" data-tool="number">Sayfa numarası</button>
@@ -161,6 +167,35 @@
       <div class="prog" hidden><div></div></div><div class="status"></div>
       <div class="pgrid" id="pagesGrid"></div>
       <p class="hint">Sayfayı tutup başka bir sayfanın üstüne bırakarak yerini değiştirebilirsin. 🗑 silinecek olarak işaretler; tekrar basınca geri alır.</p>
+    </div>
+  </section>
+
+  <!-- ===== Word / Excel'e çevir ===== -->
+  <section class="panel tool" data-tool="convert" hidden>
+    <div class="sec-title"><div><h2>PDF'i Word veya Excel'e çevir</h2><p>Yazıları ve tabloları düzenlenebilir hale getirir. Taranmış (resim) sayfalar Türkçe OCR ile okunur. Belge fotoğrafı da seçebilirsin.</p></div></div>
+    <label class="drop" data-drop="convert"><span class="ic">📝</span><b>PDF veya belge fotoğrafı seç</b><span>ya da buraya sürükle bırak</span><input type="file" accept="application/pdf,.pdf,image/*"></label>
+    <div id="cvtBox" hidden>
+      <div class="flist" id="cvtFile"></div>
+      <div class="chips" id="cvtFmt" style="margin-bottom:12px">
+        <button class="chip active" data-f="docx">📝 Word (.docx)</button>
+        <button class="chip" data-f="xlsx">📊 Excel (.xlsx)</button>
+        <button class="chip" data-f="txt">📄 Düz metin (.txt)</button>
+      </div>
+      <div class="opts">
+        <div class="field" data-for-pdf><label for="cvtOcr">Taranmış sayfalar (OCR)</label><select id="cvtOcr"><option value="auto" selected>Otomatik (önerilen)</option><option value="all">Her sayfaya OCR uygula</option><option value="off">OCR kullanma</option></select></div>
+        <div class="field" data-for-pdf><label for="cvtRange">Sayfalar</label><input type="text" id="cvtRange" placeholder="boş = tümü, ör. 1-3, 5"></div>
+        <div class="field" data-for="docx"><label for="cvtBreak">Sayfa sonları</label><select id="cvtBreak"><option value="1" selected>Her PDF sayfası yeni sayfada</option><option value="0">Kesintisiz akış</option></select></div>
+        <div class="field" data-for="xlsx" hidden><label for="cvtSheets">Excel düzeni</label><select id="cvtSheets"><option value="each" selected>Her PDF sayfası ayrı sekme</option><option value="one">Hepsi tek sekmede</option></select></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="cvtGo">Word'e çevir ve indir</button></div>
+      <div class="prog" hidden><div></div></div><div class="status"></div>
+      <div id="cvtResult" hidden>
+        <div class="cvt-pages" id="cvtPages"></div>
+        <div class="sec-title" style="margin:14px 0 6px"><div><b>Önizleme</b> <span class="lbl-sm">· çıkarılan metin</span></div><button class="btn sm" id="cvtCopy">Metni kopyala</button></div>
+        <textarea id="cvtText" readonly rows="12" spellcheck="false"></textarea>
+      </div>
+      <div class="note" style="margin-top:1rem"><b>Bilmen gereken:</b> Yazı tipi, renk ve sayfadaki tam yerleşim birebir korunmaz; amaç metni ve tabloları <b>düzenlenebilir</b> hale getirmektir. Metni olan PDF'lerde sonuç birebir doğrudur. OCR'da (taranmış sayfa) okuma hatası olabilir; özellikle <b>tutar ve numaraları kontrol et</b>.</div>
+      <p class="hint">Taranmış sayfa ilk kez okunurken Türkçe OCR motoru (yaklaşık 6 MB) bir kez indirilir, sonra önbellekten açılır. OCR sayfa başına birkaç saniye sürer.</p>
     </div>
   </section>
 
@@ -265,7 +300,9 @@
       <li><strong>Şifreli PDF'ler</strong> işlenemez. Önce PDF'i açıp tarayıcıda <em>Yazdır → PDF olarak kaydet</em> ile şifresiz bir kopya oluştur.</li>
       <li>Çok büyük dosyalarda (yüzlerce MB) özellikle telefonda tarayıcı yavaşlayabilir. Gerekirse dosyayı önce <em>Ayır</em> ile parçalara böl.</li>
       <li>Birleştirme, ayırma ve sayfa düzenleme kaliteyi <strong>bozmaz</strong>; sayfalar olduğu gibi kopyalanır.</li>
-      <li>Word ↔ PDF çevirme tarayıcıda düzgün yapılamadığı için burada yok. Word'de <em>Farklı Kaydet → PDF</em> en sağlıklı yoldur.</li>
+      <li><strong>PDF → Word/Excel:</strong> Metni olan PDF'lerde yazılar birebir alınır. Taranmış sayfalarda OCR'ın iyi okuması için tarama <strong>düz, net ve en az 200 DPI</strong> olmalı.</li>
+      <li>Excel'de <code>1.234,56</code> gibi tutarlar <strong>sayı</strong> olarak yazılır; doğrudan toplama yapabilirsin. Başında 0 olan numaralar (telefon, sicil) metin olarak kalır.</li>
+      <li>Word → PDF için en sağlıklı yol Word'de <em>Farklı Kaydet → PDF</em>'dir.</li>
     </ul>
   </div>
 </div>
@@ -995,13 +1032,623 @@
     } catch (e) { u.fail(e); }
   };
 
+  // =============== 9) Word / Excel'e çevir (metin katmanı + Türkçe OCR) ===============
+  // ---- OCR motoru (Tesseract.js) yalnızca gerektiğinde yüklenir ----
+  let tessP = null, ocrP = null, ocrLog = null;
+  function tesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tessP) tessP = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = VENDOR + 'tesseract/tesseract.min.js';
+      s.onload = () => res(window.Tesseract);
+      s.onerror = () => { tessP = null; rej(new Error('OCR motoru yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.')); };
+      document.head.appendChild(s);
+    });
+    return tessP;
+  }
+  function ocrWorker() {
+    if (!ocrP) ocrP = (async () => {
+      const T = await tesseract();
+      const w = await T.createWorker('tur', 1, {
+        workerPath: VENDOR + 'tesseract/worker.min.js',
+        corePath: VENDOR + 'tesseract/',
+        langPath: VENDOR + 'tesseract',
+        gzip: true, cacheMethod: 'none',
+        logger: m => ocrLog && ocrLog(m),
+      });
+      await w.setParameters({ user_defined_dpi: '300' });
+      return w;
+    })().catch(e => { ocrP = null; throw new Error('OCR motoru başlatılamadı. Sayfayı yenileyip tekrar dene.'); });
+    return ocrP;
+  }
+  addEventListener('pagehide', () => { if (ocrP) ocrP.then(w => w.terminate()).catch(() => {}); ocrP = null; });
+
+  // ---- Metin parçaları (item) → satırlar → hücreler ----
+  // item: { x, x2, base, fh, text, b }  (birim: PDF noktası, y aşağı doğru artar)
+  const mul = (m1, m2) => [m1[0] * m2[0] + m1[2] * m2[1], m1[1] * m2[0] + m1[3] * m2[1], m1[0] * m2[2] + m1[2] * m2[3], m1[1] * m2[2] + m1[3] * m2[3], m1[0] * m2[4] + m1[2] * m2[5] + m1[4], m1[1] * m2[4] + m1[3] * m2[5] + m1[5]];
+  const BOLD_RE = /bold|black|heavy|semibold|demi|[-,]bd\b|w[67]00/i;
+  const BULLET_RE = /^([•●▪■◦·‣○□➢►✓\-–*]|\d{1,2}[.)]|[a-zçğıöşü][.)])$/i;
+  const NUM_TOK = /^([-−+(]?[₺$€]?\d[\d.,]*%?\)?(\s?(TL|₺))?|%\d[\d.,]*|\d{1,2}[./]\d{1,2}[./]\d{2,4})$/;
+  const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+
+  async function textItems(page) {
+    const vp = page.getViewport({ scale: 1 });
+    const tc = await page.getTextContent();
+    let opsOk = false;
+    try { await page.getOperatorList(); opsOk = true; } catch (e) {}   // kalın yazıyı tanımak için yazı tiplerini yükler
+    const fontBold = {};
+    const isBold = fn => {
+      if (fn in fontBold) return fontBold[fn];
+      let nm = '';
+      try { if (opsOk && page.commonObjs.has(fn)) { const f = page.commonObjs.get(fn); nm = (f && (f.name || f.loadedName)) || ''; if (f && f.bold) nm += ' bold'; } } catch (e) {}
+      const st = tc.styles && tc.styles[fn]; if (st && st.fontFamily) nm += ' ' + st.fontFamily;
+      return (fontBold[fn] = BOLD_RE.test(nm));
+    };
+    const out = [], seen = new Set();
+    let chars = 0, junk = 0;
+    for (const it of tc.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const m = mul(vp.transform, it.transform);
+      if (m[0] <= 0 || Math.abs(m[1]) > m[0] * .2) continue;   // dikey/eğik/ters yazıları (kenar damgaları) atla
+      const fh = Math.hypot(m[2], m[3]); if (fh < 1) continue;
+      const x = m[4], base = m[5], w = it.width > 0 ? it.width : it.str.length * fh * .5;
+      const key = it.str + '|' + Math.round(x) + '|' + Math.round(base);
+      if (seen.has(key)) continue;   // sahte kalın için iki kez basılmış yazı
+      seen.add(key);
+      for (const ch of it.str) { if (/\s/.test(ch)) continue; chars++; const c = ch.codePointAt(0); if (c === 0xFFFD || (c >= 0xE000 && c <= 0xF8FF) || c < 32) junk++; }
+      out.push({ x, x2: x + w, base, fh, text: it.str.replace(/\s+/g, ' '), b: isBold(it.fontName) });
+    }
+    return { items: out, w: vp.width, h: vp.height, chars, junk };
+  }
+
+  // Tablo çizgilerini sil: ince ve uzun koyu çizgiler OCR'ı şaşırtır ("|", "(", "—" gürültüsü, birleşen kelimeler)
+  function removeRules(cv) {
+    const W = cv.width, H = cv.height, ctx = cv.getContext('2d', { willReadFrequently: true });
+    const img = ctx.getImageData(0, 0, W, H), d = img.data, N = W * H;
+    const dark = new Uint8Array(N);
+    for (let i = 0, j = 0; j < N; i += 4, j++) dark[j] = d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114 < 190 ? 1 : 0;
+    const hm = new Uint8Array(N), vm = new Uint8Array(N);
+    const minH = Math.max(120, W * .05), minV = Math.max(120, H * .04), maxT = Math.max(5, Math.round(W * .003));
+    // hafif eğik taramada çizgi her ~100 pikselde 1 piksel kayar: komşu satır/sütunu da koyu say
+    const dH = j => dark[j] || (j >= W && dark[j - W]) || (j + W < N && dark[j + W]);
+    const dV = j => dark[j] || (j % W && dark[j - 1]) || ((j + 1) % W && dark[j + 1]);
+    for (let y = 0; y < H; y++) { const o = y * W; let run = 0; for (let x = 0; x <= W; x++) { if (x < W && dH(o + x)) run++; else { if (run >= minH) for (let k = o + x - run; k < o + x; k++) if (dark[k]) hm[k] = 1; run = 0; } } }
+    for (let x = 0; x < W; x++) { let run = 0; for (let y = 0; y <= H; y++) { if (y < H && dV(y * W + x)) run++; else { if (run >= minV) for (let k = y - run; k < y; k++) if (dark[k * W + x]) vm[k * W + x] = 1; run = 0; } } }
+    // kalın alanlar (koyu zeminli başlıklar, büyük harf gövdeleri) çizgi değildir: dokunma
+    for (let x = 0; x < W; x++) { let run = 0; for (let y = 0; y <= H; y++) { if (y < H && hm[y * W + x]) run++; else { if (run > maxT) for (let k = y - run; k < y; k++) hm[k * W + x] = 0; run = 0; } } }
+    for (let y = 0; y < H; y++) { const o = y * W; let run = 0; for (let x = 0; x <= W; x++) { if (x < W && vm[o + x]) run++; else { if (run > maxT) vm.fill(0, o + x - run, o + x); run = 0; } } }
+    let n = 0;
+    const white = j => { const i = j * 4; d[i] = d[i + 1] = d[i + 2] = 255; };
+    for (let j = 0; j < N; j++) {
+      if (hm[j]) { white(j); if (j >= W) white(j - W); if (j + W < N) white(j + W); n++; }
+      if (vm[j]) { white(j); if (j % W) white(j - 1); if ((j + 1) % W) white(j + 1); n++; }
+    }
+    if (n) ctx.putImageData(img, 0, 0);
+    return n;
+  }
+
+  async function ocrItems(canvas, sc, onProg) {
+    const w = await ocrWorker();
+    removeRules(canvas);
+    ocrLog = m => { if (m.status === 'recognizing text' && onProg) onProg(m.progress); };
+    const { data } = await w.recognize(canvas, {}, { blocks: true, text: false });
+    ocrLog = null;
+    const lines = [];
+    for (const bl of data.blocks || []) for (const pa of bl.paragraphs || []) for (const ln of pa.lines || []) lines.push(ln);
+    // Eğikliği bul (satır tabanlarının ortanca eğimi) ve düzelt
+    const slopes = lines.filter(l => l.baseline && l.baseline.x1 - l.baseline.x0 > 80).map(l => (l.baseline.y1 - l.baseline.y0) / (l.baseline.x1 - l.baseline.x0));
+    const k = median(slopes) || 0;
+    const items = [];
+    let confSum = 0, confN = 0;
+    for (const ln of lines) {
+      // yaklaşık punto: büyük harf/rakam yüksekliği ≈ 0,7 em; yoksa küçük harf (x) yüksekliği ≈ 0,5 em.
+      // Harf kutuları küçük olduğu için eğiklik ve noktalı harfler (İ, Ö, Ü) ölçüyü bozmaz.
+      const capH = [], xH = [];
+      for (const wd of ln.words || []) for (const sy of wd.symbols || []) {
+        const h = sy.bbox.y1 - sy.bbox.y0;
+        if (/^[A-HJ-NPR-Z0-9bdfhklt]$/.test(sy.text)) capH.push(h); else if (/^[acemnorsuvwxz]$/.test(sy.text)) xH.push(h);
+      }
+      const fh = (capH.length >= 2 ? median(capH) / .7 : xH.length >= 2 ? median(xH) / .52 : (ln.bbox.y1 - ln.bbox.y0) * .85) / sc;
+      const bl = ln.baseline || { x0: ln.bbox.x0, y0: ln.bbox.y1, x1: ln.bbox.x1, y1: ln.bbox.y1 };
+      const bs = bl.x1 !== bl.x0 ? (bl.y1 - bl.y0) / (bl.x1 - bl.x0) : 0;
+      (ln.words || []).forEach((wd, wi) => {
+        let t = (wd.text || '').trim();
+        if (!wi && /^[*«°+•●■▪]$/.test(t)) t = '•';   // madde işareti genelde "*" okunur
+        if (!t) return;
+        if (/^[|\[\]{}_]+$/.test(t)) return;                                     // tablo çizgileri
+        if (wd.confidence < 45 && /^[^\p{L}\p{N}•]+$/u.test(t)) return;          // düşük güvenli işaret gürültüsü
+        const cx = (wd.bbox.x0 + wd.bbox.x1) / 2;
+        const by = bl.y0 + bs * (cx - bl.x0);
+        items.push({ x: wd.bbox.x0 / sc, x2: wd.bbox.x1 / sc, base: (by - k * cx) / sc, fh, text: t, b: false, c: wd.confidence });
+        confSum += wd.confidence * t.length; confN += t.length;
+      });
+    }
+    return { items, conf: confN ? confSum / confN : 0 };
+  }
+
+  function toLines(items) {
+    const its = [...items].sort((a, b) => a.base - b.base || a.x - b.x);
+    const lines = [];
+    let cur = null;
+    for (const it of its) {
+      if (cur && Math.abs(it.base - cur.base) <= .45 * Math.min(it.fh, cur.fh)) { cur.items.push(it); cur.base = (cur.base * (cur.items.length - 1) + it.base) / cur.items.length; }
+      else { cur = { base: it.base, fh: it.fh, items: [it] }; lines.push(cur); }
+    }
+    for (const l of lines) {
+      l.items.sort((a, b) => a.x - b.x);
+      l.fh = median(l.items.map(i => i.fh));
+      // İki yana yaslı satırda kelime araları geniş ama birbirine eşittir: bunları hücre sınırı sayma
+      const gs = [];
+      for (let k = 1; k < l.items.length; k++) { const g = l.items[k].x - l.items[k - 1].x2; if (g > l.fh * .12) gs.push(g); }
+      let segGap = .9;
+      if (gs.length >= 3) {
+        const m = median(gs), similar = gs.filter(g => g >= m * .8 && g <= m * 1.25).length;
+        if (similar >= 3 && similar >= gs.length * .6) segGap = Math.max(.9, Math.min(1.6 * m / l.fh, 2.5));
+      }
+      const segs = [];
+      let s = null;
+      for (const it of l.items) {
+        const fh = Math.max(it.fh, s ? s.fh : 0);
+        const gap = s ? it.x - s.x2 : 0;
+        const numSplit = s && gap > Math.max(.45, segGap - .45) * fh && (NUM_TOK.test(it.text.trim()) || NUM_TOK.test(s.last));   // tutar sütunları metne yakın olabilir
+        if (s && (BULLET_RE.test(s.text.trim()) || (!numSplit && gap <= segGap * fh))) {
+          const sp = gap > .12 * fh && !/\s$/.test(s.text) && !/^\s/.test(it.text);
+          const t = (sp ? ' ' : '') + it.text;
+          s.text += t; s.x2 = Math.max(s.x2, it.x2); s.last = it.text.trim();
+          const last = s.runs[s.runs.length - 1];
+          if (last.b === it.b) last.t += t; else s.runs.push({ t, b: it.b });
+        } else {
+          s = { x: it.x, x2: it.x2, fh: it.fh, text: it.text, last: it.text.trim(), runs: [{ t: it.text, b: it.b }] };
+          segs.push(s);
+        }
+      }
+      for (const sg of segs) { sg.text = sg.text.trim(); sg.runs[0].t = sg.runs[0].t.replace(/^\s+/, ''); const lr = sg.runs[sg.runs.length - 1]; lr.t = lr.t.replace(/\s+$/, ''); sg.b = sg.runs.every(r => r.b || !r.t.trim()); }
+      l.segs = segs.filter(sg => sg.text);
+      l.x = l.segs.length ? l.segs[0].x : 0; l.x2 = l.segs.length ? l.segs[l.segs.length - 1].x2 : 0;
+    }
+    return lines.filter(l => l.segs.length);
+  }
+
+  // Sütun bantları: çok hücreli satırların kapladığı yatay aralıklar
+  function colBands(lines) {
+    const multi = lines.filter(l => l.segs.length > 1);
+    if (!multi.length) return [];
+    const minX = Math.floor(Math.min(...multi.map(l => l.x))), maxX = Math.ceil(Math.max(...multi.map(l => l.x2)));
+    const cov = new Uint16Array(maxX - minX + 2);
+    for (const l of multi) for (const s of l.segs) for (let x = Math.floor(s.x) - minX; x <= Math.ceil(s.x2) - minX; x++) cov[x]++;
+    const thr = multi.length >= 5 ? Math.max(1, Math.floor(multi.length * .12)) : 0;   // tek bir taşkın satır sütun boşluğunu kapatmasın
+    const bands = [];
+    let st = -1;
+    for (let x = 0; x < cov.length; x++) {
+      if (cov[x] > thr) { if (st < 0) st = x; }
+      else if (st >= 0) { bands.push([st + minX, x - 1 + minX]); st = -1; }
+    }
+    if (st >= 0) bands.push([st + minX, cov.length - 1 + minX]);
+    // Hiçbir satırda birlikte dolu olmayan komşu bantları birleştir (ör. sola yaslı başlık + sağa yaslı sayılar)
+    for (let merged = true; merged && bands.length > 1;) {
+      merged = false;
+      const sets = multi.map(l => new Set(l.segs.map(s => bandOf(bands, s))));
+      for (let i = 0; i + 1 < bands.length; i++) {
+        if (!sets.some(st2 => st2.has(i) && st2.has(i + 1))) { bands.splice(i, 2, [bands[i][0], bands[i + 1][1]]); merged = true; break; }
+      }
+    }
+    return bands;
+  }
+  function bandOf(bands, s) {
+    for (let i = 0; i < bands.length; i++) if (s.x <= bands[i][1] + 1) return i;
+    return bands.length - 1;
+  }
+  // Satırları bantlara yerleştir → [[hücre|null...]]
+  function gridRows(lines, bands) {
+    const n = Math.max(1, bands.length);
+    return lines.map(l => {
+      const row = new Array(n).fill(null);
+      for (const s of l.segs) {
+        const i = bands.length ? bandOf(bands, s) : 0;
+        if (row[i]) { row[i].text += ' ' + s.text; row[i].runs.push({ t: ' ', b: false }, ...s.runs); row[i].b = row[i].b && s.b; }
+        else row[i] = { text: s.text, runs: s.runs.map(r => ({ ...r })), b: s.b, x: s.x, x2: s.x2 };
+      }
+      return row;
+    });
+  }
+
+  // ---- Sayı tanıma (Türkçe biçim öncelikli): "1.234,56" → 1234.56 ----
+  function parseNum(raw) {
+    let t = raw.trim();
+    if (!t || t.length > 24) return null;
+    let cur = false, pct = false, neg = false;
+    const c2 = t.replace(/^(₺|TL|TRY)\s*|\s*(₺|TL|TRY)$/i, ''); if (c2 !== t) { cur = true; t = c2; }
+    if (/^%\s*/.test(t) || /\s*%$/.test(t)) { pct = true; t = t.replace(/^%\s*|\s*%$/g, ''); }
+    if (/\s/.test(t)) return null;   // "5 32.450,00" gibi birleşmiş değerler asla tek sayı sayılmaz
+    if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+    if (/^[-−–]/.test(t)) { neg = !neg; t = t.slice(1); }
+    if (/^\+/.test(t)) t = t.slice(1);
+    let v, dec = 0, grp = false;
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) { grp = true; dec = (t.split(',')[1] || '').length; v = +t.replace(/\./g, '').replace(',', '.'); }
+    else if (/^\d+,\d+$/.test(t)) { dec = t.split(',')[1].length; v = +t.replace(',', '.'); }
+    else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) { grp = true; dec = (t.split('.')[1] || '').length; v = +t.replace(/,/g, ''); }
+    else if (/^\d+(\.\d+)?$/.test(t)) { if (/^0\d/.test(t) || /^\d{10,}$/.test(t)) return null; dec = (t.split('.')[1] || '').length; v = +t; }
+    else return null;
+    if (!isFinite(v) || t.replace(/\D/g, '').length > 15) return null;
+    if (neg) v = -v;
+    if (pct) return { v: v / 100, s: dec ? 5 : 4 };
+    if (cur) return { v, s: 6 };
+    return { v, s: dec === 2 ? 2 : grp && !dec ? 3 : 0 };
+  }
+
+  // ---- Sayfa → Word blokları ----
+  function pageBlocks(lines, W, ocr) {
+    const tol = ocr ? .3 : .15;   // OCR'da ölçülen yazı boyutu satırdan satıra oynar
+    const blocks = [];
+    if (!lines.length) return blocks;
+    // gövde yazı boyutu ve satır aralığı
+    // gövde boyutu: karakter sayısıyla ağırlıklı ortanca
+    const ws = lines.map(l => [l.fh, l.segs.reduce((s, x) => s + x.text.length, 0)]).sort((a, b) => a[0] - b[0]);
+    let half = ws.reduce((s, x) => s + x[1], 0) / 2, body = ws[0][0];
+    for (const [f, c] of ws) { body = f; if ((half -= c) <= 0) break; }
+    const gaps = [];
+    for (let i = 1; i < lines.length; i++) { const g = lines[i].base - lines[i - 1].base; if (Math.abs(lines[i].fh - body) < body * tol && Math.abs(lines[i - 1].fh - body) < body * tol && g < body * 3) gaps.push(g); }
+    const lineGap = median(gaps) || body * 1.3;
+    const lvl = l => l.fh >= body * 1.6 ? 1 : l.fh >= body * (ocr ? 1.22 : 1.12) ? 2 : 0;
+    const part = (l, segs) => ({ ...l, segs, x: segs[0].x, x2: segs[segs.length - 1].x2 });
+    // Sütun içindeki parçaları tek satır yap (iki yana yaslı sütunda kelimeler ayrı parça gelebilir)
+    const joinSegs = segs => segs.length < 2 ? segs : [{
+      x: segs[0].x, x2: segs[segs.length - 1].x2, fh: segs[0].fh, text: segs.map(x => x.text).join(' '), b: segs.every(x => x.b),
+      runs: segs.flatMap((x, i) => i ? [{ t: ' ', b: false }, ...x.runs] : x.runs),
+    }];
+    const side = (l, g, leftSide) => { const sg = l.segs.filter(x => leftSide ? x.x2 <= g : x.x >= g); return sg.length ? part(l, joinSegs(sg)) : null; };
+
+    let para = null, prev = null;
+    const flush = () => { if (para) blocks.push(para); para = null; prev = null; };
+    const addLine = (l, Lleft, Lright) => {
+      const lv = lvl(l);
+      const text = l.segs.map(s => s.text).join(' ');
+      const isBullet = BULLET_RE.test(text.split(' ')[0]) && text.length > 2;
+      const centered = Math.abs((l.x + l.x2) / 2 - W / 2) < W * .03 && l.x > Lleft + l.fh * 3;
+      let brk = !para || !prev;
+      if (!brk) {
+        const g = l.base - prev.base;
+        brk = lv !== para.lvl || Math.abs(l.fh - prev.fh) > prev.fh * tol || g > lineGap * 1.45 || g < 0 || isBullet ||
+          l.x > prev.x + l.fh * 1.5 || prev.x2 + (text.split(' ')[0].length + 1) * l.fh * .5 < Lright - l.fh * .5 || para.center !== centered || (lv === 0 && prev.segs.every(s => s.b) !== l.segs.every(s => s.b));
+      }
+      if (brk) { flush(); para = { type: 'p', lvl: lv, li: isBullet, center: centered, runs: [] }; }
+      else {
+        const lr = para.runs[para.runs.length - 1];
+        if (/\p{L}-$/u.test(lr.t) && /^\p{Ll}/u.test(text)) lr.t = lr.t.slice(0, -1);   // satır sonu tirelemesi
+        else para.runs.push({ t: ' ', b: false });
+      }
+      l.segs.forEach((s, k) => {
+        if (k) para.runs.push({ t: s.x - l.segs[k - 1].x2 > l.fh * 2 ? '\t' : ' ', b: false });
+        para.runs.push(...s.runs.map(r => ({ ...r })));
+      });
+      prev = l;
+    };
+
+    // Bir bölümü işle: tablolar + paragraflar
+    const section = ls => {
+      if (!ls.length) return;
+      const xs = ls.map(l => l.x).sort((a, b) => a - b), x2s = ls.map(l => l.x2).sort((a, b) => a - b);
+      const left = xs[Math.floor(xs.length * .1)], right = x2s[Math.floor(x2s.length * .9)];
+      // tablo bölgeleri: art arda en az 2 çok hücreli satır, en az 2 sütuna yayılmış
+      const kind = new Array(ls.length).fill(null);
+      for (let i = 0; i < ls.length;) {
+        if (ls[i].segs.length < 2) { i++; continue; }
+        let j = i; while (j < ls.length && ls[j].segs.length >= 2 && (j === i || ls[j].base - ls[j - 1].base < lineGap * 3)) j++;
+        if (j - i >= 2) {
+          const run = ls.slice(i, j), bands = colBands(run);
+          const spread = run.filter(l => new Set(l.segs.map(s => bandOf(bands, s))).size >= 2).length;
+          if (bands.length >= 2 && spread >= 2) for (let k = i; k < j; k++) kind[k] = { run, bands };
+        }
+        i = Math.max(j, i + 1);
+      }
+      for (let i = 0; i < ls.length; i++) {
+        const k = kind[i];
+        if (!k) { addLine(ls[i], left, right); continue; }
+        flush();
+        blocks.push({ type: 'table', rows: gridRows(k.run, k.bands), widths: k.bands.map((b, n) => (n + 1 < k.bands.length ? k.bands[n + 1][0] : b[1] + 4) - b[0]) });
+        i += k.run.length - 1;
+      }
+      flush();
+    };
+
+    // Çok sütunlu sayfa düzeni (gazete/bülten): metnin ortasında çok satır boyunca boş kalan dikey şerit
+    const g = findGutter(lines, body);
+    const regions = [];
+    if (g == null) regions.push({ lines, g: null });
+    else {
+      let cur = null;
+      for (const l of lines) {
+        const split = !l.segs.some(s => s.x < g - 1 && s.x2 > g + 1);
+        if (!cur || cur.split !== split) { cur = { split, lines: [] }; regions.push(cur); }
+        cur.lines.push(l);
+      }
+      const avg = a => a.reduce((s, x) => s + x.text.length, 0) / (a.length || 1);
+      for (const r of regions) {
+        r.g = null;
+        if (!r.split) continue;
+        const L = r.lines.map(l => side(l, g, true)).filter(Boolean).map(l => l.segs[0]), R = r.lines.map(l => side(l, g, false)).filter(Boolean).map(l => l.segs[0]);
+        if (L.length >= 3 && R.length >= 3 && avg(L) > 25 && avg(R) > 25) r.g = g;   // kısa hücreler = tablo, sütun düzeni değil
+      }
+    }
+    // sütunsuz komşu bölgeleri birleştir (tablolar bölünmesin)
+    const merged = [];
+    for (const r of regions) { const last = merged[merged.length - 1]; if (last && last.g == null && r.g == null) last.lines.push(...r.lines); else merged.push({ lines: [...r.lines], g: r.g }); }
+    for (const r of merged) {
+      if (r.g == null) { section(r.lines); continue; }
+      section(r.lines.map(l => side(l, r.g, true)).filter(Boolean));
+      section(r.lines.map(l => side(l, r.g, false)).filter(Boolean));
+    }
+    flush();
+    return blocks;
+  }
+
+  // Sütun boşluğu: sayfanın orta bölgesinde, satırların en az %90'ının dokunmadığı en geniş dikey şerit
+  function findGutter(lines, body) {
+    if (lines.length < 8) return null;
+    const minX = Math.floor(Math.min(...lines.map(l => l.x))), maxX = Math.ceil(Math.max(...lines.map(l => l.x2)));
+    const span = maxX - minX; if (span < body * 20) return null;
+    const cov = new Uint16Array(span + 2);
+    for (const l of lines) for (const s of l.segs) for (let x = Math.max(0, Math.floor(s.x) - minX); x <= Math.min(span, Math.ceil(s.x2) - minX); x++) cov[x]++;
+    const thr = Math.max(1, Math.floor(lines.length * .1));
+    let best = null, st = -1;
+    const lo = span * .25, hi = span * .75;
+    for (let x = 0; x <= span + 1; x++) {
+      if (x <= span && cov[x] <= thr) { if (st < 0) st = x; }
+      else if (st >= 0) {
+        const w = x - st, c = st + w / 2;
+        if (w >= body * 1.2 && c > lo && c < hi && (!best || w > best.w)) best = { w, c };
+        st = -1;
+      }
+    }
+    if (!best) return null;
+    const g = best.c + minX;
+    const nl = lines.filter(l => l.segs.some(s => s.x2 <= g)).length, nr = lines.filter(l => l.segs.some(s => s.x >= g)).length;
+    return nl >= 5 && nr >= 5 ? g : null;
+  }
+
+  // ---- Bloklar → düz metin ----
+  function blocksText(blocks) {
+    return blocks.map(b => b.type === 'table'
+      ? b.rows.map(r => r.map(c => c ? c.text : '').join('\t').replace(/\t+$/, '')).join('\n')
+      : b.runs.map(r => r.t).join('')).join('\n\n');
+  }
+
+  // ---- XML yardımcıları ----
+  const enc8 = new TextEncoder();
+  const xesc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const XH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const zipXml = files => makeZip(files.map(([name, s]) => ({ name, data: enc8.encode(XH + s) })));
+
+  // ---- DOCX yazıcı ----
+  function buildDocx(pages, breaks) {
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const first = pages[0] || { w: 595, h: 842 };
+    const pw = Math.round(first.w * 20), ph = Math.round(first.h * 20), mg = 1134;
+    const textW = Math.max(3000, pw - 2 * mg);
+    const run = r => {
+      const parts = r.t.split('\t');
+      return parts.map((p, i) => (i ? '<w:r><w:tab/></w:r>' : '') + (p ? `<w:r>${r.b ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${xesc(p)}</w:t></w:r>` : '')).join('');
+    };
+    const runs = rs => { const m = []; for (const r of rs) { const l = m[m.length - 1]; if (l && l.b === r.b && r.t !== '\t') l.t += r.t; else m.push({ ...r }); } return m.map(run).join(''); };
+    const para = b => {
+      const pPr = (b.lvl ? `<w:pStyle w:val="Heading${b.lvl}"/>` : b.li ? '<w:pStyle w:val="ListParagraph"/>' : '') + (b.center ? '<w:jc w:val="center"/>' : '');
+      return `<w:p>${pPr ? `<w:pPr>${pPr}</w:pPr>` : ''}${runs(b.lvl ? b.runs.map(r => ({ ...r, b: false })) : b.runs)}</w:p>`;
+    };
+    const table = b => {
+      const tot = b.widths.reduce((s, x) => s + Math.max(x, 1), 0) || 1;
+      const cw = b.widths.map(x => Math.max(600, Math.round(Math.max(x, 1) / tot * textW)));
+      let x = `<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>${cw.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+      for (const row of b.rows) {
+        x += '<w:tr>' + row.map((c, i) => {
+          const num = c && parseNum(c.text);
+          return `<w:tc><w:tcPr><w:tcW w:w="${cw[i]}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/>${num ? '<w:jc w:val="right"/>' : ''}</w:pPr>${c ? runs(c.runs) : ''}</w:p></w:tc>`;
+        }).join('') + '</w:tr>';
+      }
+      return x + '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
+    };
+    let body = '';
+    pages.forEach((pg, i) => {
+      if (i && breaks) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+      if (!pg.blocks.length) body += `<w:p><w:r><w:rPr><w:i/><w:color w:val="808080"/></w:rPr><w:t xml:space="preserve">[${pg.no}. sayfada metin bulunamadı]</w:t></w:r></w:p>`;
+      for (const b of pg.blocks) body += b.type === 'table' ? table(b) : para(b);
+    });
+    const doc = `<w:document xmlns:w="${W}"><w:body>${body}<w:sectPr><w:pgSz w:w="${pw}" w:h="${ph}"${pw > ph ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="${mg}" w:right="${mg}" w:bottom="${mg}" w:left="${mg}" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const styles = `<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3864"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="2F5496"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="60"/><w:ind w:left="567" w:hanging="283"/></w:pPr></w:style>
+<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="A0A0A0"/><w:left w:val="single" w:sz="4" w:space="0" w:color="A0A0A0"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="A0A0A0"/><w:right w:val="single" w:sz="4" w:space="0" w:color="A0A0A0"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="A0A0A0"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="A0A0A0"/></w:tblBorders><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+    return zipXml([
+      ['[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ['word/_rels/document.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['word/document.xml', doc],
+      ['word/styles.xml', styles],
+    ]);
+  }
+
+  // ---- XLSX yazıcı ----
+  const colName = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+  function sheetXml(rows) {
+    const widths = [];
+    let x = '', r = 0;
+    for (const row of rows) {
+      r++;
+      if (!row || !row.some(Boolean)) continue;
+      x += `<row r="${r}">`;
+      row.forEach((c, i) => {
+        if (!c || !c.text) return;
+        const ref = colName(i) + r, t = c.text.slice(0, 32000);
+        widths[i] = Math.max(widths[i] || 0, Math.min(60, t.length));
+        const n = c.forceText ? null : parseNum(t);
+        if (n) x += `<c r="${ref}"${n.s ? ` s="${n.s}"` : ''}><v>${n.v}</v></c>`;
+        else x += `<c r="${ref}" t="inlineStr"${c.b ? ' s="1"' : ''}><is><t xml:space="preserve">${xesc(t)}</t></is></c>`;
+      });
+      x += '</row>';
+    }
+    const cols = widths.map((w, i) => w ? `<col min="${i + 1}" max="${i + 1}" width="${Math.max(8, Math.round(w * 1.1 + 2))}" customWidth="1"/>` : '').join('');
+    return `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${x}</sheetData></worksheet>`;
+  }
+  function buildXlsx(sheets) {   // [{name, rows}]
+    const ct = sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
+    const used = new Set();
+    const names = sheets.map(s => { let n = s.name.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31), k = 2; while (used.has(n.toLowerCase())) n = (s.name.slice(0, 27) + ' (' + k++ + ')'); used.add(n.toLowerCase()); return n; });
+    const styles = '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="#,##0.00\\ &quot;₺&quot;"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    return zipXml([
+      ['[Content_Types].xml', `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ct}</Types>`],
+      ['_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xesc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', styles],
+      ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.rows)]),
+    ]);
+  }
+  // Word blokları → Excel satırları: paragraf tek hücre (sekmeyle ayrılanlar ayrı hücre), tablo kendi sütunlarında
+  function excelRows(blocks) {
+    const out = [];
+    blocks.forEach((b, i) => {
+      if (b.type === 'table') {
+        if (out.length && out[out.length - 1]) out.push(null);
+        out.push(...b.rows.map(r => r.map(c => c && { text: c.text, b: c.b })));
+        out.push(null);
+        return;
+      }
+      if (b.lvl && out.length && out[out.length - 1]) out.push(null);
+      const bold = !!b.lvl || b.runs.every(r => r.b || !r.t.trim());
+      out.push(b.runs.map(r => r.t).join('').split('\t').map(t => t.trim() ? { text: t.trim(), b: bold, forceText: !!b.lvl } : null));
+    });
+    while (out.length && !out[out.length - 1]) out.pop();
+    return out;
+  }
+
+  // ---- Arayüz ----
+  let cvt = null, cvtFmt = 'docx';
+  const FMT_LBL = { docx: "Word'e çevir ve indir", xlsx: "Excel'e çevir ve indir", txt: 'Metne çevir ve indir' };
+  dropzone('convert', async files => {
+    const u = ui('convert'); u.msg(''); $('cvtResult').hidden = true;
+    const f = files.find(x => isPdf(x) || isImg(x));
+    if (!f) { cvt = null; return u.fail(new Error('Lütfen bir PDF veya görsel (JPG, PNG) seç.')); }
+    if (cvt && cvt.view && cvt.view.close) cvt.view.close();
+    cvt = null;
+    if (isPdf(f)) { cvt = await loadSingle('convert', [f], $('cvtFile'), $('cvtBox')); if (cvt) cvt.kind = 'pdf'; }
+    else {
+      try {
+        const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+        $('cvtBox').hidden = false;
+        $('cvtFile').innerHTML = `<div class="fitem"><span class="grip">🖼️</span><div class="th"></div><div style="min-width:0"><div class="nm">${esc(f.name)}</div><div class="meta">${fmtSize(f.size)} · ${bmp.width}×${bmp.height} px · OCR ile okunacak</div></div><div class="btns"></div></div>`;
+        const th = document.createElement('canvas'), r = Math.min(92 / bmp.width, 116 / bmp.height);
+        th.width = Math.max(1, Math.round(bmp.width * r)); th.height = Math.max(1, Math.round(bmp.height * r));
+        th.getContext('2d').drawImage(bmp, 0, 0, th.width, th.height);
+        $('cvtFile').querySelector('.th').replaceChildren(th);
+        cvt = { kind: 'img', file: f, bmp };
+      } catch (e) { $('cvtBox').hidden = true; u.fail(new Error('Görsel açılamadı. JPG veya PNG dene.')); }
+    }
+    document.querySelectorAll('[data-for-pdf]').forEach(el => el.hidden = !cvt || cvt.kind !== 'pdf');
+  });
+  $('cvtFmt').onclick = e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    cvtFmt = c.dataset.f;
+    $('cvtFmt').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+    document.querySelectorAll('.tool[data-tool="convert"] [data-for]').forEach(el => el.hidden = el.dataset.for !== cvtFmt);
+    $('cvtGo').textContent = FMT_LBL[cvtFmt];
+  };
+  $('cvtCopy').onclick = () => Site.copy($('cvtText').value, 'Metin kopyalandı');
+
+  // Görseli OCR için uygun boyutta tuvale çiz (uzun kenar ~3400 px ≈ A4'te 300 DPI, en fazla 12 MP)
+  function imgCanvas(bmp) {
+    const long = Math.max(bmp.width, bmp.height);
+    let sc = long < 3200 ? Math.min(3, 3400 / long) : 1;   // küçük fotoğrafı büyüt: OCR rakamları çok daha iyi okur
+    sc = Math.min(sc, Math.sqrt(12e6 / (bmp.width * bmp.height)));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    return cv;
+  }
+
+  $('cvtGo').onclick = async () => {
+    const u = ui('convert'); if (!cvt) return;
+    const mode = $('cvtOcr').value;
+    let idx;
+    if (cvt.kind === 'img') idx = [0];
+    else {
+      const n = cvt.view.numPages;
+      try { idx = $('cvtRange').value.trim() ? [...new Set(parseRanges($('cvtRange').value, n).flat())] : Array.from({ length: n }, (_, i) => i); } catch (e) { return u.fail(e); }
+    }
+    u.start('Hazırlanıyor…'); $('cvtResult').hidden = true;
+    const pages = [];
+    let ocrCount = 0;
+    try {
+      for (let k = 0; k < idx.length; k++) {
+        const no = idx[k] + 1, tot = idx.length;
+        const step = (f, msg) => u.step(k + f, tot, (tot > 1 ? `${k + 1}/${tot} · ` : '') + msg);
+        let lines = [], W = 595, H = 842, src = 'text', conf = null;
+        let needOcr = cvt.kind === 'img' || mode === 'all';
+        let page = null;
+        if (cvt.kind === 'pdf') {
+          step(0, `${no}. sayfanın metni okunuyor…`);
+          page = await cvt.view.getPage(no);
+          const t = await textItems(page);
+          W = t.w; H = t.h;
+          if (!needOcr && mode === 'auto' && (t.chars < 15 || t.junk > t.chars * .3)) needOcr = true;
+          if (!needOcr) lines = toLines(t.items);
+        }
+        if (needOcr) {
+          src = 'ocr'; ocrCount++;
+          if (!ocrP) step(.02, 'OCR motoru yükleniyor (ilk seferde ~6 MB)…');
+          await ocrWorker();
+          let cv, sc;
+          if (cvt.kind === 'img') { cv = imgCanvas(cvt.bmp); W = cv.width > cv.height ? 842 : 595; sc = cv.width / W; H = cv.height / sc; }
+          else { const r = await renderAt(cvt.view, no, 300); cv = r.cv; sc = cv.width / r.w; }
+          step(.05, `${no}. sayfa OCR ile okunuyor…`);
+          const o = await ocrItems(cv, sc, p => step(.05 + p * .9, `${no}. sayfa OCR ile okunuyor… %${Math.round(p * 100)}`));
+          cv.width = cv.height = 0;
+          lines = toLines(o.items); conf = o.conf;
+        }
+        if (page) page.cleanup();
+        pages.push({ no, w: W, h: H, src, conf, lines, blocks: pageBlocks(lines, W, src === 'ocr') });
+        await tick();
+      }
+      const base = baseName((cvt.file && cvt.file.name) || 'belge');
+      const text = pages.map(p => (pages.length > 1 ? `——— Sayfa ${p.no} ———\n` : '') + blocksText(p.blocks)).join('\n\n').trim();
+      let blob, name;
+      if (cvtFmt === 'docx') { blob = buildDocx(pages, $('cvtBreak').value === '1'); name = base + '.docx'; }
+      else if (cvtFmt === 'xlsx') {
+        let sheets;
+        if ($('cvtSheets').value === 'one' && pages.length > 1) {
+          const rows = [];
+          pages.forEach((p, i) => { if (i) rows.push(null); rows.push([{ text: `Sayfa ${p.no}`, b: true, forceText: true }]); rows.push(...excelRows(p.blocks)); });
+          sheets = [{ name: 'PDF', rows }];
+        } else sheets = pages.map(p => ({ name: `Sayfa ${p.no}`, rows: excelRows(p.blocks) }));
+        blob = buildXlsx(sheets); name = base + '.xlsx';
+      } else { blob = new Blob(['\uFEFF' + text.replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }); name = base + '.txt'; }
+      const mime = { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', txt: 'text/plain' }[cvtFmt];
+      download(new Blob([blob], { type: mime }), name);
+      // sonuç özeti
+      $('cvtPages').innerHTML = pages.map(p => {
+        const empty = !p.lines.length, low = p.src === 'ocr' && !empty && p.conf < 70;
+        return `<span class="pchip${p.src === 'ocr' ? ' ocr' : ''}${low || empty ? ' low' : ''}" title="${p.src === 'ocr' ? 'OCR ile okundu' : 'PDF metninden alındı'}">S${p.no} · ${empty ? 'metin yok' : p.src === 'ocr' ? `OCR %${Math.round(p.conf)}` : 'metin'}</span>`;
+      }).join('');
+      $('cvtText').value = text || '(metin bulunamadı)';
+      $('cvtResult').hidden = false;
+      const lowAny = pages.some(p => p.src === 'ocr' && p.lines.length && p.conf < 70), empty = pages.filter(p => !p.lines.length).length;
+      u.ok(`✓ ${name} indirildi · ${pages.length} sayfa${ocrCount ? ` · ${ocrCount} sayfa OCR ile okundu` : ''}${empty ? ` · ${empty} sayfada metin bulunamadı` : ''}${lowAny ? ' · bazı sayfalarda okuma güveni düşük, kontrol et' : ''}`);
+    } catch (e) {
+      ocrLog = null;
+      if (e && e.name === 'PasswordException') e = new Error('Bu PDF şifreli. Önce şifresiz bir kopyasını oluştur.');
+      u.fail(e);
+    }
+  };
+
   // Çevrimdışı kullanım için: sayfa açıldıktan sonra kütüphaneleri arka planda indir (service worker önbelleğe alır)
   addEventListener('load', () => setTimeout(() => {
     if (!navigator.onLine) return;
     ['pdf-lib.min.js', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs'].forEach(f => fetch(VENDOR + f, { priority: 'low' }).catch(() => {}));
   }, 2500));
 
-  window.__pdf = { parseRanges, makeZip, crc32, jpegOrientation, pdfLib, pdfjs, visualBox, wmPlace, get merge() { return merge; } };
+  window.__pdf = { findGutter, textItems, ocrItems, renderAt, openView, parseNum, toLines, pageBlocks, colBands, parseRanges, makeZip, crc32, jpegOrientation, pdfLib, pdfjs, visualBox, wmPlace, get merge() { return merge; } };
 })();
 </script>
 </body>
