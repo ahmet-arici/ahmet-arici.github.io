@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tavla — Bilgisayara Karşı veya İki Kişilik</title>
+<meta name="description" content="Tarayıcıda tavla oyna: bilgisayara karşı üç seviye veya iki kişilik. Kırma, bara, toplama ve mars kuralları; maç puanı, geri alma.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmet-arici.github.io/tavla.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmet-arici.github.io">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Tavla — Bilgisayara Karşı veya İki Kişilik">
+<meta property="og:description" content="Tarayıcıda tavla oyna: bilgisayara karşı üç seviye veya iki kişilik. Kırma, bara, toplama ve mars kuralları; maç puanı, geri alma.">
+<meta property="og:url" content="https://ahmet-arici.github.io/tavla.html">
+<meta property="og:image" content="https://ahmet-arici.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.game { display: grid; grid-template-columns: minmax(0, 760px) minmax(250px, 1fr); gap: 1.4rem; align-items: start; }
+@media (max-width: 980px) { .game { grid-template-columns: 1fr; } }
+.board-wrap { width: 100%; max-width: 760px; margin: 0 auto; }
+svg.board { width: 100%; height: auto; display: block; user-select: none; -webkit-user-select: none; touch-action: manipulation; border-radius: 12px; box-shadow: 0 8px 34px rgba(0,0,0,.3); }
+svg.board .hit { cursor: pointer; }
+svg.board text { font-family: 'Space Mono', monospace; pointer-events: none; }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.status { font-family: var(--mono); font-size: 15px; font-weight: 700; padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); min-height: 3.2em; }
+.status.end { border-color: var(--accent-line); color: var(--accent); background: var(--accent-dim); }
+.status small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.score { display: flex; gap: 10px; }
+.score > div { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-family: var(--mono); font-size: 12px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; }
+.score > div.on { border-color: var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.score i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; grid-row: span 2; }
+.score .sw i { background: #f4ecda; border: 1px solid #a99a7a; } .score .sb i { background: #262626; border: 1px solid #666; }
+.score b { font-size: 20px; grid-row: span 2; }
+.score small { color: var(--muted); font-size: 11px; }
+.sel-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sel-row select { width: auto; flex: 1 1 120px; padding: 9px 10px; font-size: 13px; }
+#mainBtn { min-width: 9.5rem; justify-content: center; }
+.kbd-hint { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:1120px">
+  <header class="page-head" style="padding-bottom:1.2rem">
+    <div class="tag">// oyun</div>
+    <h1>Tavla</h1>
+  </header>
+
+  <div class="game">
+    <div class="board-wrap"><svg class="board" id="board" viewBox="0 0 960 720" role="img" aria-label="Tavla tahtası"></svg></div>
+    <div class="side">
+      <div class="status" id="status">…</div>
+      <div class="score">
+        <div class="sw" id="scW"><i></i><span id="nameW">Sen</span><b id="ptW">0</b><small id="pipW">pip 167</small></div>
+        <div class="sb" id="scB"><i></i><span id="nameB">Bilgisayar</span><b id="ptB">0</b><small id="pipB">pip 167</small></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="mainBtn">🎲 Zar at</button>
+        <button class="btn" id="undoBtn">↶ Geri al</button>
+      </div>
+      <div class="sel-row">
+        <select id="mode" aria-label="Oyun türü"><option value="ai">Bilgisayara karşı</option><option value="2p">İki kişilik</option></select>
+        <select id="level" aria-label="Seviye"><option value="1">Kolay</option><option value="2" selected>Orta</option><option value="3">Zor</option></select>
+        <select id="match" aria-label="Maç uzunluğu"><option value="1">Tek oyun</option><option value="3">3 sayılık maç</option><option value="5" selected>5 sayılık maç</option><option value="7">7 sayılık maç</option></select>
+      </div>
+      <div class="actions"><button class="btn sm" id="newBtn">Yeni maç</button></div>
+      <div class="tips">
+        <h3>Kurallar</h3>
+        <ul>
+          <li>Beyaz pullar saat yönünün tersine dolaşıp <strong>sağ alttaki</strong> eve, siyahlar sağ üstteki eve gider.</li>
+          <li>İki zarın ikisini de oynamak <strong>zorunludur</strong>. Yalnızca biri oynanabiliyorsa, mümkünse <strong>büyük zar</strong> oynanır. Çift atınca zar dört kez oynanır.</li>
+          <li>Rakibin tek pulunun (açık pul) üstüne gelirsen onu <strong>kırarsın</strong>; kırılan pul bara gider ve rakip önce onu girmeden başka pul oynayamaz.</li>
+          <li>İki veya daha fazla pulun olduğu hane <strong>kapalıdır</strong>; rakip oraya gelemez.</li>
+          <li>Bütün pullar eve girince <strong>toplamaya</strong> başlanır. 15 pulu ilk toplayan kazanır. Rakip hiç pul toplayamadıysa <strong>mars</strong> olur: 2 sayı.</li>
+        </ul>
+      </div>
+      <p class="hint">Pula tıkla, sonra yeşil haneye tıkla. Pula çift tıklayınca büyük zarla oynar. Hamle bitince <b>Onayla</b>. Kısayollar: <span class="kbd">Boşluk</span> zar at / onayla, <span class="kbd">Ctrl+Z</span> geri al.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const LS = 'tavla';
+  const W = 0, B = 1;
+  const sg = s => s === W ? 1 : -1;
+  // Konum: p[0..23] hane (beyazın 1..24 numaraları), + beyaz, − siyah. Beyaz 23→0, siyah 0→23 yönünde gider.
+  // Sanal indeks: beyaz için bar=24, dışarı=-1; siyah için bar=-1, dışarı=24.
+  const BAR = s => s === W ? 24 : -1, OFF = s => s === W ? -1 : 24;
+
+  function initial() {
+    const p = new Array(24).fill(0);
+    p[23] = 2; p[12] = 5; p[7] = 3; p[5] = 5;
+    p[0] = -2; p[11] = -5; p[16] = -3; p[18] = -5;
+    return { p, bar: [0, 0], off: [0, 0] };
+  }
+  const clone = st => ({ p: st.p.slice(), bar: st.bar.slice(), off: st.off.slice() });
+  const key = st => st.p.join(',') + '|' + st.bar.join(',') + '|' + st.off.join(',');
+
+  function allHome(st, s) {
+    if (st.bar[s]) return false;
+    if (s === W) { for (let i = 6; i < 24; i++) if (st.p[i] > 0) return false; }
+    else { for (let i = 0; i < 18; i++) if (st.p[i] < 0) return false; }
+    return true;
+  }
+  // Bir zarla yapılabilecek tek adımlar
+  function stepsFor(st, s, d) {
+    const out = [], g = sg(s), p = st.p;
+    const open = i => p[i] * g >= -1;
+    if (st.bar[s]) {
+      const to = s === W ? 24 - d : d - 1;
+      if (open(to)) out.push({ from: BAR(s), to, die: d, hit: p[to] * g === -1 });
+      return out;
+    }
+    const home = allHome(st, s);
+    for (let i = 0; i < 24; i++) {
+      if (p[i] * g <= 0) continue;
+      const to = s === W ? i - d : i + d;
+      if (to >= 0 && to < 24) { if (open(to)) out.push({ from: i, to, die: d, hit: p[to] * g === -1 }); }
+      else if (home) {
+        let ok = s === W ? i === d - 1 : i === 24 - d;
+        if (!ok) {   // büyük zarla toplama: ancak daha geride pul yoksa
+          ok = true;
+          if (s === W) { for (let j = i + 1; j < 6; j++) if (p[j] > 0) { ok = false; break; } }
+          else { for (let j = i - 1; j >= 18; j--) if (p[j] < 0) { ok = false; break; } }
+        }
+        if (ok) out.push({ from: i, to: OFF(s), die: d, hit: false });
+      }
+    }
+    return out;
+  }
+  function applyStep(st, s, m) {
+    const n = clone(st), g = sg(s);
+    if (m.from === BAR(s)) n.bar[s]--; else n.p[m.from] -= g;
+    if (m.to === OFF(s)) n.off[s]++;
+    else { if (n.p[m.to] * g === -1) { n.p[m.to] = 0; n.bar[1 - s]++; } n.p[m.to] += g; }
+    return n;
+  }
+  const uniq = a => [...new Set(a)];
+  const rmDie = (dice, d) => { const r = dice.slice(); r.splice(r.indexOf(d), 1); return r; };
+  // Bu konumdan en fazla kaç zar oynanabilir
+  function maxDepth(st, s, dice, memo) {
+    if (!dice.length) return 0;
+    const k = key(st) + '#' + dice.join('');
+    if (memo.has(k)) return memo.get(k);
+    let best = 0;
+    outer: for (const d of uniq(dice)) for (const m of stepsFor(st, s, d)) {
+      const v = 1 + maxDepth(applyStep(st, s, m), s, rmDie(dice, d), memo);
+      if (v > best) best = v;
+      if (best === dice.length) break outer;
+    }
+    memo.set(k, best);
+    return best;
+  }
+  // Tur başı kuralları: kaç zar oynanmalı, tek zar oynanabiliyorsa büyük zar zorunlu mu
+  function turnRules(st, s, dice) {
+    const need = maxDepth(st, s, dice, new Map());
+    let must = null;
+    if (need === 1 && dice.length === 2 && dice[0] !== dice[1]) {
+      const hi = Math.max(...dice);
+      if (stepsFor(st, s, hi).length) must = hi;
+    }
+    return { need, must };
+  }
+  function legalSteps(st, s, dice, need, must) {
+    if (need <= 0) return [];
+    const out = [], memo = new Map();
+    for (const d of uniq(dice)) {
+      if (must && d !== must) continue;
+      for (const m of stepsFor(st, s, d))
+        if (1 + maxDepth(applyStep(st, s, m), s, rmDie(dice, d), memo) >= need) out.push(m);
+    }
+    return out;
+  }
+  // Bütün tam hamle dizileri (aynı sonucu verenler tekilleştirilir)
+  function allSeqs(st, s, dice) {
+    const { need, must } = turnRules(st, s, dice);
+    const res = new Map(), memo = new Map(), seen = new Set();
+    if (!need) return [{ st, steps: [] }];
+    (function rec(cur, ds, steps) {
+      if (steps.length === need) { const k = key(cur); if (!res.has(k)) res.set(k, { st: cur, steps }); return; }
+      const vk = key(cur) + '#' + ds.join('');
+      if (seen.has(vk)) return; seen.add(vk);
+      for (const d of uniq(ds)) {
+        if (!steps.length && must && d !== must) continue;
+        for (const m of stepsFor(cur, s, d)) {
+          const n = applyStep(cur, s, m), rd = rmDie(ds, d);
+          if (steps.length + 1 + maxDepth(n, s, rd, memo) < need) continue;
+          rec(n, rd, steps.concat(m));
+        }
+      }
+    })(st, dice, []);
+    return [...res.values()];
+  }
+
+  // ---- Değerlendirme (beyaz açısından; + beyaza iyi) ----
+  const SHOTS = [0, 11, 12, 14, 15, 15, 17, 6, 6, 5, 3, 2, 3, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1];
+  const PTW = [2, 2.5, 3, 3.5, 4, 4.5, 4, 3, 1.5, 1, .8, .6, .5, .5, .5, .5, .5, .5, 2, 2, 2, 2, 2, 2];
+  function pips(st) {
+    let w = st.bar[0] * 25, b = st.bar[1] * 25;
+    for (let i = 0; i < 24; i++) { if (st.p[i] > 0) w += st.p[i] * (i + 1); else if (st.p[i] < 0) b -= st.p[i] * (24 - i); }
+    return [w, b];
+  }
+  function evalW(st, next) {   // next: sırası gelen taraf (onun açık pulları daha az risklidir)
+    const rw = next === W ? .35 : 1, rb = next === B ? .35 : 1;
+    const p = st.p, [pw, pb] = pips(st);
+    if (st.off[0] === 15) return 1e4 + (st.off[1] ? 0 : 5e3);
+    if (st.off[1] === 15) return -1e4 - (st.off[0] ? 0 : 5e3);
+    let maxW = st.bar[0] ? 24 : -1, minB = st.bar[1] ? -1 : 24;
+    for (let i = 0; i < 24; i++) { if (p[i] > 0 && i > maxW) maxW = i; if (p[i] < 0 && i < minB) minB = i; }
+    if (maxW < minB) return (pb - pw) * 1.2 + (st.off[0] - st.off[1]) * 4;   // yarış: temas bitti
+    let v = pb - pw;
+    // ev tahtası gücü (kırılmanın bedeli buna bağlı)
+    let homeW = 0, homeB = 0;
+    for (let i = 0; i < 6; i++) if (p[i] >= 2) homeW++;
+    for (let i = 18; i < 24; i++) if (p[i] <= -2) homeB++;
+    let runW = 0, runB = 0, bestW = 0, bestB = 0;
+    for (let i = 0; i < 24; i++) {
+      if (p[i] >= 2) { v += PTW[i]; runW++; bestW = Math.max(bestW, runW); } else runW = 0;
+      if (p[i] <= -2) { v -= PTW[23 - i]; runB++; bestB = Math.max(bestB, runB); } else runB = 0;
+      if (p[i] > 4) v -= (p[i] - 4) * .7;
+      if (p[i] < -4) v += (-p[i] - 4) * .7;
+    }
+    if (bestW >= 2) v += bestW * bestW * 1.1;
+    if (bestB >= 2) v -= bestB * bestB * 1.1;
+    // açık pulların riski
+    for (let i = 0; i < 24; i++) {
+      if (p[i] === 1) {
+        let shots = st.bar[1] ? SHOTS[Math.min(24, i + 1)] : 0;
+        for (let j = 0; j < i; j++) if (p[j] < 0) shots += SHOTS[i - j];
+        if (shots) v -= rw * Math.min(36, shots) / 36 * ((24 - i) * .55 + 5) * (1 + homeB * .18);
+      } else if (p[i] === -1) {
+        let shots = st.bar[0] ? SHOTS[Math.min(24, 24 - i)] : 0;
+        for (let j = i + 1; j < 24; j++) if (p[j] > 0) shots += SHOTS[j - i];
+        if (shots) v += rb * Math.min(36, shots) / 36 * ((i + 1) * .55 + 5) * (1 + homeW * .18);
+      }
+    }
+    v += st.bar[1] * (3 + homeW * 1.5) - st.bar[0] * (3 + homeB * 1.5);
+    return v;
+  }
+  const ROLLS = []; for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) ROLLS.push([a, b, a === b ? 1 : 2]);
+  const diceOf = (a, b) => a === b ? [a, a, a, a] : [a, b];
+  function aiChoose(st, s, dice, level) {
+    const seqs = allSeqs(st, s, dice), g = sg(s);
+    if (seqs.length <= 1) return seqs[0];
+    const scored = seqs.map(q => ({ q, v: evalW(q.st, 1 - s) * g }));
+    if (level === 1) {   // kolay: sık sık dikkatsiz oynar
+      if (Math.random() < .45) return seqs[Math.floor(Math.random() * seqs.length)];
+      scored.forEach(x => x.v += (Math.random() - .5) * 40);
+      scored.sort((a, b) => b.v - a.v);
+      return scored[0].q;
+    }
+    if (level === 2) {   // orta: iyi oynar ama ara sıra ikinci en iyiyi seçer
+      scored.forEach(x => x.v += (Math.random() - .5) * 12);
+      scored.sort((a, b) => b.v - a.v);
+      return scored[0].q;
+    }
+    scored.sort((a, b) => b.v - a.v);
+    // Zor: en iyi adaylar için rakibin bütün zarlarına karşı en iyi cevabını hesaba kat
+    const top = scored.slice(0, 6);
+    for (const x of top) {
+      let sum = 0;
+      for (const [a, b, w] of ROLLS) {
+        const rs = allSeqs(x.q.st, 1 - s, diceOf(a, b));
+        let worst = Infinity;
+        for (const r of rs) { const e = evalW(r.st, s) * g; if (e < worst) worst = e; }
+        sum += w * worst;
+      }
+      x.v2 = sum / 36;
+    }
+    top.sort((a, b) => b.v2 - a.v2);
+    return top[0].q;
+  }
+
+  // ---- Oyun durumu ----
+  let G;   // { st, turn, dice, rem, need, must, phase, played, stack, score:[w,b], last:[], msg }
+  const isAI = s => $('mode').value === 'ai' && s === B;
+  const nm = s => $('mode').value === 'ai' ? (s === W ? 'Sen' : 'Bilgisayar') : (s === W ? 'Beyaz' : 'Siyah');
+  const r6 = () => 1 + Math.floor(Math.random() * 6);
+
+  function newGame(keepScore) {
+    const score = keepScore && G ? G.score : [0, 0];
+    G = { st: initial(), turn: W, dice: [], rem: [], need: 0, must: null, phase: 'roll', played: [], stack: [], score, last: [], msg: '' };
+    // Başlangıç: herkes bir zar atar, büyük atan iki zarla başlar
+    let a, b; do { a = r6(); b = r6(); } while (a === b);
+    G.turn = a > b ? W : B;
+    G.msg = `${nm(W)} ${a}, ${nm(B)} ${b} attı — ${nm(G.turn)} başlıyor.`;
+    setDice([a, b]);
+    save(); render(); kick();
+  }
+  function setDice(d) {
+    G.dice = d.length === 2 && d[0] === d[1] ? [d[0], d[0], d[0], d[0]] : d.slice();
+    G.rem = G.dice.slice(); G.played = []; G.stack = []; G.sel = null;
+    const r = turnRules(G.st, G.turn, G.rem); G.need = r.need; G.must = r.must;
+    G.phase = 'move';
+    if (!G.need) G.phase = 'blocked';
+  }
+  let rolling = false;
+  function roll() {
+    if (G.phase !== 'roll' || rolling) return;
+    rolling = true; G.msg = '';
+    let n = 0;
+    const anim = setInterval(() => {
+      G.dice = [r6(), r6()]; G.rem = G.dice.slice(); G.phase = 'rolling'; render();
+      if (++n >= 7) {
+        clearInterval(anim); rolling = false;
+        setDice([r6(), r6()]);
+        save(); render(); kick();
+      }
+    }, 55);
+  }
+  function step(m) {
+    G.stack.push({ st: G.st, rem: G.rem, need: G.need, must: G.must, played: G.played.slice() });
+    G.st = applyStep(G.st, G.turn, m);
+    G.rem = rmDie(G.rem, m.die); G.need--; G.must = null; G.played.push(m); G.sel = null;
+    if (G.st.off[G.turn] === 15) return gameOver(G.turn);
+    if (G.need <= 0) G.phase = 'confirm';
+  }
+  function endTurn() {
+    G.last = G.played.slice(); G.lastSide = G.turn;
+    G.turn = 1 - G.turn; G.phase = 'roll'; G.dice = []; G.rem = []; G.played = []; G.stack = []; G.sel = null; G.msg = '';
+    save(); render(); kick();
+  }
+  function gameOver(w) {
+    const mars = G.st.off[1 - w] === 0, pts = mars ? 2 : 1;
+    G.score[w] += pts; G.phase = 'over'; G.winner = w; G.mars = mars;
+    const target = +$('match').value;
+    G.matchOver = G.score[w] >= target;
+    G.last = G.played.slice(); G.lastSide = G.turn;
+    save(); render();
+  }
+  // Sıra bilgisayardaysa oyna
+  let aiTimer = null;
+  function kick() {
+    clearTimeout(aiTimer);
+    if (G.phase === 'blocked') { aiTimer = setTimeout(() => { if (G.phase === 'blocked') endTurn(); }, 1500); return; }
+    if (!isAI(G.turn)) return;
+    if (G.phase === 'roll') aiTimer = setTimeout(roll, 650);
+    else if (G.phase === 'move') aiTimer = setTimeout(() => {
+      const q = aiChoose(G.st, G.turn, G.rem, +$('level').value);
+      const steps = q ? q.steps.slice() : [];
+      const next = () => {
+        if (!steps.length || G.phase !== 'move') { if (G.phase === 'move' || G.phase === 'confirm') aiTimer = setTimeout(endTurn, 450); return; }
+        step(steps.shift()); render();
+        if (G.phase === 'over') return;
+        aiTimer = setTimeout(next, 420);
+      };
+      next();
+    }, 350);
+  }
+
+  // ---- Seçim ve hedefler (insan) ----
+  function legalNow() { return G.phase === 'move' && !isAI(G.turn) ? legalSteps(G.st, G.turn, G.rem, G.need, G.must) : []; }
+  // Seçili puldan gidilebilecek yerler: tek zar ya da aynı pulla art arda birkaç zar
+  function destsFrom(from) {
+    const out = new Map();
+    (function walk(st, rem, need, must, pos, path) {
+      for (const m of legalSteps(st, G.turn, rem, need, must)) {
+        if (m.from !== pos) continue;
+        const p2 = path.concat(m);
+        if (!out.has(m.to) || out.get(m.to).length > p2.length) out.set(m.to, p2);
+        if (m.to !== OFF(G.turn) && need > 1) walk(applyStep(st, G.turn, m), rmDie(rem, m.die), need - 1, null, m.to, p2);
+      }
+    })(G.st, G.rem, G.need, G.must, from, []);
+    return out;
+  }
+  function clickPoint(idx) {
+    if (G.phase === 'roll' && !isAI(G.turn)) return roll();
+    if (G.phase === 'confirm' && !isAI(G.turn)) return;
+    const legal = legalNow();
+    if (!legal.length) return;
+    if (G.sel != null) {
+      const d = G.dests.get(idx);
+      if (d) { d.forEach(step); save(); render(); return; }
+    }
+    const froms = new Set(legal.map(m => m.from));
+    if (G.turn === W && G.st.bar[W] && idx === 'bar') idx = 24;
+    if (G.turn === B && G.st.bar[B] && idx === 'bar') idx = -1;
+    if (froms.has(idx) && G.sel !== idx) { G.sel = idx; G.dests = destsFrom(idx); }
+    else G.sel = null;
+    render();
+  }
+  function quickMove(idx) {   // çift tık: büyük zarla oyna
+    if (idx === 'bar') idx = BAR(G.turn);
+    const ms = legalNow().filter(m => m.from === idx).sort((a, b) => b.die - a.die);
+    if (ms.length) { step(ms[0]); save(); render(); }
+  }
+
+  // ---- Çizim ----
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = $('board');
+  const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; };
+  const colX = c => c < 6 ? 24 + c * 64 : 456 + (c - 6) * 64;
+  const ptPos = i => i < 12 ? { top: false, col: 11 - i } : { top: true, col: i - 12 };
+  const CR = 29;
+  function stackY(top, k, n) {
+    const sp = n <= 5 ? 58 : (276 - 58) / (n - 1);
+    return top ? 24 + CR + k * sp : 696 - CR - k * sp;
+  }
+  function checker(cx, cy, s, r, extra) {
+    const g = el('g', {});
+    el('circle', { cx, cy: cy + 2.5, r, fill: 'rgba(0,0,0,.35)' }, g);
+    el('circle', { cx, cy, r, fill: s === W ? 'url(#gw)' : 'url(#gb)', stroke: s === W ? '#a8977a' : '#000', 'stroke-width': 1.5 }, g);
+    el('circle', { cx, cy, r: r * .62, fill: 'none', stroke: s === W ? 'rgba(120,100,60,.35)' : 'rgba(255,255,255,.14)', 'stroke-width': 2 }, g);
+    if (extra) el('circle', Object.assign({ cx, cy, r: r + 3, fill: 'none', 'stroke-width': 4 }, extra), g);
+    return g;
+  }
+  function die(x, y, v, used, s) {
+    const g = el('g', { opacity: used ? .35 : 1 });
+    el('rect', { x, y, width: 52, height: 52, rx: 10, fill: s === W ? '#fbf7ee' : '#222', stroke: s === W ? '#b9ab8c' : '#000', 'stroke-width': 1.5 }, g);
+    const P = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[v] || [];
+    for (const [a, b] of P) el('circle', { cx: x + 12 + a * 14, cy: y + 12 + b * 14, r: 5, fill: s === W ? '#222' : '#f3ead6' }, g);
+    return g;
+  }
+  function render() {
+    svg.innerHTML = '';
+    const defs = el('defs', {});
+    const grad = (id, c1, c2) => { const gr = el('radialGradient', { id, cx: '35%', cy: '30%', r: '75%' }, defs); el('stop', { offset: '0', 'stop-color': c1 }, gr); el('stop', { offset: '1', 'stop-color': c2 }, gr); };
+    grad('gw', '#fffdf6', '#d9ccb0'); grad('gb', '#5a5a5a', '#141414');
+    // çerçeve ve zemin
+    el('rect', { x: 0, y: 0, width: 960, height: 720, rx: 16, fill: '#5b3920' });
+    el('rect', { x: 24, y: 24, width: 384, height: 672, fill: '#e6cf9f' });
+    el('rect', { x: 456, y: 24, width: 384, height: 672, fill: '#e6cf9f' });
+    el('rect', { x: 408, y: 24, width: 48, height: 672, fill: '#4a2e18' });
+    el('rect', { x: 856, y: 24, width: 80, height: 672, rx: 6, fill: '#3e2614' });
+    el('line', { x1: 856, y1: 360, x2: 936, y2: 360, stroke: '#5b3920', 'stroke-width': 3 });
+
+    const legal = legalNow();
+    const froms = new Set(legal.map(m => m.from));
+    const dests = G.sel != null && G.dests ? G.dests : new Map();
+    const lastTo = new Set((G.last || []).map(m => m.to)), lastFrom = new Set((G.last || []).map(m => m.from));
+
+    for (let i = 0; i < 24; i++) {
+      const { top, col } = ptPos(i), x = colX(col), cx = x + 32;
+      const dark = (col % 2 === 0);
+      el('polygon', { points: top ? `${x + 2},24 ${x + 62},24 ${cx},300` : `${x + 2},696 ${x + 62},696 ${cx},420`, fill: dark ? '#8e2f1d' : '#2f4f3c' });
+      if (dests.has(i)) el('polygon', { points: top ? `${x + 2},24 ${x + 62},24 ${cx},300` : `${x + 2},696 ${x + 62},696 ${cx},420`, fill: 'rgba(120,220,90,.55)' });
+      // hane numarası (sıradaki oyuncunun bakışıyla)
+      const num = (G.turn === B && $('mode').value === '2p') ? 24 - i : i + 1;
+      el('text', { x: cx, y: top ? 16 : 713, 'text-anchor': 'middle', 'font-size': 11, fill: '#d9c39a' }).textContent = num;
+      const n = Math.abs(G.st.p[i]), s = G.st.p[i] > 0 ? W : B;
+      for (let k = 0; k < n; k++) {
+        const isTop = k === n - 1;
+        let extra = null;
+        if (isTop && G.sel === i) extra = { stroke: '#46c03a' };
+        else if (isTop && froms.has(i) && G.sel == null) extra = { stroke: 'rgba(70,192,58,.75)', 'stroke-dasharray': '6 4' };
+        else if (isTop && lastTo.has(i) && G.lastSide === s && G.phase !== 'move') extra = { stroke: 'rgba(240,190,60,.9)' };
+        checker(cx, stackY(top, k, n), s, CR, extra);
+      }
+      if (n > 5) el('text', { x: cx, y: stackY(top, n - 1, n) + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: s === W ? '#5b3920' : '#f3ead6' }).textContent = n;
+      if (lastFrom.has(i) && !n && G.phase !== 'move') el('circle', { cx, cy: top ? 24 + CR : 696 - CR, r: 8, fill: 'none', stroke: 'rgba(240,190,60,.8)', 'stroke-width': 3 });
+      const hz = el('rect', { x, y: top ? 24 : 360, width: 64, height: 336, fill: 'transparent', class: 'hit' });
+      hz.addEventListener('click', () => clickPoint(i));
+      hz.addEventListener('dblclick', e => { e.preventDefault(); quickMove(i); });
+    }
+    // bar
+    for (const s of [W, B]) {
+      const n = G.st.bar[s];
+      for (let k = 0; k < Math.min(n, 4); k++) {
+        const cy = s === W ? 330 - k * 40 : 390 + k * 40;
+        const isSel = G.sel === BAR(s);
+        checker(432, cy, s, 21, k === Math.min(n, 4) - 1 && froms.has(BAR(s)) ? { stroke: isSel ? '#46c03a' : 'rgba(70,192,58,.75)' } : null);
+      }
+      if (n > 1) el('text', { x: 432, y: (s === W ? 330 - (Math.min(n, 4) - 1) * 40 : 390 + (Math.min(n, 4) - 1) * 40) + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: s === W ? '#5b3920' : '#f3ead6' }).textContent = n;
+    }
+    const bz = el('rect', { x: 408, y: 24, width: 48, height: 672, fill: 'transparent', class: 'hit' });
+    bz.addEventListener('click', () => clickPoint('bar'));
+    bz.addEventListener('dblclick', e => { e.preventDefault(); quickMove('bar'); });
+    // toplanan pullar
+    for (const s of [W, B]) {
+      for (let k = 0; k < G.st.off[s]; k++) {
+        const y = s === W ? 686 - k * 21 : 26 + k * 21;
+        el('rect', { x: 864, y, width: 64, height: 17, rx: 4, fill: s === W ? '#efe5cf' : '#262626', stroke: s === W ? '#a8977a' : '#000' });
+      }
+    }
+    if (dests.has(OFF(G.turn))) {
+      el('rect', { x: 858, y: G.turn === W ? 362 : 26, width: 76, height: 332, rx: 6, fill: 'rgba(120,220,90,.4)', stroke: '#46c03a', 'stroke-width': 3 });
+    }
+    const oz = el('rect', { x: 856, y: 24, width: 80, height: 672, fill: 'transparent', class: 'hit' });
+    oz.addEventListener('click', () => { if (G.sel != null && dests.has(OFF(G.turn))) clickPoint(OFF(G.turn)); });
+    // zarlar: sıradaki oyuncunun tarafında (beyaz sağ, siyah sol)
+    if (G.dice.length) {
+      const x0 = G.turn === W ? 590 : 158, y0 = 334;
+      const shown = G.dice.length === 4 ? G.dice.slice(0, 2) : G.dice;
+      const usedCount = G.dice.length - G.rem.length;
+      shown.forEach((v, k) => {
+        const used = G.dice.length === 4 ? usedCount >= (k + 1) * 2 : !G.rem.includes(v);
+        const dg = die(x0 + k * 62, y0, v, used && G.phase !== 'rolling', G.turn);
+        dg.style.cursor = 'pointer';
+        dg.addEventListener('click', () => { if (G.phase === 'confirm' && !isAI(G.turn)) endTurn(); });
+      });
+      if (G.dice.length === 4) el('text', { x: x0 + 62, y: y0 + 72, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#5b3920' }).textContent = `çift · ${G.rem.length} hamle kaldı`;
+    } else if (G.phase === 'roll' && !isAI(G.turn)) {
+      const x0 = G.turn === W ? 600 : 168;
+      const t = el('g', { class: 'hit' });
+      el('rect', { x: x0, y: 336, width: 104, height: 48, rx: 10, fill: 'rgba(91,57,32,.85)' }, t);
+      el('text', { x: x0 + 52, y: 366, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#f3ead6' }, t).textContent = '🎲 Zar at';
+      t.addEventListener('click', roll);
+    }
+    renderSide();
+  }
+  function renderSide() {
+    const [pw, pb] = pips(G.st);
+    $('nameW').textContent = nm(W); $('nameB').textContent = nm(B);
+    $('ptW').textContent = G.score[0]; $('ptB').textContent = G.score[1];
+    $('pipW').textContent = 'pip ' + pw; $('pipB').textContent = 'pip ' + pb;
+    $('scW').classList.toggle('on', G.turn === W && G.phase !== 'over');
+    $('scB').classList.toggle('on', G.turn === B && G.phase !== 'over');
+    const st = $('status'), btn = $('mainBtn');
+    st.classList.toggle('end', G.phase === 'over');
+    const target = +$('match').value;
+    let main = '', sub = G.msg || '';
+    const who = nm(G.turn), you = !isAI(G.turn);
+    const ds = G.dice.length === 4 ? `${G.dice[0]}-${G.dice[0]} (çift)` : G.dice.join('-');
+    if (G.phase === 'over') {
+      main = `${nm(G.winner)} kazandı${G.mars ? ' — MARS! (2 sayı)' : ' (1 sayı)'}`;
+      sub = G.matchOver ? `Maç bitti: ${G.score[0]} – ${G.score[1]}` : `Skor ${G.score[0]} – ${G.score[1]} · maç ${target} sayıda biter`;
+      btn.textContent = G.matchOver ? 'Yeni maç' : 'Sonraki oyun'; btn.disabled = false;
+    } else if (G.phase === 'roll' || G.phase === 'rolling') {
+      main = you ? `${$('mode').value === 'ai' ? 'Sıra sende' : 'Sıra ' + who + "'ta"} — zar at` : `${who} zar atıyor…`;
+      btn.textContent = '🎲 Zar at'; btn.disabled = !you || G.phase === 'rolling';
+    } else if (G.phase === 'blocked') {
+      main = `${who}: ${ds} — oynanacak hamle yok`; sub = 'Pullar kapalı hanelere takıldı, sıra geçiyor…';
+      btn.textContent = 'Sıra geçiyor…'; btn.disabled = true;
+    } else if (G.phase === 'move') {
+      main = you ? `${who}: ${ds} · ${G.need} hamle` : `${who} oynuyor… (${ds})`;
+      if (you && !sub) sub = G.st.bar[G.turn] ? 'Önce bardaki pulu gir.' : G.must ? `Yalnız bir zar oynanabiliyor: büyük zar (${G.must}) oynanmalı.` : (G.sel != null ? 'Yeşil haneye tıkla.' : 'Oynamak istediğin pula tıkla.');
+      btn.textContent = 'Onayla ✓'; btn.disabled = true;
+    } else if (G.phase === 'confirm') {
+      main = you ? `${who}: hamle tamam` : `${who} oynadı`;
+      if (you) sub = 'Onayla ya da geri al.';
+      btn.textContent = 'Onayla ✓'; btn.disabled = !you;
+    }
+    st.innerHTML = '';
+    st.append(main);
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; st.appendChild(s); }
+    $('undoBtn').disabled = !(G.stack.length && !isAI(G.turn) && (G.phase === 'move' || G.phase === 'confirm'));
+    $('level').disabled = $('mode').value !== 'ai';
+  }
+
+  // ---- Olaylar ----
+  $('mainBtn').onclick = () => {
+    if (G.phase === 'roll') roll();
+    else if (G.phase === 'confirm' && !isAI(G.turn)) endTurn();
+    else if (G.phase === 'over') G.matchOver ? newGame(false) : newGame(true);
+  };
+  $('undoBtn').onclick = () => {
+    const u = G.stack.pop(); if (!u) return;
+    Object.assign(G, { st: u.st, rem: u.rem, need: u.need, must: u.must, played: u.played, phase: 'move', sel: null });
+    save(); render();
+  };
+  $('newBtn').onclick = () => { if (G.phase === 'over' || confirm('Yeni maç başlasın mı? Skor sıfırlanır.')) newGame(false); };
+  $('mode').onchange = () => { newGame(false); };
+  $('match').onchange = () => { newGame(false); };
+  $('level').onchange = () => save();
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('select, input, textarea')) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!$('mainBtn').disabled) $('mainBtn').click(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('undoBtn').click(); }
+    else if (e.key === 'Escape') { G.sel = null; render(); }
+  });
+
+  function save() {
+    try {
+      const { sel, dests, ...rest } = G;
+      localStorage.setItem(LS, JSON.stringify({ G: rest, mode: $('mode').value, level: $('level').value, match: $('match').value }));
+    } catch (e) {}
+  }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  if (saved && saved.G && saved.G.st) {
+    $('mode').value = saved.mode || 'ai'; $('level').value = saved.level || '2'; $('match').value = saved.match || '5';
+    G = saved.G; G.sel = null;
+    if (G.phase === 'rolling') G.phase = 'roll';
+    render(); kick();
+  } else newGame(false);
+
+  // test için
+  window.__tavla = { initial, stepsFor, applyStep, turnRules, legalSteps, allSeqs, evalW, aiChoose, pips, get G() { return G; }, set G(v) { G = v; render(); }, render };
+})();
+</script>
+</body>
+</html>

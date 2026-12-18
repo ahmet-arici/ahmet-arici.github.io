@@ -1056,7 +1056,9 @@
         gzip: true, cacheMethod: 'none',
         logger: m => ocrLog && ocrLog(m),
       });
-      await w.setParameters({ user_defined_dpi: '300' });
+      // 11 = seyrek metin: Tesseract sayfa düzenini tahmin etmeye çalışmaz, her yazı parçasını bulur.
+      // Satırları/sütunları zaten kendimiz kuruyoruz; tablolarda çok daha iyi sonuç verir.
+      await w.setParameters({ user_defined_dpi: '400', tessedit_pageseg_mode: '11' });
       return w;
     })().catch(e => { ocrP = null; throw new Error('OCR motoru başlatılamadı. Sayfayı yenileyip tekrar dene.'); });
     return ocrP;
@@ -1117,6 +1119,21 @@
     // kalın alanlar (koyu zeminli başlıklar, büyük harf gövdeleri) çizgi değildir: dokunma
     for (let x = 0; x < W; x++) { let run = 0; for (let y = 0; y <= H; y++) { if (y < H && hm[y * W + x]) run++; else { if (run > maxT) for (let k = y - run; k < y; k++) hm[k * W + x] = 0; run = 0; } } }
     for (let y = 0; y < H; y++) { const o = y * W; let run = 0; for (let x = 0; x <= W; x++) { if (x < W && vm[o + x]) run++; else { if (run > maxT) vm.fill(0, o + x - run, o + x); run = 0; } } }
+    // Çizgi konumlarını çıkar (tablo ızgarası için): ardışık satır/sütun grupları = bir çizgi
+    const geo = { h: [], v: [] };
+    const collect = (len, other, at, list, mk) => {
+      let g = null;
+      const close = () => { if (g && g.cnt >= (list === geo.h ? minH : minV) * .8) list.push(mk(g)); g = null; };
+      for (let a = 0; a < len; a++) {
+        let cnt = 0, lo = Infinity, hi = -1;
+        for (let b = 0; b < other; b++) if (at(a, b)) { cnt++; if (b < lo) lo = b; hi = b; }
+        if (cnt) { if (!g) g = { s: 0, cnt: 0, lo, hi, w: 0 }; g.s += a * cnt; g.cnt += cnt; g.w = a; g.lo = Math.min(g.lo, lo); g.hi = Math.max(g.hi, hi); }
+        else if (g && a - g.w > 2) close();
+      }
+      close();
+    };
+    collect(H, W, (y, x) => hm[y * W + x], geo.h, g => ({ y: g.s / g.cnt, x0: g.lo, x1: g.hi }));
+    collect(W, H, (x, y) => vm[y * W + x], geo.v, g => ({ x: g.s / g.cnt, y0: g.lo, y1: g.hi }));
     let n = 0;
     const white = j => { const i = j * 4; d[i] = d[i + 1] = d[i + 2] = 255; };
     for (let j = 0; j < N; j++) {
@@ -1124,23 +1141,111 @@
       if (vm[j]) { white(j); if (j % W) white(j - 1); if ((j + 1) % W) white(j + 1); n++; }
     }
     if (n) ctx.putImageData(img, 0, 0);
-    return n;
+    return geo;
   }
 
-  async function ocrItems(canvas, sc, onProg) {
-    const w = await ocrWorker();
-    removeRules(canvas);
-    ocrLog = m => { if (m.status === 'recognizing text' && onProg) onProg(m.progress); };
-    const { data } = await w.recognize(canvas, {}, { blocks: true, text: false });
-    ocrLog = null;
+  // Yatay ve dikey çizgilerden tablo ızgaraları kur: birbirini kesen çizgiler bir tablo oluşturur
+  function ruleTables(geo, tol) {
+    const H = geo.h, V = geo.v, nh = H.length;
+    const par = [...H, ...V].map((_, i) => i), find = i => par[i] === i ? i : (par[i] = find(par[i]));
+    const hits = new Uint8Array(nh + V.length);
+    for (let i = 0; i < nh; i++) for (let j = 0; j < V.length; j++) {
+      const h = H[i], v = V[j];
+      if (v.x >= h.x0 - tol && v.x <= h.x1 + tol && h.y >= v.y0 - tol && h.y <= v.y1 + tol) { par[find(i)] = find(nh + j); hits[i] = hits[nh + j] = 1; }
+    }
+    const comp = {};
+    for (let i = 0; i < nh + V.length; i++) if (hits[i]) (comp[find(i)] = comp[find(i)] || { h: [], v: [] })[i < nh ? 'h' : 'v'].push(i < nh ? H[i] : V[i - nh]);
+    const uniq = a => { a.sort((x, y) => x - y); const o = []; for (const x of a) if (!o.length || x - o[o.length - 1] > tol) o.push(x); return o; };
+    const out = [];
+    for (const c of Object.values(comp)) {
+      if (c.h.length < 2 || c.v.length < 2) continue;
+      const x0 = Math.min(...c.h.map(h => h.x0)), x1 = Math.max(...c.h.map(h => h.x1)), y0 = Math.min(...c.v.map(v => v.y0)), y1 = Math.max(...c.v.map(v => v.y1));
+      // dış kenar çizgisi yoksa tablo sınırını kenar olarak ekle (eğik taramada uçlar biraz kayar: geniş tolerans)
+      const addEdge = (arr, e) => { const sp = median(arr.slice(1).map((x, i) => x - arr[i])) || 0; return arr.some(x => Math.abs(x - e) < Math.max(tol, sp * .4)) ? arr : [...arr, e]; };
+      const vx = uniq(c.v.map(v => v.x)), hy = uniq(c.h.map(h => h.y));
+      const xs = uniq(addEdge(addEdge(vx, x0), x1)), ys = uniq(addEdge(addEdge(hy, y0), y1));
+      if (xs.length >= 3 && ys.length >= 3) out.push({ xs, ys, x0: xs[0], x1: xs[xs.length - 1], y0: ys[0], y1: ys[ys.length - 1] });
+    }
+    return out;
+  }
+
+  // OCR sayfası: çizgili tablolara düşen kelimeleri hücrelerine yerleştir, kalanı normal akışla işle
+  function ocrPage(items, tables, W) {
+    // Eğik çekilmiş fotoğrafta düz ızgara kelimeleri yanlış satıra koyar: kelimelerin çoğu bir satır
+    // çizgisini kesiyorsa o tabloyu kullanma, metin dizilişinden tablo bulmaya bırak
+    tables = tables.filter(t => {
+      let n = 0, bad = 0;
+      for (const it of items) {
+        const cx = (it.x + it.x2) / 2, cy = (it.y0 + it.y1) / 2;
+        if (!(cx > t.x0 && cx < t.x1 && cy > t.y0 && cy < t.y1)) continue;
+        n++;
+        const h = it.y1 - it.y0;
+        if (t.ys.some(y => Math.min(it.y1 - y, y - it.y0) > h * .25) || t.xs.some(x => Math.min(it.x2 - x, x - it.x) > it.fh * .5)) bad++;
+      }
+      return n && bad / n < .1;
+    });
+    const rest = [], tbs = tables.map(t => ({ ...t, cells: t.ys.slice(1).map(() => t.xs.slice(1).map(() => [])) }));
+    for (const it of items) {
+      const cx = (it.x + it.x2) / 2, cy = (it.y0 + it.y1) / 2;
+      const t = tbs.find(t => cx > t.x0 && cx < t.x1 && cy > t.y0 && cy < t.y1);
+      if (!t) { rest.push(it); continue; }
+      let r = 0; while (r < t.ys.length - 2 && cy > t.ys[r + 1]) r++;
+      let c = 0; while (c < t.xs.length - 2 && cx > t.xs[c + 1]) c++;
+      t.cells[r][c].push(it);
+    }
+    let lines = toLines(rest);
+    if (tables.length) {
+      // tablolu taramalarda tablo dışındaki kısa, düşük güvenli parçalar çoğunlukla el yazısı notlar ya da lekedir
+      lines = lines.filter(l => {
+        const ws = l.items, txt = ws.map(w => w.text).join(' '), an = (txt.match(/[\p{L}\p{N}]/gu) || []).length;
+        const mc = ws.reduce((a, w) => a + (w.c ?? 100), 0) / ws.length;
+        return an >= 2 && (ws.length > 2 ? mc >= 55 : mc >= 80);
+      });
+    }
+    // gövde boyutu ve satır aralığı tüm sayfadan (bölümler küçük olabilir)
+    const st = pageStats(toLines(items));
+    const tblocks = [];
+    for (const t of tbs) {
+      let rows = t.cells.map(row => row.map(ws => {
+        if (!ws.length) return null;
+        const txt = toLines(ws).map(l => l.segs.map(s => s.text).join(' ')).join(' ').trim();
+        return txt ? { text: txt, runs: [{ t: txt, b: false }], b: false } : null;
+      }));
+      const keepC = rows[0].map((_, c) => rows.some(r => r[c]));
+      rows = rows.filter(r => r.some(Boolean)).map(r => r.filter((_, c) => keepC[c]));
+      if (!rows.length) continue;
+      const xs = t.xs.filter((_, i) => i === t.xs.length - 1 || keepC[i]);
+      tblocks.push({ y0: t.y0, y1: t.y1, block: { type: 'table', rows, widths: xs.slice(1).map((x, i) => x - xs[i]) } });
+    }
+    if (!tblocks.length) return { lines, blocks: pageBlocks(lines, W, true, st) };
+    tblocks.sort((a, b) => a.y0 - b.y0);
+    const blocks = [];
+    let li = 0;
+    for (const tb of tblocks) {
+      const before = []; while (li < lines.length && lines[li].base < tb.y0) before.push(lines[li++]);
+      blocks.push(...pageBlocks(before, W, true, st), tb.block);
+    }
+    blocks.push(...pageBlocks(lines.slice(li), W, true, st));
+    return { lines, blocks };
+  }
+
+  // Tesseract sonucunu kelime parçalarına (item) çevir
+  function dataItems(data, sc) {
     const lines = [];
     for (const bl of data.blocks || []) for (const pa of bl.paragraphs || []) for (const ln of pa.lines || []) lines.push(ln);
     // Eğikliği bul (satır tabanlarının ortanca eğimi) ve düzelt
     const slopes = lines.filter(l => l.baseline && l.baseline.x1 - l.baseline.x0 > 80).map(l => (l.baseline.y1 - l.baseline.y0) / (l.baseline.x1 - l.baseline.x0));
     const k = median(slopes) || 0;
     const items = [];
-    let confSum = 0, confN = 0;
+    let good = 0, all = 0;
+    for (const ln of lines) for (const wd of ln.words || []) {
+      const n = (wd.text || '').trim().length; all += n;
+      if (wd.confidence >= 70 && /[\p{L}\p{N}]{2,}/u.test(wd.text)) good += n;
+    }
     for (const ln of lines) {
+      // el yazısı, karalama, damga: kısa satırın ortalama güveni çok düşükse alma (uzun satırda kelime kelime elenir)
+      const ws = (ln.words || []).filter(wd => (wd.text || '').trim());
+      if (!ws.length || (ws.length > 1 && ws.length <= 3 && ws.reduce((a, wd) => a + wd.confidence, 0) / ws.length < 50)) continue;
       // yaklaşık punto: büyük harf/rakam yüksekliği ≈ 0,7 em; yoksa küçük harf (x) yüksekliği ≈ 0,5 em.
       // Harf kutuları küçük olduğu için eğiklik ve noktalı harfler (İ, Ö, Ü) ölçüyü bozmaz.
       const capH = [], xH = [];
@@ -1148,22 +1253,109 @@
         const h = sy.bbox.y1 - sy.bbox.y0;
         if (/^[A-HJ-NPR-Z0-9bdfhklt]$/.test(sy.text)) capH.push(h); else if (/^[acemnorsuvwxz]$/.test(sy.text)) xH.push(h);
       }
-      const fh = (capH.length >= 2 ? median(capH) / .7 : xH.length >= 2 ? median(xH) / .52 : (ln.bbox.y1 - ln.bbox.y0) * .85) / sc;
+      const fh = (capH.length >= 2 ? median(capH) / .7 : capH.length ? capH[0] / .7 : xH.length ? median(xH) / .52 : (ln.bbox.y1 - ln.bbox.y0) * .85) / sc;
       const bl = ln.baseline || { x0: ln.bbox.x0, y0: ln.bbox.y1, x1: ln.bbox.x1, y1: ln.bbox.y1 };
       const bs = bl.x1 !== bl.x0 ? (bl.y1 - bl.y0) / (bl.x1 - bl.x0) : 0;
       (ln.words || []).forEach((wd, wi) => {
-        let t = (wd.text || '').trim();
+        let t = (wd.text || '').trim().replace(/^\|+|\|+$/g, '');   // kelimeye yapışan çizgi kalıntısı
         if (!wi && /^[*«°+•●■▪]$/.test(t)) t = '•';   // madde işareti genelde "*" okunur
         if (!t) return;
         if (/^[|\[\]{}_]+$/.test(t)) return;                                     // tablo çizgileri
         if (wd.confidence < 45 && /^[^\p{L}\p{N}•]+$/u.test(t)) return;          // düşük güvenli işaret gürültüsü
+        if (wd.confidence < (ws.length > 3 ? 40 : ws.length > 1 ? 30 : 55)) return;   // tek başına duran parça daha güvenilir olmalı
         const cx = (wd.bbox.x0 + wd.bbox.x1) / 2;
-        const by = bl.y0 + bs * (cx - bl.x0);
-        items.push({ x: wd.bbox.x0 / sc, x2: wd.bbox.x1 / sc, base: (by - k * cx) / sc, fh, text: t, b: false, c: wd.confidence });
-        confSum += wd.confidence * t.length; confN += t.length;
+        // Taban çizgisi ve boyut kelimenin kendi harflerinden: Tesseract bazen iki satırı tek satır sanar
+        const bots = [], caps = [];
+        for (const sy of wd.symbols || []) {
+          if (/^[A-Za-z0-9İÖÜÂıöüğâ]$/.test(sy.text) && !/^[gjpqyQ]$/.test(sy.text)) bots.push(sy.bbox.y1);
+          if (/^[A-HJ-NPR-Z0-9bdfhklt]$/.test(sy.text)) caps.push(sy.bbox.y1 - sy.bbox.y0);
+        }
+        const by = bots.length ? median(bots) : bl.y0 + bs * (cx - bl.x0);
+        const wfh = caps.length ? median(caps) / .7 / sc : fh;
+        items.push({ x: wd.bbox.x0 / sc, x2: wd.bbox.x1 / sc, y0: wd.bbox.y0 / sc, y1: wd.bbox.y1 / sc, base: (by - k * cx) / sc, fh: wfh, text: t, b: false, c: wd.confidence });
       });
     }
-    return { items, conf: confN ? confSum / confN : 0 };
+    return { items, good, all };
+  }
+
+  // İki OCR geçişinin kelimelerini birleştir: çakışan gruplarda güveni × uzunluğu yüksek olan taraf kalır
+  function mergeItems(A, B) {
+    const all = [...A.map(i => ({ ...i, s: 0 })), ...B.map(i => ({ ...i, s: 1 }))];
+    const par = all.map((_, i) => i), find = i => par[i] === i ? i : (par[i] = find(par[i]));
+    const ov = (a, b) => {
+      const ix = Math.min(a.x2, b.x2) - Math.max(a.x, b.x), iy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+      if (ix <= 0 || iy <= 0) return 0;
+      return ix * iy / Math.min((a.x2 - a.x) * (a.y1 - a.y0), (b.x2 - b.x) * (b.y1 - b.y0)) || 0;
+    };
+    for (let i = 0; i < A.length; i++) for (let j = A.length; j < all.length; j++) if (ov(all[i], all[j]) > .3) par[find(i)] = find(j);
+    const groups = {};
+    all.forEach((it, i) => (groups[find(i)] = groups[find(i)] || []).push(it));
+    const out = [];
+    for (const g of Object.values(groups)) {
+      const sc = [0, 0];
+      for (const it of g) sc[it.s] += it.c * it.text.length;
+      const win = sc[1] > sc[0] ? 1 : 0;
+      out.push(...g.filter(it => it.s === win));
+    }
+    return out;
+  }
+
+  async function ocrItems(canvas, sc, onProg) {
+    const w = await ocrWorker();
+    const geo = removeRules(canvas);
+    const tables = ruleTables(geo, Math.max(8, canvas.width * .004)).map(t => ({ xs: t.xs.map(x => x / sc), ys: t.ys.map(y => y / sc), x0: t.x0 / sc, x1: t.x1 / sc, y0: t.y0 / sc, y1: t.y1 / sc }));
+    const passes = [];
+    for (const [i, psm] of [['0', '11'], ['1', '3']]) {   // 11: tablolarda güçlü · 3: tek haneli sayıları ve düz metni kaçırmaz
+      await w.setParameters({ tessedit_pageseg_mode: psm });
+      ocrLog = m => { if (m.status === 'recognizing text' && onProg) onProg((+i + m.progress) / 2); };
+      const { data } = await w.recognize(canvas, {}, { blocks: true, text: false });
+      passes.push(dataItems(data, sc));
+    }
+    ocrLog = null;
+    await w.setParameters({ tessedit_pageseg_mode: '11' });
+    const items = mergeItems(passes[0].items, passes[1].items);
+    let cs = 0, cn = 0;
+    for (const it of items) { cs += it.c * it.text.length; cn += it.text.length; }
+    const q = passes.map(p => p.all ? p.good / p.all : 0);
+    return { items, tables, conf: cn ? cs / cn : 0, quality: Math.max(...q) };
+  }
+
+  // Tuvali 90° katlarıyla (saat yönünde) döndür; maxLong verilirse küçült
+  function rotCanvas(src, ang, maxLong) {
+    const s = maxLong ? Math.min(1, maxLong / Math.max(src.width, src.height)) : 1;
+    const w = Math.round(src.width * s), h = Math.round(src.height * s);
+    const c = document.createElement('canvas');
+    c.width = ang % 180 ? h : w; c.height = ang % 180 ? w : h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.translate(c.width / 2, c.height / 2); x.rotate(ang * Math.PI / 180); x.drawImage(src, -w / 2, -h / 2, w, h);
+    return c;
+  }
+  // Renkli işaretleri sil: fosforlu kalem ve mavi/yeşil tükenmez notları açılır, siyah metin kalır.
+  // Her pikselde en parlak kanal alınır (sarı fosforlu → beyaz, mavi kalem → açık gri). Renkli alan azsa dokunmaz.
+  function dropColor(c) {
+    const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+    let col = 0;
+    for (let i = 0; i < d.length; i += 64) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx - mn > 50) col++; }
+    if (col / (d.length / 64) < .02) return false;
+    for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.max(d[i], d[i + 1], d[i + 2]);
+    x.putImageData(im, 0, 0);
+    return true;
+  }
+  // Sayfa yönü: dört yönde küçük bir OCR denemesi yap, en çok güvenilir kelime çıkanı seç
+  async function bestAngle(cv, onStep) {
+    const w = await ocrWorker(), score = {};
+    for (const ang of [0, 90, 270, 180]) {
+      onStep && onStep(ang);
+      const c = rotCanvas(cv, ang, 2600);
+      const { data } = await w.recognize(c, {}, { blocks: true, text: false });
+      c.width = c.height = 0;
+      let g = 0;
+      for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const wd of l.words || [])
+        if (wd.confidence >= 75 && /[\p{L}\p{N}]{3,}/u.test(wd.text)) g += wd.text.length;
+      score[ang] = g;
+    }
+    const best = +Object.keys(score).sort((a, b) => score[b] - score[a])[0];
+    return best && score[best] > Math.max(30, score[0] * 1.5) ? best : 0;
   }
 
   function toLines(items) {
@@ -1277,18 +1469,22 @@
   }
 
   // ---- Sayfa → Word blokları ----
-  function pageBlocks(lines, W, ocr) {
-    const tol = ocr ? .3 : .15;   // OCR'da ölçülen yazı boyutu satırdan satıra oynar
-    const blocks = [];
-    if (!lines.length) return blocks;
-    // gövde yazı boyutu ve satır aralığı
-    // gövde boyutu: karakter sayısıyla ağırlıklı ortanca
+  // Gövde yazı boyutu (karakter sayısıyla ağırlıklı ortanca) ve olağan satır aralığı
+  function pageStats(lines, ocr) {
+    if (!lines.length) return { body: 10, lineGap: 13 };
+    const tol = ocr ? .3 : .15;
     const ws = lines.map(l => [l.fh, l.segs.reduce((s, x) => s + x.text.length, 0)]).sort((a, b) => a[0] - b[0]);
     let half = ws.reduce((s, x) => s + x[1], 0) / 2, body = ws[0][0];
     for (const [f, c] of ws) { body = f; if ((half -= c) <= 0) break; }
     const gaps = [];
     for (let i = 1; i < lines.length; i++) { const g = lines[i].base - lines[i - 1].base; if (Math.abs(lines[i].fh - body) < body * tol && Math.abs(lines[i - 1].fh - body) < body * tol && g < body * 3) gaps.push(g); }
-    const lineGap = median(gaps) || body * 1.3;
+    return { body, lineGap: median(gaps) || body * 1.3 };
+  }
+  function pageBlocks(lines, W, ocr, stats) {
+    const tol = ocr ? .3 : .15;   // OCR'da ölçülen yazı boyutu satırdan satıra oynar
+    const blocks = [];
+    if (!lines.length) return blocks;
+    const { body, lineGap } = stats || pageStats(lines, ocr);
     const lvl = l => l.fh >= body * 1.6 ? 1 : l.fh >= body * (ocr ? 1.22 : 1.12) ? 2 : 0;
     const part = (l, segs) => ({ ...l, segs, x: segs[0].x, x2: segs[segs.length - 1].x2 });
     // Sütun içindeki parçaları tek satır yap (iki yana yaslı sütunda kelimeler ayrı parça gelebilir)
@@ -1584,7 +1780,7 @@
       for (let k = 0; k < idx.length; k++) {
         const no = idx[k] + 1, tot = idx.length;
         const step = (f, msg) => u.step(k + f, tot, (tot > 1 ? `${k + 1}/${tot} · ` : '') + msg);
-        let lines = [], W = 595, H = 842, src = 'text', conf = null;
+        let lines = [], blocks = null, W = 595, H = 842, src = 'text', conf = null, rotated = 0;
         let needOcr = cvt.kind === 'img' || mode === 'all';
         let page = null;
         if (cvt.kind === 'pdf') {
@@ -1600,15 +1796,33 @@
           if (!ocrP) step(.02, 'OCR motoru yükleniyor (ilk seferde ~6 MB)…');
           await ocrWorker();
           let cv, sc;
-          if (cvt.kind === 'img') { cv = imgCanvas(cvt.bmp); W = cv.width > cv.height ? 842 : 595; sc = cv.width / W; H = cv.height / sc; }
-          else { const r = await renderAt(cvt.view, no, 300); cv = r.cv; sc = cv.width / r.w; }
+          const fresh = async () => cvt.kind === 'img' ? imgCanvas(cvt.bmp) : (await renderAt(cvt.view, no, 400)).cv;
+          cv = await fresh();
+          if (cvt.kind === 'img') { W = cv.width > cv.height ? 842 : 595; sc = cv.width / W; }
+          else sc = cv.width / page.getViewport({ scale: 1 }).width;
           step(.05, `${no}. sayfa OCR ile okunuyor…`);
-          const o = await ocrItems(cv, sc, p => step(.05 + p * .9, `${no}. sayfa OCR ile okunuyor… %${Math.round(p * 100)}`));
+          const prog = (a, b) => p => step(a + p * b, `${no}. sayfa OCR ile okunuyor… %${Math.round(p * 100)}`);
+          let o = await ocrItems(cv, sc, prog(.05, .45));
+          if (o.quality < .6) {   // okunamadıysa sayfa yan ya da ters taranmış olabilir
+            const ang = await bestAngle(cv, a => step(.5 + [0, 90, 270, 180].indexOf(a) * .06, `${no}. sayfa düzgün okunamadı, sayfa yönü deneniyor… (${a}°)`));
+            // çizgiler ilk denemede silindi: döndürmeyi temiz görüntüden yap ki tablo ızgarası bulunabilsin
+            // renkli işaretleri (fosforlu kalem, el yazısı notlar) da temizleyip yeniden dene
+            const f = await fresh();
+            const c2 = ang ? rotCanvas(f, ang) : f;
+            if (c2 !== f) f.width = f.height = 0;
+            if (dropColor(c2) || ang) {
+              const o2 = await ocrItems(c2, sc, prog(.75, .24));
+              if (ang || o2.quality > o.quality) { cv.width = cv.height = 0; cv = c2; o = o2; rotated = ang; }
+              else c2.width = c2.height = 0;
+            } else c2.width = c2.height = 0;
+          }
+          W = cv.width / sc; H = cv.height / sc;
           cv.width = cv.height = 0;
-          lines = toLines(o.items); conf = o.conf;
+          const op = ocrPage(o.items, o.tables, W);
+          lines = op.lines; blocks = op.blocks; conf = o.conf;
         }
         if (page) page.cleanup();
-        pages.push({ no, w: W, h: H, src, conf, lines, blocks: pageBlocks(lines, W, src === 'ocr') });
+        pages.push({ no, w: W, h: H, src, conf, rotated, lines, blocks: blocks || pageBlocks(lines, W, false) });
         await tick();
       }
       const base = baseName((cvt.file && cvt.file.name) || 'belge');
@@ -1628,12 +1842,12 @@
       download(new Blob([blob], { type: mime }), name);
       // sonuç özeti
       $('cvtPages').innerHTML = pages.map(p => {
-        const empty = !p.lines.length, low = p.src === 'ocr' && !empty && p.conf < 70;
-        return `<span class="pchip${p.src === 'ocr' ? ' ocr' : ''}${low || empty ? ' low' : ''}" title="${p.src === 'ocr' ? 'OCR ile okundu' : 'PDF metninden alındı'}">S${p.no} · ${empty ? 'metin yok' : p.src === 'ocr' ? `OCR %${Math.round(p.conf)}` : 'metin'}</span>`;
+        const empty = !p.blocks.length, low = p.src === 'ocr' && !empty && p.conf < 70;
+        return `<span class="pchip${p.src === 'ocr' ? ' ocr' : ''}${low || empty ? ' low' : ''}" title="${p.src === 'ocr' ? 'OCR ile okundu' : 'PDF metninden alındı'}">S${p.no} · ${empty ? 'metin yok' : p.src === 'ocr' ? `OCR %${Math.round(p.conf)}${p.rotated ? ` · ${p.rotated}° döndürüldü` : ''}` : 'metin'}</span>`;
       }).join('');
       $('cvtText').value = text || '(metin bulunamadı)';
       $('cvtResult').hidden = false;
-      const lowAny = pages.some(p => p.src === 'ocr' && p.lines.length && p.conf < 70), empty = pages.filter(p => !p.lines.length).length;
+      const lowAny = pages.some(p => p.src === 'ocr' && p.blocks.length && p.conf < 70), empty = pages.filter(p => !p.blocks.length).length;
       u.ok(`✓ ${name} indirildi · ${pages.length} sayfa${ocrCount ? ` · ${ocrCount} sayfa OCR ile okundu` : ''}${empty ? ` · ${empty} sayfada metin bulunamadı` : ''}${lowAny ? ' · bazı sayfalarda okuma güveni düşük, kontrol et' : ''}`);
     } catch (e) {
       ocrLog = null;
@@ -1648,7 +1862,7 @@
     ['pdf-lib.min.js', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs'].forEach(f => fetch(VENDOR + f, { priority: 'low' }).catch(() => {}));
   }, 2500));
 
-  window.__pdf = { findGutter, textItems, ocrItems, renderAt, openView, parseNum, toLines, pageBlocks, colBands, parseRanges, makeZip, crc32, jpegOrientation, pdfLib, pdfjs, visualBox, wmPlace, get merge() { return merge; } };
+  window.__pdf = { ruleTables, removeRules, ocrWorker, rotCanvas, bestAngle, findGutter, textItems, ocrItems, renderAt, openView, parseNum, toLines, pageBlocks, colBands, parseRanges, makeZip, crc32, jpegOrientation, pdfLib, pdfjs, visualBox, wmPlace, get merge() { return merge; } };
 })();
 </script>
 </body>

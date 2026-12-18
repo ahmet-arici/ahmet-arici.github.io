@@ -109,6 +109,50 @@
   }
   window.Site = { copy: copy, toast: toast };
 
+  // ---- Taşan sekme çubukları: kaydırma okları ----
+  // Sekmeler satıra sığmazsa iki uca ‹ › düğmesi eklenir, fare tekerleği yatay kaydırır,
+  // seçili sekme görünür alana getirilir.
+  function scrollTabs(bar) {
+    if (bar._st) return; bar._st = true;
+    var mk = function (dir) {
+      var b = d.createElement('button');
+      b.type = 'button'; b.className = 'tabs-arrow ' + (dir < 0 ? 'l' : 'r');
+      b.textContent = dir < 0 ? '‹' : '›'; b.tabIndex = -1;
+      b.setAttribute('aria-label', dir < 0 ? 'Sola kaydır' : 'Sağa kaydır');
+      b.addEventListener('click', function (e) { e.stopPropagation(); bar.scrollBy({ left: dir * bar.clientWidth * .7, behavior: 'smooth' }); });
+      return b;
+    };
+    var L = mk(-1), R = mk(1);
+    var upd = function () {
+      var over = bar.scrollWidth - bar.clientWidth > 2;
+      if (over && !L.parentNode) { bar.insertBefore(L, bar.firstChild); bar.appendChild(R); }
+      if (!over && L.parentNode) { L.remove(); R.remove(); }
+      bar.classList.toggle('tabs-scroll', over);
+      L.classList.toggle('off', bar.scrollLeft < 4);
+      R.classList.toggle('off', bar.scrollLeft > bar.scrollWidth - bar.clientWidth - 4);
+    };
+    bar.addEventListener('scroll', upd, { passive: true });
+    bar.addEventListener('wheel', function (e) {
+      if (!bar.classList.contains('tabs-scroll') || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault(); bar.scrollBy({ left: e.deltaY });
+    }, { passive: false });
+    bar.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('.tab');
+      if (t && bar.classList.contains('tabs-scroll')) {
+        var tr = t.getBoundingClientRect(), br = bar.getBoundingClientRect(), pad = 36;
+        if (tr.left < br.left + pad) bar.scrollBy({ left: tr.left - br.left - pad, behavior: 'smooth' });
+        else if (tr.right > br.right - pad) bar.scrollBy({ left: tr.right - br.right + pad, behavior: 'smooth' });
+      }
+    });
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(bar); else window.addEventListener('resize', upd);
+    upd();
+    var act = bar.querySelector('.tab.active');
+    if (act && bar.classList.contains('tabs-scroll')) bar.scrollLeft = Math.max(0, act.offsetLeft - bar.clientWidth / 2 + act.offsetWidth / 2);
+  }
+  var initTabs = function () { Array.prototype.forEach.call(d.querySelectorAll('.tabs'), scrollTabs); };
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', initTabs); else initTabs();
+  window.addEventListener('load', initTabs);
+
   // ---- Ziyaretçi sayacı (GoatCounter) ----
   // goatcounter.com'da ücretsiz hesap açınca aldığın kodu yaz. Örnek:
   //   https://ahmetarici.goatcounter.com  ->  GOATCOUNTER = 'ahmetarici'
