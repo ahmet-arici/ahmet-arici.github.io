@@ -19,10 +19,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap');
 
   :root {
     --bg: #050510;
@@ -41,7 +43,7 @@
 
   body {
     background: var(--bg);
-    font-family: 'Press Start 2P', monospace;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -145,7 +147,7 @@
   }
 
   .game-title {
-    font-family: 'Orbitron', monospace;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 28px;
     font-weight: 900;
     letter-spacing: 8px;
@@ -195,7 +197,7 @@
   .overlay.hidden { display: none; }
 
   .overlay-title {
-    font-family: 'Orbitron', monospace;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 22px;
     font-weight: 900;
     color: var(--neon-pink);
@@ -228,7 +230,7 @@
     background: transparent;
     border: 1px solid var(--neon-cyan);
     color: var(--neon-cyan);
-    font-family: 'Press Start 2P', monospace;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 8px;
     padding: 12px 24px;
     cursor: pointer;
@@ -299,7 +301,7 @@
     background: var(--panel);
     border: 1px solid var(--border);
     color: var(--neon-cyan);
-    font-family: 'Orbitron', monospace;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: clamp(16px, 4vw, 22px);
     font-weight: 700;
     cursor: pointer;
@@ -850,6 +852,27 @@ drawBoard();
 <style>
 /* bu sayfaya özel: mobilde butonla çakışmayı önler */
 @media (max-width:600px){body{padding-top:48px}}
+
+/* ---- Görev Odaklı tasarım uyumu ---- */
+:root { --bg: #0b1020; --panel: #111a2c; --border: #22304d; --text: #e8ecf4; --dim: #94a3b8; }
+[data-theme="light"] { --bg: #f6f7fb; --panel: #ffffff; --border: #e3e8f0; --text: #0f172a; --dim: #64748b; }
+body::before, body::after { display: none !important; }
+.game-title, .panel-value, .overlay-score, .level-badge, .overlay-title { text-shadow: none !important; animation: none !important; font-weight: 800; letter-spacing: -.01em; }
+button, select, input { font-family: inherit; }
+.panel-box { border-radius: 14px; border-color: var(--border) !important; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 30px -14px rgba(15,23,42,.14) !important; }
+.panel-label { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--dim) !important; }
+.panel-value { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+.level-badge { font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+.controls { font-size: 12px; line-height: 1.8; letter-spacing: 0; }
+.overlay-sub { font-size: 13px; letter-spacing: 0; line-height: 1.7; }
+.overlay-score { font-size: 15px; }
+.overlay-title { font-size: 26px; }
+.btn { font-size: 14px; font-weight: 700; letter-spacing: 0; border-radius: 12px; padding: 12px 22px; }
+.canvas-wrapper { border-radius: 6px; }
+.game-title { letter-spacing: -.01em !important; }
+@media (max-width: 700px) { .panel-label { font-size: 10px; } .panel-value { font-size: 15px; } .level-badge { font-size: 18px; } }
+@media (max-width: 700px) { body { padding-top: 64px !important; } }
+.panel-box::before, .panel-box::after { display: none !important; }
 </style>
 <script src="assets/site.js" defer></script>
 </body>

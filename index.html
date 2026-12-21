@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ahmet Arıcı — Projeler</title>
-<meta name="description" content="Küçük ama işe yarayan projeler: tarayıcıda çalışan Türkçe oyunlar ve IT araçları. Telefona uygulama olarak kurulabilir, çevrimdışı çalışır.">
+<title>Ahmet Arıcı — Ücretsiz Türkçe Araçlar ve Oyunlar</title>
+<meta name="description" content="PDF birleştir, belge karşılaştır, maaş hesapla, sesi yazıya dök, şifre üret: tarayıcıda çalışan ücretsiz Türkçe araçlar ve oyunlar. Kayıt yok, dosyalar cihazından çıkmaz.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,566 +12,360 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ahmetarici.tr">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Ahmet Arıcı — Projeler">
-<meta property="og:description" content="Küçük ama işe yarayan projeler: tarayıcıda çalışan Türkçe oyunlar ve IT araçları. Telefona uygulama olarak kurulabilir, çevrimdışı çalışır.">
+<meta property="og:title" content="Ahmet Arıcı — Ücretsiz Türkçe Araçlar ve Oyunlar">
+<meta property="og:description" content="PDF birleştir, belge karşılaştır, maaş hesapla, sesi yazıya dök, şifre üret: tarayıcıda çalışan ücretsiz Türkçe araçlar ve oyunlar. Kayıt yok, dosyalar cihazından çıkmaz.">
 <meta property="og:url" content="https://ahmetarici.tr/">
 <meta property="og:image" content="https://ahmetarici.tr/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/site.js" defer></script>
 <style>
-body { padding: 0 1.5rem; }
-body::before {
-    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: var(--noise-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-}
-.wrapper { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
-header.hero { padding: 5rem 0 2.5rem; border-bottom: 1px solid var(--border); animation: fadeUp .5s ease backwards; }
-.tag { display: flex; align-items: center; gap: 8px; }
-.tag::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2.4s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-.hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 1rem; }
-.subtitle { font-size: 15px; color: var(--muted); font-weight: 300; line-height: 1.6; max-width: 440px; }
+body { padding: 0; }
+.top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.top-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 12px 32px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: var(--text); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
+.logo i { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #7c3aed); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 15px; }
+.nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.nav::-webkit-scrollbar { display: none; }
+.nv { font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); background: none; border: 0; padding: 8px 13px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.nv:hover { color: var(--text); background: var(--surface); }
+.nv.on { color: var(--accent); background: var(--accent-dim); }
+.top .theme-toggle { position: static; box-shadow: none; flex: 0 0 auto; }
 
-/* Arama ve filtre */
-.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 1.6rem 0 .4rem; position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 82%, transparent); }
-.search { position: relative; flex: 1 1 240px; }
-.search input { padding-left: 38px; padding-right: 40px; font-family: var(--sans); font-size: 15px; background: var(--card); }
-.search::before { content: '⌕'; position: absolute; left: 13px; top: 50%; transform: translateY(-52%); color: var(--muted); font-size: 18px; pointer-events: none; }
-.search .kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.search input:focus + .kbd, .search input:not(:placeholder-shown) + .kbd { display: none; }
-.toolbar .chip { font-size: 12px; padding: 7px 13px; }
+.hero { text-align: center; padding: 46px 24px 18px; }
+.hero h1 { font-size: clamp(2rem, 4.6vw, 3rem); letter-spacing: -.04em; }
+.hero h1 span { padding-right: .04em; }
+.hero > p { color: var(--muted); font-size: 17px; margin-top: 10px; }
+.search { max-width: 660px; margin: 26px auto 0; display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 6px 6px 6px 18px; box-shadow: var(--shadow-hover); transition: border-color .15s, box-shadow .15s; }
+.search:focus-within { border-color: var(--accent); box-shadow: var(--ring), var(--shadow-hover); }
+.search > span { font-size: 18px; }
+.search input { flex: 1; border: 0 !important; box-shadow: none !important; background: none; font-size: 17px; padding: 10px 4px; min-width: 0; }
+.search kbd { font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 7px; padding: 3px 8px; }
+.search .btn { border-radius: 13px; min-height: 46px; padding: 0 22px; font-size: 15px; }
+.sugs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.sugs small { color: var(--muted); font-size: 13px; margin-right: 2px; }
+.sug { font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; cursor: pointer; transition: border-color .15s, color .15s; }
+.sug:hover { border-color: var(--accent-line); color: var(--accent); }
+.trust { display: flex; gap: 8px 26px; justify-content: center; flex-wrap: wrap; margin-top: 20px; color: var(--muted); font-size: 13.5px; font-weight: 600; }
 
-.section-label { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; padding: 2rem 0 1rem; display: flex; justify-content: space-between; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1rem; box-shadow: var(--shadow); }
-.card { background: var(--card); box-shadow: 0 0 0 1px var(--border); padding: 1.5rem 1.4rem; display: flex; flex-direction: column; gap: 9px; text-decoration: none; color: inherit; transition: background .18s; position: relative; overflow: hidden; animation: fadeUp .45s ease backwards; animation-delay: calc(var(--i, 0) * 30ms); }
-.card:hover, .card:focus-visible { background: var(--card-hover); }
-.card::after { content: '↗'; position: absolute; top: 1.1rem; right: 1.3rem; font-size: 18px; color: var(--accent); opacity: 0; transform: translate(-4px, 4px); transition: opacity .18s, transform .18s; }
-.card:hover::after { opacity: 1; transform: none; }
-.card-icon { font-size: 28px; line-height: 1; margin-bottom: 4px; }
-.card-title { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
-.card-desc { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.5; }
-.card-tag { font-family: var(--mono); font-size: 10px; color: var(--accent); background: var(--accent-dim); border: 1px solid var(--accent-line); padding: 3px 8px; border-radius: 4px; margin-top: auto; width: fit-content; }
-.new-badge { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-accent); background: var(--accent-fill); padding: 2px 6px; border-radius: 3px; }
-.card mark { background: var(--accent-dim); color: var(--accent); border-radius: 2px; }
-/* Filtrelenince boş hücre kalmasın diye gizli kartlar ızgaradan çıkar */
-.card[hidden] { display: none; }
-/* Araç alt grupları */
-.tools-box { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1rem; box-shadow: var(--shadow); background: var(--card); }
-.tools-box .grid { border: 0; border-radius: 0; margin: 0; box-shadow: none; }
-.tgroup + .tgroup { border-top: 1px solid var(--border); }
-.tgroup[hidden] { display: none; }
-.sub-label { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 0; padding: 8px 16px 7px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
-.sub-cnt { color: var(--muted); font-size: 10px; }
-.sub-label .sn { display: none; }
-/* Tema düğmesi başlıktaki yerine yerleşir */
-.tag-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
-.tag-row .tag { margin: 0; }
-.tag-row .theme-toggle { position: static; opacity: 1; }
-.empty { text-align: center; color: var(--muted); padding: 3rem 1rem; font-size: 14px; }
+main { max-width: 1240px; margin: 0 auto; padding: 0 32px 40px; }
+.sec { display: flex; align-items: baseline; gap: 12px; margin: 34px 0 14px; }
+.sec h2 { margin: 0; font-size: 20px; }
+.sec span { color: var(--muted); font-size: 14px; }
+.sec .cnt { margin-left: auto; font-family: var(--mono); font-size: 12px; }
+
+/* Son kullanılanlar & favoriler */
+.mine { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+.mine.one { grid-template-columns: 1fr; }
+.mbox { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.mbox h3 { font-size: 14px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
+.mbox h3 small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px 7px 8px; font-size: 13.5px; font-weight: 700; color: var(--text); text-decoration: none; transition: border-color .15s, color .15s; }
+.pill:hover { border-color: var(--accent-line); color: var(--accent); }
+.pill .pi { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; background: color-mix(in srgb, var(--c) 13%, transparent); }
+.pill small { color: var(--muted); font-weight: 500; font-size: 12px; }
+
+/* Popüler */
+.pop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.pc { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 9px; text-decoration: none; color: var(--text); box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s, border-color .15s; }
+.pc:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, transparent); box-shadow: var(--shadow-hover); color: var(--text); }
+.pc .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: color-mix(in srgb, var(--c) 13%, transparent); }
+.pc .t { font-size: 16.5px; letter-spacing: -.01em; }
+.pc .d { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.pc .go { margin-top: auto; padding-top: 4px; font-size: 13.5px; font-weight: 700; color: var(--c); }
+[data-theme="dark"] .pc .go { filter: brightness(1.5); }
+
+/* Kategori kutuları */
+.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+.cat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; box-shadow: var(--shadow); }
+.cat header { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
+.cic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: color-mix(in srgb, var(--c) 13%, transparent); flex: 0 0 auto; }
+.cat h3 { font-size: 15.5px; }
+.cat header p { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.cat header .cnt { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--surface); border-radius: 8px; padding: 2px 8px; }
+.row { position: relative; }
+.row .it { display: flex; align-items: center; gap: 11px; padding: 9px 40px 9px 10px; border-radius: 12px; text-decoration: none; color: var(--text); transition: background .12s; }
+.row .it:hover { background: var(--surface); color: var(--text); }
+.row .it:hover .t { color: var(--accent); }
+.row .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; background: var(--surface); flex: 0 0 auto; }
+.row .it:hover .ic { background: var(--card); }
+.row .tx { display: flex; flex-direction: column; min-width: 0; }
+.row .t { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+.row .d { font-size: 12.5px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.row .nm { display: none; }
+.row .fav { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: 0; background: none; border-radius: 8px; color: var(--muted); font-size: 16px; cursor: pointer; opacity: 0; transition: opacity .12s, color .12s, background .12s; }
+.row:hover .fav, .row .fav:focus-visible, .row .fav.on { opacity: 1; }
+.row .fav:hover { background: var(--card); color: #f59e0b; }
+.row .fav.on { color: #f59e0b; }
+.new { font-size: 10.5px; font-weight: 800; letter-spacing: .02em; color: #fff; background: var(--green); border-radius: 6px; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+.pc .new { margin-left: 0; align-self: flex-start; }
+
+/* Oyunlar */
+.games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.row.g { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+.row.g .it { padding: 11px 40px 11px 11px; }
+.row.g .ic { background: color-mix(in srgb, #ea580c 12%, transparent); }
+
+.empty { text-align: center; color: var(--muted); padding: 3rem 1rem; font-size: 15px; }
 .empty b { color: var(--text); }
+mark { background: color-mix(in srgb, #f59e0b 35%, transparent); }
 
-.install { display: none; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; background: var(--card); border: 1px solid var(--accent-line); border-radius: 12px; padding: 14px 16px; margin: 1.5rem 0 0; font-size: 13px; color: var(--muted); }
+.install { display: none; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; background: var(--accent-dim); border: 1px solid var(--accent-line); border-radius: 14px; padding: 12px 16px; margin: 26px 0 0; font-size: 14px; }
 .install.show { display: flex; }
-.install b { color: var(--text); }
+footer { max-width: 1240px; margin: 20px auto 0; padding: 22px 32px 34px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; }
+footer b { color: var(--text); }
+.gh { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 600; border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; background: var(--card); }
+.gh:hover { color: var(--accent); border-color: var(--accent-line); }
 
-footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2rem 0 3rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-.footer-name { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.footer-name strong { color: var(--text); }
-.github-link { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 6px 14px; border-radius: 6px; transition: border-color .15s, color .15s; display: flex; align-items: center; gap: 6px; }
-.github-link:hover { border-color: var(--border-hover); color: var(--text); }
+/* Arama / filtre modu: kısayol bölümleri gizlenir, sonuçlar kategori kutularında kalır */
+body.filtering .hide-on-filter { display: none !important; }
 
-/* ===== Masaüstü: yatay düzen — solda başlık/arama, sağda tüm kartlar ===== */
-@media (min-width: 1024px) {
-  body { padding: 0 2rem; }
-  .wrapper { max-width: 1760px; min-height: 100vh; display: grid; grid-template-columns: 290px minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: "side main" "foot main"; column-gap: 2.5rem; }
-  .side { grid-area: side; padding-top: 2rem; }
-  .main { grid-area: main; padding: 2rem 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(660px, 1fr)); gap: 0 2rem; align-content: start; }
-  footer { grid-area: foot; margin: 0; padding: 1.2rem 0 1.5rem; flex-direction: column; align-items: flex-start; gap: .7rem; }
-  header.hero { padding: 0 0 1.4rem; animation: none; }
-  .hero h1 { font-size: 2.6rem; margin-bottom: .8rem; }
-  .subtitle { font-size: 14px; }
-  .install { margin-top: 1.2rem; padding: 12px 14px; font-size: 12px; }
-  .toolbar { position: static; background: none; flex-direction: column; align-items: stretch; padding: 1.4rem 0 0; }
-  .search { flex: none; }
-  .section-label { padding: 0 0 .8rem; }
-  .empty { grid-column: 1 / -1; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-bottom: 1.3rem; }
-  .card { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-content: start; padding: 13px 16px; }
-  .card-icon { grid-row: span 2; font-size: 24px; margin: 1px 0 0; }
-  .card-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-  /* "Yeni" etiketi ikonun altına: başlığa yer kalsın */
-  .card .new-badge { position: absolute; left: 13px; top: 46px; font-size: 8px; padding: 1px 4px; }
-  .card-desc { font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .card-tag { display: none; }
-  /* Grup adı solda dikey şerit: başlık satırı yükseklik yemesin */
-  .tgroup { display: grid; grid-template-columns: 26px minmax(0, 1fr); }
-  .tools-box .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .sub-label { writing-mode: vertical-rl; transform: rotate(180deg); justify-content: center; padding: 6px 0; border-bottom: 0; border-left: 1px solid var(--border); font-size: 9.5px; letter-spacing: .06em; line-height: 1.25; text-align: center; white-space: normal; contain: size; overflow: hidden; }
-  .sub-label .sub-cnt, .sub-label .ln { display: none; }
-  .sub-label .sn { display: inline; }
-  .card::after { top: auto; bottom: 10px; right: 12px; font-size: 14px; }
-  .card:hover .card-desc { padding-right: 14px; }
+@media (max-width: 1100px) { .cats { grid-template-columns: repeat(2, 1fr); } .games { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 860px) { .pop { grid-template-columns: repeat(2, 1fr); } .mine { grid-template-columns: 1fr; } }
+@media (max-width: 680px) {
+  .top-in { padding: 10px 16px; gap: 10px; flex-wrap: wrap; }
+  .logo { flex: 1; }
+  .nav { order: 3; flex: 0 0 100%; margin: 0 -4px; }
+  .hero { padding: 30px 18px 10px; }
+  .hero > p { font-size: 15px; }
+  .search { padding: 4px 4px 4px 14px; border-radius: 16px; }
+  .search .btn, .search kbd { display: none; }
+  .search input { padding: 12px 2px; }
+  main { padding: 0 16px 30px; }
+  .sec { margin-top: 26px; }
+  .pop { gap: 10px; }
+  .pc { padding: 14px; }
+  .pc .d { display: none; }
+  .pc .ic { width: 42px; height: 42px; font-size: 21px; }
+  .pc .t { font-size: 15px; }
+  .cats { grid-template-columns: 1fr; }
+  .games { grid-template-columns: 1fr 1fr; }
+  .row.g .d { display: none; }
+  .row .fav { opacity: 1; }
+  .row:not(.g) .fav:not(.on) { color: var(--disabled); }
+  .trust { font-size: 12.5px; gap: 6px 16px; }
+  footer { padding: 18px 16px 28px; }
 }
-/* Orta yükseklikte ekranlarda (ör. 1440x900) biraz sıkılaştır */
-@media (min-width: 1024px) and (max-height: 940px) {
-  .main, .side { padding-top: 1.4rem; }
-  .card { padding-top: 10px; padding-bottom: 10px; }
-  .card .new-badge { top: 43px; }
-}
-/* Alçak ekranlarda (ör. 1366x768 dizüstü) her şey tek ekrana sığsın: açıklama tek satır */
-@media (min-width: 1024px) and (max-height: 880px) {
-  .main, .side { padding-top: 1.2rem; }
-  .card { padding: 11px 16px; }
-  .card-desc { -webkit-line-clamp: 1; }
-  .card .new-badge { top: 40px; }
-  .grid { margin-bottom: 1rem; }
-}
-/* Büyük ve yüksek ekranlarda boşluk kalmasın: kartlar biraz büyür */
-@media (min-width: 1600px) and (min-height: 1070px) {
-  .main { padding-top: 3rem; }
-  .side { padding-top: 3rem; }
-  .card { padding: 20px 18px; row-gap: 6px; }
-  .card-icon { font-size: 26px; }
-  .card-desc { font-size: 12.5px; line-height: 1.5; }
-  .card .new-badge { left: 15px; top: 54px; }
-  .section-label { padding-bottom: 1rem; }
-  .grid { margin-bottom: 2rem; }
-}
-
-/* ===== RawBlock: ana sayfa ===== */
-body::before { display: none; }
-header.hero { border-bottom: var(--bw) solid var(--border); }
-.tag::before { border-radius: 0; animation: none; background: var(--text); width: 8px; height: 8px; }
-.hero h1 { line-height: 1.02; }
-.subtitle { color: var(--text); font-weight: 400; }
-.toolbar { background: var(--bg); }
-.search input { background: var(--surface); font-family: var(--mono); }
-.search::before { color: var(--text); }
-.section-label { font-family: var(--display); font-size: 15px; color: var(--text); letter-spacing: .02em; }
-.section-label .cnt { font-family: var(--mono); font-size: 12px; border: 2px solid var(--border); padding: 0 8px; line-height: 1.6; height: fit-content; }
-.grid { background: var(--card); border: var(--bw) solid var(--border); }
-.card { box-shadow: 0 0 0 1px var(--border); transition: none; animation: none; }
-.card:hover, .card:focus-visible { background: var(--text); color: var(--bg); outline: none; }
-.card:hover .card-desc, .card:focus-visible .card-desc { color: var(--bg); }
-.card::after { color: var(--bg); transition: none; transform: none; }
-.card-icon { display: none; }
-.card-title { font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .01em; }
-.card-desc { color: var(--muted); font-weight: 400; }
-.card-tag { color: var(--text); background: var(--bg); border: 2px solid var(--border); text-transform: uppercase; font-weight: 700; }
-.new-badge { position: static !important; display: inline-block; vertical-align: 2px; margin-left: 6px; font-family: var(--mono); font-size: 9px !important; font-weight: 700; letter-spacing: 1px; color: var(--green); background: var(--bg); border: 2px solid var(--green); padding: 0 5px !important; line-height: 1.5; }
-.card:hover .new-badge { background: var(--bg); }
-.card mark { background: var(--accent-dim); color: inherit; outline: 1px solid currentColor; }
-.tools-box { border: var(--bw) solid var(--border); background: var(--card); }
-.tgroup + .tgroup { border-top: var(--bw) solid var(--border); }
-.sub-label { background: var(--text); color: var(--bg); border-color: var(--border); font-family: var(--display); font-weight: 400; letter-spacing: .04em; }
-.sub-cnt { color: var(--bg); }
-.install { border: var(--bw) solid var(--border); background: var(--bg); color: var(--text); }
-footer { border-top: var(--bw) solid var(--border); }
-.footer-name { color: var(--text); }
-.github-link { border: 2px solid var(--border); color: var(--text); transition: none; }
-.github-link:hover { background: var(--text); color: var(--bg); border-color: var(--border); }
-@media (min-width: 1024px) {
-  .hero h1 { font-size: 3.1rem; }
-  .card { display: flex; padding: 12px 16px; gap: 4px; }
-  .card-title { font-size: 14px; }
-  .sub-label { border-left: 0; font-size: 10.5px; }
-  .tgroup { grid-template-columns: 28px minmax(0, 1fr); }
-}
-@media (min-width: 1024px) and (max-height: 940px) { .card { padding: 9px 14px; gap: 2px; } .card-title { font-size: 13.5px; } }
-@media (min-width: 1024px) and (max-height: 880px) { .card { padding: 7px 14px; gap: 1px; } .card-title { font-size: 13px; } .card-desc { font-size: 11.5px; } .section-label { padding-bottom: .6rem; } }
+@media (hover: none) { .row .fav { opacity: 1; } }
 </style>
 </head>
 <body>
-<div class="wrapper">
- <aside class="side">
-  <header class="hero">
-    <div class="tag-row"><div class="tag" lang="en">ahmetarici.tr</div><span data-theme-slot></span></div>
-    <h1>Ahmet<br><span>Arıcı</span></h1>
-    <p class="subtitle">Küçük ama işe yarayan projeler. Oyunlar, IT araçları ve daha fazlası. Hepsi tarayıcında çalışır.</p>
-    <div class="install" id="install">
-      <span>📲 <b>Uygulama olarak kur:</b> ana ekranından aç, internet olmadan da kullan.</span>
-      <button class="btn sm primary" id="installBtn">Kur</button>
-    </div>
-  </header>
+<div class="top"><div class="top-in">
+  <a class="logo" href="./"><i>A</i>ahmetarici.tr</a>
+  <nav class="nav" id="nav" aria-label="Kategoriler"><button class="nv on" data-f="all">Tümü</button><button class="nv" data-f="belge">Belge</button><button class="nv" data-f="hesap">Hesaplama</button><button class="nv" data-f="it">IT</button><button class="nv" data-f="kisisel">Kişisel</button><button class="nv" data-f="oyun">Oyunlar</button></nav>
+  <span data-theme-slot></span>
+</div></div>
 
-  <div class="toolbar" role="search">
-    <div class="search">
-      <input type="text" id="q" placeholder="Ara: şifre, qr, sudoku…" aria-label="Projelerde ara" autocomplete="off">
-      <span class="kbd">/</span>
-    </div>
-    <div class="chips" id="filters" role="group" aria-label="Kategori">
-      <button class="chip active" data-f="all">Tümü</button>
-      <button class="chip" data-f="oyun">Oyunlar</button>
-      <button class="chip" data-f="arac">Araçlar</button>
-      <button class="chip" data-f="new">Yeni</button>
+<header class="hero">
+  <h1>Bugün ne <span>yapmak</span> istiyorsun?</h1>
+  <p>38 ücretsiz araç ve oyun. Kayıt yok, dosyaların bilgisayarından çıkmaz.</p>
+  <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="ör. pdf birleştir, maaş, heic, şifre…" autocomplete="off" spellcheck="false" aria-label="Araç ara"><kbd>/</kbd><button class="btn primary" id="go" type="button">Bul</button></label>
+  <div class="sugs"><small>Sık aranan:</small><button class="sug" data-q="pdf birleştir">PDF birleştir</button><button class="sug" data-q="maaş">Brüt → net</button><button class="sug" data-q="heic">HEIC → JPG</button><button class="sug" data-q="karşılaştır">Belge karşılaştır</button><button class="sug" data-q="şifre">Şifre üret</button><button class="sug" data-q="ses">Ses → yazı</button></div>
+  <div class="trust"><span>🔒 Dosyalar yüklenmez</span><span>⚡ Kurulum yok</span><span>🇹🇷 Türkçe</span><span>💸 Ücretsiz</span></div>
+</header>
+
+<main>
+  <div class="mine hide-on-filter" id="mine" hidden>
+    <div class="mbox" id="recentBox" hidden><h3>🕘 Son kullandıkların</h3><div class="pills" id="recent"></div></div>
+    <div class="mbox" id="favBox" hidden><h3>⭐ Favorilerin <small>☆ ile ekle / çıkar</small></h3><div class="pills" id="favs"></div></div>
+  </div>
+
+  <div class="hide-on-filter">
+    <div class="sec"><h2>En çok kullanılanlar</h2><span>buradan başla</span></div>
+    <div class="pop">
+      <a class="pc" href="pdf-araclari.html" data-n="pdf-araclari" data-cat="belge" data-keys="pdf birlestir ayir bol sayfa sil dondur gorsel jpg png resim filigran numara kucult sikistir merge split word excel docx xlsx ocr tarama taranmis belge fotograf metin tanima cevir donustur PDF Araçları PDF birleştir, böl, çevir" data-added="2026-12-16" style="--c:#2563eb"><span class="ic">📑</span><b class="t">PDF birleştir, böl, çevir</b><small class="d">Birleştir, ayır, sayfa düzenle, Word/Excel&#x27;e çevir (Türkçe OCR), görselden PDF, filigran, küçült.</small><span class="go">PDF Araçları →</span></a>
+      <a class="pc" href="karsilastir.html" data-n="karsilastir" data-cat="belge" data-keys="karsilastir karsilastirma fark diff diffchecker metin belge word pdf excel docx xlsx surum versiyon sozlesme degisiklik kiyasla Belge Karşılaştır İki belgeyi karşılaştır" data-added="2026-12-21" style="--c:#2563eb"><span class="ic">🔍</span><b class="t">İki belgeyi karşılaştır</b><small class="d">İki metni, Word, PDF veya Excel belgesini karşılaştır; eklenen, silinen, değişen satır ve kelimeleri gör.</small><span class="go">Belge Karşılaştır →</span></a>
+      <a class="pc" href="maas-hesaplama.html" data-n="maas-hesaplama" data-cat="hesap" data-keys="maas brut net bordro sgk gelir vergisi damga asgari ucret isveren maliyeti kidem ihbar tazminat 2026 Maaş Hesaplama Maaşını hesapla" data-added="2026-12-21" style="--c:#059669"><span class="ic">💵</span><b class="t">Maaşını hesapla</b><small class="d">2026 brüt ↔ net maaş, 12 aylık bordro, işveren maliyeti; kıdem ve ihbar tazminatı.</small><span class="go">Maaş Hesaplama →</span></a>
+      <a class="pc" href="sifre-uretici.html" data-n="sifre-uretici" data-cat="it" data-keys="sifre parola password guvenlik Şifre Üretici Güçlü şifre üret" data-added="2026-12-15" style="--c:#7c3aed"><span class="ic">🔐</span><b class="t">Güçlü şifre üret</b><small class="d">Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör.</small><span class="go">Şifre Üretici →</span></a>
     </div>
   </div>
- </aside>
 
- <main class="main">
-  <section data-group="oyun">
-    <p class="section-label"><span>// oyunlar</span><span class="cnt" data-cnt="oyun">16</span></p>
-    <div class="grid">
-    <a class="card" href="baglantilar.html" data-cat="oyun" data-keys="baglantilar connections kelime grup bulmaca gunluk" title="Günlük bulmaca: 16 kelimeyi ortak noktalarına göre 4 gruba ayır. Seri, arşiv, paylaş." data-added="2026-12-21">
-      <div class="card-icon">🔗</div>
-      <div class="card-title">Bağlantılar</div>
-      <div class="card-desc">Günlük bulmaca: 16 kelimeyi ortak noktalarına göre 4 gruba ayır. Seri, arşiv, paylaş.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="tavla.html" data-cat="oyun" data-keys="tavla backgammon zar pul mars bilgisayar strateji" title="Bilgisayara karşı veya iki kişilik tavla. Kırma, bara, mars; tam kurallar." data-added="2026-12-18">
-      <div class="card-icon">🎲</div>
-      <div class="card-title">Tavla</div>
-      <div class="card-desc">Bilgisayara karşı veya iki kişilik tavla. Kırma, bara, mars; tam kurallar.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="satranc.html" data-cat="oyun" data-keys="satranc chess sah mat bilgisayar strateji" title="Bilgisayara karşı üç seviye veya iki kişilik. Tam kurallar, Türkçe notasyon." data-added="2026-12-16">
-      <div class="card-icon">♟️</div>
-      <div class="card-title">Satranç</div>
-      <div class="card-desc">Bilgisayara karşı üç seviye veya iki kişilik. Tam kurallar, Türkçe notasyon.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="dama.html" data-cat="oyun" data-keys="dama turk damasi checkers draughts strateji" title="Türk daması: zorunlu ve en çok taş alma, uçan dama. Bilgisayara karşı oyna." data-added="2026-12-16">
-      <div class="card-icon">⚪</div>
-      <div class="card-title">Dama</div>
-      <div class="card-desc">Türk daması: zorunlu ve en çok taş alma, uçan dama. Bilgisayara karşı oyna.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="solitaire.html" data-cat="oyun" data-keys="solitaire klondike iskambil kart fal pasyans" title="Klasik Klondike iskambil falı. Sürükle ya da tıkla; 1 veya 3 kart çek." data-added="2026-12-16">
-      <div class="card-icon">♠️</div>
-      <div class="card-title">Solitaire</div>
-      <div class="card-desc">Klasik Klondike iskambil falı. Sürükle ya da tıkla; 1 veya 3 kart çek.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="yilan.html" data-cat="oyun" data-keys="snake yilan klasik arcade" title="Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları." data-added="2026-12-15">
-      <div class="card-icon">🐍</div>
-      <div class="card-title">Yılan</div>
-      <div class="card-desc">Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="hafiza.html" data-cat="oyun" data-keys="memory eslestirme kart hafiza" title="Kartları çevir, eşleri bul. Üç zorluk, dört kart teması." data-added="2026-12-15">
-      <div class="card-icon">🃏</div>
-      <div class="card-title">Hafıza Kartları</div>
-      <div class="card-desc">Kartları çevir, eşleri bul. Üç zorluk, dört kart teması.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="klavye-hiz.html" data-cat="oyun" data-keys="typing klavye hiz wpm on parmak yazma" title="Türkçe kelimelerle yazma hızı (WPM) ve doğruluk testi." data-added="2026-12-15">
-      <div class="card-icon">⌨️</div>
-      <div class="card-title">10 Parmak Hız Testi</div>
-      <div class="card-desc">Türkçe kelimelerle yazma hızı (WPM) ve doğruluk testi.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="xox.html" data-cat="oyun" data-keys="tic tac toe xox iki kisilik" title="Bilgisayara karşı veya iki kişilik. Zor seviyede bilgisayar yenilmez." data-added="2026-12-15">
-      <div class="card-icon">❌</div>
-      <div class="card-title">XOX</div>
-      <div class="card-desc">Bilgisayara karşı veya iki kişilik. Zor seviyede bilgisayar yenilmez.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="sayi-oyunlari.html" data-cat="oyun" data-keys="islem hedef sayi tahmin matematik bulmaca" title="Hedef Sayı: 6 sayıyla hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı bul." data-added="2026-12-15">
-      <div class="card-icon">🎯</div>
-      <div class="card-title">Sayı Oyunları</div>
-      <div class="card-desc">Hedef Sayı: 6 sayıyla hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı bul.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="tetris.html" data-cat="oyun" data-keys="tetris blok arcade retro" title="Klasik Tetris oyununun retro tarzda browser versiyonu.">
-      <div class="card-icon">🟦</div>
-      <div class="card-title">Tetris</div>
-      <div class="card-desc">Klasik Tetris oyununun retro tarzda browser versiyonu.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="minesweeper.html" data-cat="oyun" data-keys="mayin tarlasi minesweeper" title="Mayın tarlası; üç zorluk seviyeli, karanlık temalı.">
-      <div class="card-icon">💣</div>
-      <div class="card-title">Void Sweeper</div>
-      <div class="card-desc">Mayın tarlası; üç zorluk seviyeli, karanlık temalı.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="wordle.html" data-cat="oyun" data-keys="wordle kelime bulmaca turkce gunluk" title="Türkçe Wordle — 5 harfli kelimeyi 6 denemede bul. Yeni: günlük kelime ve seri." data-added="2026-12-21">
-      <div class="card-icon">🟩</div>
-      <div class="card-title">Kelime</div>
-      <div class="card-desc">Türkçe Wordle — 5 harfli kelimeyi 6 denemede bul. Yeni: günlük kelime ve seri.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="sudoku.html" data-cat="oyun" data-keys="sudoku bulmaca yazdir pdf" title="Sudoku üretici ve çözücü — dört zorluk seviyesi, yazdırılabilir sayfalar.">
-      <div class="card-icon">🧩</div>
-      <div class="card-title">Sudoku</div>
-      <div class="card-desc">Sudoku üretici ve çözücü — dört zorluk seviyesi, yazdırılabilir sayfalar.</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="2048.html" data-cat="oyun" data-keys="2048 kaydir birlestir" title="Klasik kaydır-birleştir oyunu. 2048&#x27;e ulaş!">
-      <div class="card-icon">🔢</div>
-      <div class="card-title">2048</div>
-      <div class="card-desc">Klasik kaydır-birleştir oyunu. 2048&#x27;e ulaş!</div>
-      <span class="card-tag">oyun</span>
-    </a>
-    <a class="card" href="adam-asmaca.html" data-cat="oyun" data-keys="adam asmaca hangman kelime" title="Türkçe kelimelerle klasik adam asmaca oyunu.">
-      <div class="card-icon">🪢</div>
-      <div class="card-title">Adam Asmaca</div>
-      <div class="card-desc">Türkçe kelimelerle klasik adam asmaca oyunu.</div>
-      <span class="card-tag">oyun</span>
-    </a>
+  <div class="sec" id="catHead"><h2>Araçlar</h2><span class="hide-on-filter">ihtiyacına göre seç</span><span class="cnt" id="resCnt"></span></div>
+  <div class="cats" id="cats">
+     <section class="cat" data-group="belge" style="--c:#2563eb">
+      <header><span class="cic">📄</span><div><h3>Belge & Ofis</h3><p>PDF, Word, ses kaydı, fotoğraf</p></div><span class="cnt" data-cnt="belge">5</span></header>
+      <div class="row" data-n="pdf-araclari"><a class="it" href="pdf-araclari.html" data-n="pdf-araclari" data-cat="belge" data-keys="pdf birlestir ayir bol sayfa sil dondur gorsel jpg png resim filigran numara kucult sikistir merge split word excel docx xlsx ocr tarama taranmis belge fotograf metin tanima cevir donustur PDF Araçları PDF birleştir, böl, çevir" data-added="2026-12-16" title="Birleştir, ayır, sayfa düzenle, Word/Excel&#x27;e çevir (Türkçe OCR), görselden PDF, filigran, küçült."><span class="ic">📑</span><span class="tx"><b class="t">PDF birleştir, böl, çevir</b><small class="d">Birleştir, ayır, sayfa düzenle, Word/Excel&#x27;e çevir (Türkçe OCR), görselden PDF, filigran, küçült.</small></span><span class="nm">PDF Araçları</span></a><button class="fav" type="button" data-n="pdf-araclari" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="karsilastir"><a class="it" href="karsilastir.html" data-n="karsilastir" data-cat="belge" data-keys="karsilastir karsilastirma fark diff diffchecker metin belge word pdf excel docx xlsx surum versiyon sozlesme degisiklik kiyasla Belge Karşılaştır İki belgeyi karşılaştır" data-added="2026-12-21" title="İki metni, Word, PDF veya Excel belgesini karşılaştır; eklenen, silinen, değişen satır ve kelimeleri gör."><span class="ic">🔍</span><span class="tx"><b class="t">İki belgeyi karşılaştır</b><small class="d">İki metni, Word, PDF veya Excel belgesini karşılaştır; eklenen, silinen, değişen satır ve kelimeleri gör.</small></span><span class="nm">Belge Karşılaştır</span></a><button class="fav" type="button" data-n="karsilastir" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="ses-yazi"><a class="it" href="ses-yazi.html" data-n="ses-yazi" data-cat="belge" data-keys="ses yazi transkript deşifre desifre konusma metne cevir whisper yapay zeka yz ai dikte sesli okuma tts stt altyazi srt whatsapp sesli mesaj Ses ↔ Yazı Sesi yazıya dök" data-added="2026-12-21" title="Yapay zekâ ile sesi / videoyu yazıya dök (Whisper, tarayıcıda); metni sesli okut. Ücretsiz."><span class="ic">🎙️</span><span class="tx"><b class="t">Sesi yazıya dök</b><small class="d">Yapay zekâ ile sesi / videoyu yazıya dök (Whisper, tarayıcıda); metni sesli okut. Ücretsiz.</small></span><span class="nm">Ses ↔ Yazı</span></a><button class="fav" type="button" data-n="ses-yazi" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="gorsel-araclari"><a class="it" href="gorsel-araclari.html" data-n="gorsel-araclari" data-cat="belge" data-keys="gorsel resim fotograf heic heif jpg png webp donustur cevir kucult sikistir boyutlandir exif gps konum meta veri sil iphone Görsel Araçları Fotoğrafı küçült, çevir" data-added="2026-12-21" title="HEIC → JPG, resim küçült / sıkıştır, JPG-PNG-WEBP dönüştür, EXIF ve konum bilgisini sil."><span class="ic">🖼️</span><span class="tx"><b class="t">Fotoğrafı küçült, çevir</b><small class="d">HEIC → JPG, resim küçült / sıkıştır, JPG-PNG-WEBP dönüştür, EXIF ve konum bilgisini sil.</small></span><span class="nm">Görsel Araçları</span></a><button class="fav" type="button" data-n="gorsel-araclari" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="qr-kod"><a class="it" href="qr-kod.html" data-n="qr-kod" data-cat="belge" data-keys="qr kod wifi vcard kartvizit karekod QR Kod Üretici QR kod oluştur" data-added="2026-12-15" title="Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır."><span class="ic">📱</span><span class="tx"><b class="t">QR kod oluştur</b><small class="d">Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır.</small></span><span class="nm">QR Kod Üretici</span></a><button class="fav" type="button" data-n="qr-kod" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+     </section>
+     <section class="cat" data-group="hesap" style="--c:#059669">
+      <header><span class="cic">🧮</span><div><h3>Hesaplama</h3><p>Maaş, KDV, tarih, birim</p></div><span class="cnt" data-cnt="hesap">4</span></header>
+      <div class="row" data-n="maas-hesaplama"><a class="it" href="maas-hesaplama.html" data-n="maas-hesaplama" data-cat="hesap" data-keys="maas brut net bordro sgk gelir vergisi damga asgari ucret isveren maliyeti kidem ihbar tazminat 2026 Maaş Hesaplama Maaşını hesapla" data-added="2026-12-21" title="2026 brüt ↔ net maaş, 12 aylık bordro, işveren maliyeti; kıdem ve ihbar tazminatı."><span class="ic">💵</span><span class="tx"><b class="t">Maaşını hesapla</b><small class="d">2026 brüt ↔ net maaş, 12 aylık bordro, işveren maliyeti; kıdem ve ihbar tazminatı.</small></span><span class="nm">Maaş Hesaplama</span></a><button class="fav" type="button" data-n="maas-hesaplama" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="kdv-hesaplayici"><a class="it" href="kdv-hesaplayici.html" data-n="kdv-hesaplayici" data-cat="hesap" data-keys="kdv vergi yuzde iskonto indirim fatura matrah hesap KDV ve Yüzde Hesaplayıcı KDV ve yüzde hesapla" data-added="2026-12-16" title="KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları ve zincir iskonto."><span class="ic">💰</span><span class="tx"><b class="t">KDV ve yüzde hesapla</b><small class="d">KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları ve zincir iskonto.</small></span><span class="nm">KDV ve Yüzde Hesaplayıcı</span></a><button class="fav" type="button" data-n="kdv-hesaplayici" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="tarih-hesaplayici"><a class="it" href="tarih-hesaplayici.html" data-n="tarih-hesaplayici" data-cat="hesap" data-keys="tarih gun is gunu resmi tatil bayram takvim Tarih Hesaplayıcı İki tarih arası gün say" data-added="2026-12-15" title="İki tarih arası gün ve iş günü, resmi tatiller, tarihe iş günü ekleme."><span class="ic">📅</span><span class="tx"><b class="t">İki tarih arası gün say</b><small class="d">İki tarih arası gün ve iş günü, resmi tatiller, tarihe iş günü ekleme.</small></span><span class="nm">Tarih Hesaplayıcı</span></a><button class="fav" type="button" data-n="tarih-hesaplayici" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="birim-cevirici"><a class="it" href="birim-cevirici.html" data-n="birim-cevirici" data-cat="hesap" data-keys="birim cevirici mb gb gib mbps bant genisligi indirme suresi Birim Çevirici MB/GB ve hız çevir" data-added="2026-12-15" title="Veri boyutu (MB/GiB), bant genişliği (Mbps/MB/s) ve indirme süresi."><span class="ic">🧮</span><span class="tx"><b class="t">MB/GB ve hız çevir</b><small class="d">Veri boyutu (MB/GiB), bant genişliği (Mbps/MB/s) ve indirme süresi.</small></span><span class="nm">Birim Çevirici</span></a><button class="fav" type="button" data-n="birim-cevirici" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+     </section>
+     <section class="cat" data-group="it" style="--c:#7c3aed">
+      <header><span class="cic">🛠️</span><div><h3>IT & Destek</h3><p>Şifre, ağ, donanım, komutlar</p></div><span class="cnt" data-cnt="it">7</span></header>
+      <div class="row" data-n="sifre-uretici"><a class="it" href="sifre-uretici.html" data-n="sifre-uretici" data-cat="it" data-keys="sifre parola password guvenlik Şifre Üretici Güçlü şifre üret" data-added="2026-12-15" title="Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör."><span class="ic">🔐</span><span class="tx"><b class="t">Güçlü şifre üret</b><small class="d">Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör.</small></span><span class="nm">Şifre Üretici</span></a><button class="fav" type="button" data-n="sifre-uretici" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="subnet-hesaplayici"><a class="it" href="subnet-hesaplayici.html" data-n="subnet-hesaplayici" data-cat="it" data-keys="subnet ip cidr ag maske network Subnet Hesaplayıcı Subnet hesapla" data-added="2026-12-15" title="IPv4 ağ adresi, host aralığı, wildcard, binary görünüm ve alt ağlara bölme."><span class="ic">🌐</span><span class="tx"><b class="t">Subnet hesapla</b><small class="d">IPv4 ağ adresi, host aralığı, wildcard, binary görünüm ve alt ağlara bölme.</small></span><span class="nm">Subnet Hesaplayıcı</span></a><button class="fav" type="button" data-n="subnet-hesaplayici" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="destek-bilgisi"><a class="it" href="destek-bilgisi.html" data-n="destek-bilgisi" data-cat="it" data-keys="destek bilgisi sistem tarayici isletim sistemi surum rapor helpdesk Destek Bilgisi Sistem bilgini gönder" data-added="2026-12-16" title="İşletim sistemi, tarayıcı ve ekran bilgilerini tek tıkla kopyala, destek ekibine gönder."><span class="ic">🧾</span><span class="tx"><b class="t">Sistem bilgini gönder</b><small class="d">İşletim sistemi, tarayıcı ve ekran bilgilerini tek tıkla kopyala, destek ekibine gönder.</small></span><span class="nm">Destek Bilgisi</span></a><button class="fav" type="button" data-n="destek-bilgisi" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="donanim-testi"><a class="it" href="donanim-testi.html" data-n="donanim-testi" data-cat="it" data-keys="donanim test klavye fare mouse ekran olu piksel mikrofon kamera hoparlor ses Donanım Testi Klavye, ekran, mikrofon test et" data-added="2026-12-16" title="Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi."><span class="ic">🖱️</span><span class="tx"><b class="t">Klavye, ekran, mikrofon test et</b><small class="d">Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi.</small></span><span class="nm">Donanım Testi</span></a><button class="fav" type="button" data-n="donanim-testi" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="komut-kilavuzu"><a class="it" href="komut-kilavuzu.html" data-n="komut-kilavuzu" data-cat="it" data-keys="komut cmd powershell linux mac terminal ipconfig ping sfc dism kilavuz Komut Kılavuzu Komut bul, kopyala" data-added="2026-12-16" title="IT destek için CMD, PowerShell, Linux ve macOS komutları; ara ve kopyala."><span class="ic">💻</span><span class="tx"><b class="t">Komut bul, kopyala</b><small class="d">IT destek için CMD, PowerShell, Linux ve macOS komutları; ara ve kopyala.</small></span><span class="nm">Komut Kılavuzu</span></a><button class="fav" type="button" data-n="komut-kilavuzu" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="metin-araclari"><a class="it" href="metin-araclari.html" data-n="metin-araclari" data-cat="it" data-keys="base64 url encode json format hash md5 sha256 jwt buyuk kucuk harf satir sirala Metin Araçları Metni dönüştür" data-added="2026-12-15" title="Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash ve JWT."><span class="ic">🔤</span><span class="tx"><b class="t">Metni dönüştür</b><small class="d">Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash ve JWT.</small></span><span class="nm">Metin Araçları</span></a><button class="fav" type="button" data-n="metin-araclari" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="atbash"><a class="it" href="atbash.html" data-n="atbash" data-cat="it" data-keys="atbash sifre sifreleme cozme ters alfabe kriptografi gizli mesaj Atbash Çevirici Gizli mesaj yaz" data-added="2026-12-17" title="Türk alfabesiyle ters alfabe (Atbash) şifreleme ve çözme; paylaşılabilir link."><span class="ic">🔁</span><span class="tx"><b class="t">Gizli mesaj yaz</b><small class="d">Türk alfabesiyle ters alfabe (Atbash) şifreleme ve çözme; paylaşılabilir link.</small></span><span class="nm">Atbash Çevirici</span></a><button class="fav" type="button" data-n="atbash" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+     </section>
+     <section class="cat" data-group="kisisel" style="--c:#db2777">
+      <header><span class="cic">🌿</span><div><h3>Kişisel</h3><p>Odak, renk, testler</p></div><span class="cnt" data-cnt="kisisel">6</span></header>
+      <div class="row" data-n="pomodoro"><a class="it" href="pomodoro.html" data-n="pomodoro" data-cat="kisisel" data-keys="pomodoro zamanlayici odak verimlilik Pomodoro Odaklanarak çalış" title="Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik."><span class="ic">🍅</span><span class="tx"><b class="t">Odaklanarak çalış</b><small class="d">Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik.</small></span><span class="nm">Pomodoro</span></a><button class="fav" type="button" data-n="pomodoro" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="renk-paleti"><a class="it" href="renk-paleti.html" data-n="renk-paleti" data-cat="kisisel" data-keys="renk palet hex tasarim Renk Paleti Renk paleti oluştur" title="Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala."><span class="ic">🎨</span><span class="tx"><b class="t">Renk paleti oluştur</b><small class="d">Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala.</small></span><span class="nm">Renk Paleti</span></a><button class="fav" type="button" data-n="renk-paleti" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="beck-testleri"><a class="it" href="beck-testleri.html" data-n="beck-testleri" data-cat="kisisel" data-keys="beck depresyon anksiyete test psikoloji Beck Testleri Ruh hâlini değerlendir" title="Beck Depresyon ve Anksiyete Envanterleri."><span class="ic">🧠</span><span class="tx"><b class="t">Ruh hâlini değerlendir</b><small class="d">Beck Depresyon ve Anksiyete Envanterleri.</small></span><span class="nm">Beck Testleri</span></a><button class="fav" type="button" data-n="beck-testleri" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="iq-test"><a class="it" href="iq-test.html" data-n="iq-test" data-cat="kisisel" data-keys="iq zeka test mantik IQ Test IQ testini çöz" title="Görsel mantık sorularından oluşan IQ testi."><span class="ic">📐</span><span class="tx"><b class="t">IQ testini çöz</b><small class="d">Görsel mantık sorularından oluşan IQ testi.</small></span><span class="nm">IQ Test</span></a><button class="fav" type="button" data-n="iq-test" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="bioritm"><a class="it" href="bioritm.html" data-n="bioritm" data-cat="kisisel" data-keys="bioritm grafik dongu Bioritm Bioritmini gör" title="Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et."><span class="ic">🌊</span><span class="tx"><b class="t">Bioritmini gör</b><small class="d">Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et.</small></span><span class="nm">Bioritm</span></a><button class="fav" type="button" data-n="bioritm" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row" data-n="dogum-haritasi"><a class="it" href="dogum-haritasi.html" data-n="dogum-haritasi" data-cat="kisisel" data-keys="astroloji dogum haritasi burc Doğum Haritası Doğum haritanı çıkar" title="Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz."><span class="ic">🪐</span><span class="tx"><b class="t">Doğum haritanı çıkar</b><small class="d">Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz.</small></span><span class="nm">Doğum Haritası</span></a><button class="fav" type="button" data-n="dogum-haritasi" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+     </section>
+  </div>
+
+  <section id="gamesSec" data-group="oyun">
+    <div class="sec"><h2>Mola ver 🎮</h2><span>günlük bulmacalar ve klasik oyunlar</span><span class="cnt" data-cnt="oyun">16</span></div>
+    <div class="games">
+      <div class="row g" data-n="baglantilar"><a class="it" href="baglantilar.html" data-n="baglantilar" data-cat="oyun" data-keys="baglantilar connections kelime grup bulmaca gunluk Bağlantılar Bağlantılar" data-added="2026-12-21" title="Günlük bulmaca: 16 kelimeyi ortak noktalarına göre 4 gruba ayır. Seri, arşiv, paylaş."><span class="ic">🔗</span><span class="tx"><b class="t">Bağlantılar</b><small class="d">Günlük bulmaca: 16 kelimeyi ortak noktalarına göre 4 gruba ayır. Seri, arşiv, paylaş.</small></span></a><button class="fav" type="button" data-n="baglantilar" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="tavla"><a class="it" href="tavla.html" data-n="tavla" data-cat="oyun" data-keys="tavla backgammon zar pul mars bilgisayar strateji Tavla Tavla" data-added="2026-12-18" title="Bilgisayara karşı veya iki kişilik tavla. Kırma, bara, mars; tam kurallar."><span class="ic">🎲</span><span class="tx"><b class="t">Tavla</b><small class="d">Bilgisayara karşı veya iki kişilik tavla. Kırma, bara, mars; tam kurallar.</small></span></a><button class="fav" type="button" data-n="tavla" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="satranc"><a class="it" href="satranc.html" data-n="satranc" data-cat="oyun" data-keys="satranc chess sah mat bilgisayar strateji Satranç Satranç" data-added="2026-12-16" title="Bilgisayara karşı üç seviye veya iki kişilik. Tam kurallar, Türkçe notasyon."><span class="ic">♟️</span><span class="tx"><b class="t">Satranç</b><small class="d">Bilgisayara karşı üç seviye veya iki kişilik. Tam kurallar, Türkçe notasyon.</small></span></a><button class="fav" type="button" data-n="satranc" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="dama"><a class="it" href="dama.html" data-n="dama" data-cat="oyun" data-keys="dama turk damasi checkers draughts strateji Dama Dama" data-added="2026-12-16" title="Türk daması: zorunlu ve en çok taş alma, uçan dama. Bilgisayara karşı oyna."><span class="ic">⚪</span><span class="tx"><b class="t">Dama</b><small class="d">Türk daması: zorunlu ve en çok taş alma, uçan dama. Bilgisayara karşı oyna.</small></span></a><button class="fav" type="button" data-n="dama" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="solitaire"><a class="it" href="solitaire.html" data-n="solitaire" data-cat="oyun" data-keys="solitaire klondike iskambil kart fal pasyans Solitaire Solitaire" data-added="2026-12-16" title="Klasik Klondike iskambil falı. Sürükle ya da tıkla; 1 veya 3 kart çek."><span class="ic">♠️</span><span class="tx"><b class="t">Solitaire</b><small class="d">Klasik Klondike iskambil falı. Sürükle ya da tıkla; 1 veya 3 kart çek.</small></span></a><button class="fav" type="button" data-n="solitaire" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="yilan"><a class="it" href="yilan.html" data-n="yilan" data-cat="oyun" data-keys="snake yilan klasik arcade Yılan Yılan" data-added="2026-12-15" title="Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları."><span class="ic">🐍</span><span class="tx"><b class="t">Yılan</b><small class="d">Klasik yılan oyunu; yemi topla, büyü. Klavye, kaydırma ve ekran tuşları.</small></span></a><button class="fav" type="button" data-n="yilan" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="hafiza"><a class="it" href="hafiza.html" data-n="hafiza" data-cat="oyun" data-keys="memory eslestirme kart hafiza Hafıza Kartları Hafıza Kartları" data-added="2026-12-15" title="Kartları çevir, eşleri bul. Üç zorluk, dört kart teması."><span class="ic">🃏</span><span class="tx"><b class="t">Hafıza Kartları</b><small class="d">Kartları çevir, eşleri bul. Üç zorluk, dört kart teması.</small></span></a><button class="fav" type="button" data-n="hafiza" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="klavye-hiz"><a class="it" href="klavye-hiz.html" data-n="klavye-hiz" data-cat="oyun" data-keys="typing klavye hiz wpm on parmak yazma 10 Parmak Hız Testi 10 Parmak Hız Testi" data-added="2026-12-15" title="Türkçe kelimelerle yazma hızı (WPM) ve doğruluk testi."><span class="ic">⌨️</span><span class="tx"><b class="t">10 Parmak Hız Testi</b><small class="d">Türkçe kelimelerle yazma hızı (WPM) ve doğruluk testi.</small></span></a><button class="fav" type="button" data-n="klavye-hiz" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="xox"><a class="it" href="xox.html" data-n="xox" data-cat="oyun" data-keys="tic tac toe xox iki kisilik XOX XOX" data-added="2026-12-15" title="Bilgisayara karşı veya iki kişilik. Zor seviyede bilgisayar yenilmez."><span class="ic">❌</span><span class="tx"><b class="t">XOX</b><small class="d">Bilgisayara karşı veya iki kişilik. Zor seviyede bilgisayar yenilmez.</small></span></a><button class="fav" type="button" data-n="xox" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="sayi-oyunlari"><a class="it" href="sayi-oyunlari.html" data-n="sayi-oyunlari" data-cat="oyun" data-keys="islem hedef sayi tahmin matematik bulmaca Sayı Oyunları Sayı Oyunları" data-added="2026-12-15" title="Hedef Sayı: 6 sayıyla hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı bul."><span class="ic">🎯</span><span class="tx"><b class="t">Sayı Oyunları</b><small class="d">Hedef Sayı: 6 sayıyla hedefe ulaş. Sayı Tahmin: aklımdaki sayıyı bul.</small></span></a><button class="fav" type="button" data-n="sayi-oyunlari" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="tetris"><a class="it" href="tetris.html" data-n="tetris" data-cat="oyun" data-keys="tetris blok arcade retro Tetris Tetris" title="Klasik Tetris oyununun retro tarzda browser versiyonu."><span class="ic">🟦</span><span class="tx"><b class="t">Tetris</b><small class="d">Klasik Tetris oyununun retro tarzda browser versiyonu.</small></span></a><button class="fav" type="button" data-n="tetris" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="minesweeper"><a class="it" href="minesweeper.html" data-n="minesweeper" data-cat="oyun" data-keys="mayin tarlasi minesweeper Void Sweeper Void Sweeper" title="Mayın tarlası; üç zorluk seviyeli, karanlık temalı."><span class="ic">💣</span><span class="tx"><b class="t">Void Sweeper</b><small class="d">Mayın tarlası; üç zorluk seviyeli, karanlık temalı.</small></span></a><button class="fav" type="button" data-n="minesweeper" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="wordle"><a class="it" href="wordle.html" data-n="wordle" data-cat="oyun" data-keys="wordle kelime bulmaca turkce gunluk Kelime Kelime" data-added="2026-12-21" title="Türkçe Wordle — 5 harfli kelimeyi 6 denemede bul. Yeni: günlük kelime ve seri."><span class="ic">🟩</span><span class="tx"><b class="t">Kelime</b><small class="d">Türkçe Wordle — 5 harfli kelimeyi 6 denemede bul. Yeni: günlük kelime ve seri.</small></span></a><button class="fav" type="button" data-n="wordle" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="sudoku"><a class="it" href="sudoku.html" data-n="sudoku" data-cat="oyun" data-keys="sudoku bulmaca yazdir pdf Sudoku Sudoku" title="Sudoku üretici ve çözücü — dört zorluk seviyesi, yazdırılabilir sayfalar."><span class="ic">🧩</span><span class="tx"><b class="t">Sudoku</b><small class="d">Sudoku üretici ve çözücü — dört zorluk seviyesi, yazdırılabilir sayfalar.</small></span></a><button class="fav" type="button" data-n="sudoku" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="2048"><a class="it" href="2048.html" data-n="2048" data-cat="oyun" data-keys="2048 kaydir birlestir 2048 2048" title="Klasik kaydır-birleştir oyunu. 2048&#x27;e ulaş!"><span class="ic">🔢</span><span class="tx"><b class="t">2048</b><small class="d">Klasik kaydır-birleştir oyunu. 2048&#x27;e ulaş!</small></span></a><button class="fav" type="button" data-n="2048" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
+      <div class="row g" data-n="adam-asmaca"><a class="it" href="adam-asmaca.html" data-n="adam-asmaca" data-cat="oyun" data-keys="adam asmaca hangman kelime Adam Asmaca Adam Asmaca" title="Türkçe kelimelerle klasik adam asmaca oyunu."><span class="ic">🪢</span><span class="tx"><b class="t">Adam Asmaca</b><small class="d">Türkçe kelimelerle klasik adam asmaca oyunu.</small></span></a><button class="fav" type="button" data-n="adam-asmaca" aria-label="Favorilere ekle" title="Favorilere ekle">☆</button></div>
     </div>
   </section>
-
-  <section data-group="arac">
-    <p class="section-label"><span>// araçlar</span><span class="cnt" data-cnt="arac">22</span></p>
-    <div class="tools-box">
-     <div class="tgroup" data-sub="0">
-      <p class="sub-label" title="IT ve Destek"><span class="ln">IT ve Destek</span><span class="sn">IT ve Destek</span><span class="sub-cnt">8</span></p>
-      <div class="grid">
-    <a class="card" href="destek-bilgisi.html" data-cat="arac" data-keys="destek bilgisi sistem tarayici isletim sistemi surum rapor helpdesk" title="İşletim sistemi, tarayıcı ve ekran bilgilerini tek tıkla kopyala, destek ekibine gönder." data-added="2026-12-16">
-      <div class="card-icon">🧾</div>
-      <div class="card-title">Destek Bilgisi</div>
-      <div class="card-desc">İşletim sistemi, tarayıcı ve ekran bilgilerini tek tıkla kopyala, destek ekibine gönder.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="donanim-testi.html" data-cat="arac" data-keys="donanim test klavye fare mouse ekran olu piksel mikrofon kamera hoparlor ses" title="Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi." data-added="2026-12-16">
-      <div class="card-icon">🖱️</div>
-      <div class="card-title">Donanım Testi</div>
-      <div class="card-desc">Klavye, fare, ekran (ölü piksel), mikrofon, kamera ve hoparlör testi.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="komut-kilavuzu.html" data-cat="arac" data-keys="komut cmd powershell linux mac terminal ipconfig ping sfc dism kilavuz" title="IT destek için CMD, PowerShell, Linux ve macOS komutları; ara ve kopyala." data-added="2026-12-16">
-      <div class="card-icon">💻</div>
-      <div class="card-title">Komut Kılavuzu</div>
-      <div class="card-desc">IT destek için CMD, PowerShell, Linux ve macOS komutları; ara ve kopyala.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="subnet-hesaplayici.html" data-cat="arac" data-keys="subnet ip cidr ag maske network" title="IPv4 ağ adresi, host aralığı, wildcard, binary görünüm ve alt ağlara bölme." data-added="2026-12-15">
-      <div class="card-icon">🌐</div>
-      <div class="card-title">Subnet Hesaplayıcı</div>
-      <div class="card-desc">IPv4 ağ adresi, host aralığı, wildcard, binary görünüm ve alt ağlara bölme.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="sifre-uretici.html" data-cat="arac" data-keys="sifre parola password guvenlik" title="Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör." data-added="2026-12-15">
-      <div class="card-icon">🔐</div>
-      <div class="card-title">Şifre Üretici</div>
-      <div class="card-desc">Güçlü şifre ve parola cümlesi üret; entropi ve tahmini kırılma süresini gör.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="metin-araclari.html" data-cat="arac" data-keys="base64 url encode json format hash md5 sha256 jwt buyuk kucuk harf satir sirala" title="Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash ve JWT." data-added="2026-12-15">
-      <div class="card-icon">🔤</div>
-      <div class="card-title">Metin Araçları</div>
-      <div class="card-desc">Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash ve JWT.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="birim-cevirici.html" data-cat="arac" data-keys="birim cevirici mb gb gib mbps bant genisligi indirme suresi" title="Veri boyutu (MB/GiB), bant genişliği (Mbps/MB/s) ve indirme süresi." data-added="2026-12-15">
-      <div class="card-icon">🧮</div>
-      <div class="card-title">Birim Çevirici</div>
-      <div class="card-desc">Veri boyutu (MB/GiB), bant genişliği (Mbps/MB/s) ve indirme süresi.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="atbash.html" data-cat="arac" data-keys="atbash sifre sifreleme cozme ters alfabe kriptografi gizli mesaj" title="Türk alfabesiyle ters alfabe (Atbash) şifreleme ve çözme; paylaşılabilir link." data-added="2026-12-17">
-      <div class="card-icon">🔁</div>
-      <div class="card-title">Atbash Çevirici</div>
-      <div class="card-desc">Türk alfabesiyle ters alfabe (Atbash) şifreleme ve çözme; paylaşılabilir link.</div>
-      <span class="card-tag">araç</span>
-    </a>
-      </div>
-     </div>
-     <div class="tgroup" data-sub="1">
-      <p class="sub-label" title="Ofis ve Belge"><span class="ln">Ofis ve Belge</span><span class="sn">Ofis</span><span class="sub-cnt">9</span></p>
-      <div class="grid">
-    <a class="card" href="pdf-araclari.html" data-cat="arac" data-keys="pdf birlestir ayir bol sayfa sil dondur gorsel jpg png resim filigran numara kucult sikistir merge split word excel docx xlsx ocr tarama taranmis belge fotograf metin tanima cevir donustur" title="Birleştir, ayır, sayfa düzenle, Word/Excel&#x27;e çevir (Türkçe OCR), görselden PDF, filigran, küçült." data-added="2026-12-16">
-      <div class="card-icon">📑</div>
-      <div class="card-title">PDF Araçları</div>
-      <div class="card-desc">Birleştir, ayır, sayfa düzenle, Word/Excel&#x27;e çevir (Türkçe OCR), görselden PDF, filigran, küçült.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="karsilastir.html" data-cat="arac" data-keys="karsilastir karsilastirma fark diff diffchecker metin belge word pdf excel docx xlsx surum versiyon sozlesme degisiklik kiyasla" title="İki metni, Word, PDF veya Excel belgesini karşılaştır; eklenen, silinen, değişen satır ve kelimeleri gör." data-added="2026-12-21">
-      <div class="card-icon">🔍</div>
-      <div class="card-title">Belge Karşılaştır</div>
-      <div class="card-desc">İki metni, Word, PDF veya Excel belgesini karşılaştır; eklenen, silinen, değişen satır ve kelimeleri gör.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="ses-yazi.html" data-cat="arac" data-keys="ses yazi transkript deşifre desifre konusma metne cevir whisper yapay zeka yz ai dikte sesli okuma tts stt altyazi srt whatsapp sesli mesaj" title="Yapay zekâ ile sesi / videoyu yazıya dök (Whisper, tarayıcıda); metni sesli okut. Ücretsiz." data-added="2026-12-21">
-      <div class="card-icon">🎙️</div>
-      <div class="card-title">Ses ↔ Yazı</div>
-      <div class="card-desc">Yapay zekâ ile sesi / videoyu yazıya dök (Whisper, tarayıcıda); metni sesli okut. Ücretsiz.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="gorsel-araclari.html" data-cat="arac" data-keys="gorsel resim fotograf heic heif jpg png webp donustur cevir kucult sikistir boyutlandir exif gps konum meta veri sil iphone" title="HEIC → JPG, resim küçült / sıkıştır, JPG-PNG-WEBP dönüştür, EXIF ve konum bilgisini sil." data-added="2026-12-21">
-      <div class="card-icon">🖼️</div>
-      <div class="card-title">Görsel Araçları</div>
-      <div class="card-desc">HEIC → JPG, resim küçült / sıkıştır, JPG-PNG-WEBP dönüştür, EXIF ve konum bilgisini sil.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="maas-hesaplama.html" data-cat="arac" data-keys="maas brut net bordro sgk gelir vergisi damga asgari ucret isveren maliyeti kidem ihbar tazminat 2026" title="2026 brüt ↔ net maaş, 12 aylık bordro, işveren maliyeti; kıdem ve ihbar tazminatı." data-added="2026-12-21">
-      <div class="card-icon">💵</div>
-      <div class="card-title">Maaş Hesaplama</div>
-      <div class="card-desc">2026 brüt ↔ net maaş, 12 aylık bordro, işveren maliyeti; kıdem ve ihbar tazminatı.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="kdv-hesaplayici.html" data-cat="arac" data-keys="kdv vergi yuzde iskonto indirim fatura matrah hesap" title="KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları ve zincir iskonto." data-added="2026-12-16">
-      <div class="card-icon">💰</div>
-      <div class="card-title">KDV ve Yüzde Hesaplayıcı</div>
-      <div class="card-desc">KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları ve zincir iskonto.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="tarih-hesaplayici.html" data-cat="arac" data-keys="tarih gun is gunu resmi tatil bayram takvim" title="İki tarih arası gün ve iş günü, resmi tatiller, tarihe iş günü ekleme." data-added="2026-12-15">
-      <div class="card-icon">📅</div>
-      <div class="card-title">Tarih Hesaplayıcı</div>
-      <div class="card-desc">İki tarih arası gün ve iş günü, resmi tatiller, tarihe iş günü ekleme.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="qr-kod.html" data-cat="arac" data-keys="qr kod wifi vcard kartvizit karekod" title="Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır." data-added="2026-12-15">
-      <div class="card-icon">📱</div>
-      <div class="card-title">QR Kod Üretici</div>
-      <div class="card-desc">Link, Wi-Fi, kartvizit, e-posta için QR kod. PNG/SVG indir, Wi-Fi kartı yazdır.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="pomodoro.html" data-cat="arac" data-keys="pomodoro zamanlayici odak verimlilik" title="Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik.">
-      <div class="card-icon">🍅</div>
-      <div class="card-title">Pomodoro</div>
-      <div class="card-desc">Odaklanma zamanlayıcısı — çalışma molası döngüsü, görev listesi ve istatistik.</div>
-      <span class="card-tag">araç</span>
-    </a>
-      </div>
-     </div>
-     <div class="tgroup" data-sub="2">
-      <p class="sub-label" title="Kişisel ve Eğlence"><span class="ln">Kişisel ve Eğlence</span><span class="sn">Kişisel</span><span class="sub-cnt">5</span></p>
-      <div class="grid">
-    <a class="card" href="renk-paleti.html" data-cat="arac" data-keys="renk palet hex tasarim" title="Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala.">
-      <div class="card-icon">🎨</div>
-      <div class="card-title">Renk Paleti</div>
-      <div class="card-desc">Renk seç, 5 farklı modda palet oluştur, hex kodlarını kopyala.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="beck-testleri.html" data-cat="arac" data-keys="beck depresyon anksiyete test psikoloji" title="Beck Depresyon ve Anksiyete Envanterleri.">
-      <div class="card-icon">🧠</div>
-      <div class="card-title">Beck Testleri</div>
-      <div class="card-desc">Beck Depresyon ve Anksiyete Envanterleri.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="iq-test.html" data-cat="arac" data-keys="iq zeka test mantik" title="Görsel mantık sorularından oluşan IQ testi.">
-      <div class="card-icon">📐</div>
-      <div class="card-title">IQ Test</div>
-      <div class="card-desc">Görsel mantık sorularından oluşan IQ testi.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="bioritm.html" data-cat="arac" data-keys="bioritm grafik dongu" title="Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et.">
-      <div class="card-icon">🌊</div>
-      <div class="card-title">Bioritm</div>
-      <div class="card-desc">Fiziksel, duygusal ve zihinsel döngülerini grafikle takip et.</div>
-      <span class="card-tag">araç</span>
-    </a>
-    <a class="card" href="dogum-haritasi.html" data-cat="arac" data-keys="astroloji dogum haritasi burc" title="Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz.">
-      <div class="card-icon">🪐</div>
-      <div class="card-title">Doğum Haritası</div>
-      <div class="card-desc">Astroloji haritası çıkarıcı — gezegen konumları, ev yerleşimleri ve kişisel analiz.</div>
-      <span class="card-tag">araç</span>
-    </a>
-      </div>
-     </div>
-    </div>
-  </section>
-
   <div class="empty" id="empty" hidden></div>
- </main>
 
-  <footer>
-    <span class="footer-name"><strong>Ahmet Arıcı</strong></span>
-    <a class="github-link" href="https://github.com/ahmet-arici" target="_blank" rel="noopener">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.929.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-      github.com/ahmet-arici
-    </a>
-  </footer>
-</div>
+  <div class="install" id="install"><span>📲 <b>Uygulama olarak kur:</b> ana ekranından aç, internet olmadan da kullan.</span><button class="btn sm primary" id="installBtn">Kur</button></div>
+</main>
+<footer>
+  <span><b>Ahmet Arıcı</b> · Küçük ama işe yarayan projeler</span>
+  <a class="gh" href="https://github.com/ahmet-arici" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.929.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg> github.com/ahmet-arici</a>
+</footer>
 
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const NEW_DAYS = 30;   // bu kadar gün "Yeni" etiketi gösterilir
-  const cards = [...document.querySelectorAll('.card')];
+  const META = {"ses-yazi": ["🎙️", "Ses ↔ Yazı", "ses-yazi.html", "belge"], "gorsel-araclari": ["🖼️", "Görsel Araçları", "gorsel-araclari.html", "belge"], "maas-hesaplama": ["💵", "Maaş Hesaplama", "maas-hesaplama.html", "hesap"], "karsilastir": ["🔍", "Belge Karşılaştır", "karsilastir.html", "belge"], "pdf-araclari": ["📑", "PDF Araçları", "pdf-araclari.html", "belge"], "atbash": ["🔁", "Atbash Çevirici", "atbash.html", "it"], "destek-bilgisi": ["🧾", "Destek Bilgisi", "destek-bilgisi.html", "it"], "donanim-testi": ["🖱️", "Donanım Testi", "donanim-testi.html", "it"], "komut-kilavuzu": ["💻", "Komut Kılavuzu", "komut-kilavuzu.html", "it"], "kdv-hesaplayici": ["💰", "KDV ve Yüzde Hesaplayıcı", "kdv-hesaplayici.html", "hesap"], "qr-kod": ["📱", "QR Kod Üretici", "qr-kod.html", "belge"], "metin-araclari": ["🔤", "Metin Araçları", "metin-araclari.html", "it"], "birim-cevirici": ["🧮", "Birim Çevirici", "birim-cevirici.html", "hesap"], "tarih-hesaplayici": ["📅", "Tarih Hesaplayıcı", "tarih-hesaplayici.html", "hesap"], "sifre-uretici": ["🔐", "Şifre Üretici", "sifre-uretici.html", "it"], "subnet-hesaplayici": ["🌐", "Subnet Hesaplayıcı", "subnet-hesaplayici.html", "it"], "pomodoro": ["🍅", "Pomodoro", "pomodoro.html", "kisisel"], "renk-paleti": ["🎨", "Renk Paleti", "renk-paleti.html", "kisisel"], "dogum-haritasi": ["🪐", "Doğum Haritası", "dogum-haritasi.html", "kisisel"], "beck-testleri": ["🧠", "Beck Testleri", "beck-testleri.html", "kisisel"], "iq-test": ["📐", "IQ Test", "iq-test.html", "kisisel"], "bioritm": ["🌊", "Bioritm", "bioritm.html", "kisisel"], "baglantilar": ["🔗", "Bağlantılar", "baglantilar.html", "oyun"], "tavla": ["🎲", "Tavla", "tavla.html", "oyun"], "satranc": ["♟️", "Satranç", "satranc.html", "oyun"], "dama": ["⚪", "Dama", "dama.html", "oyun"], "solitaire": ["♠️", "Solitaire", "solitaire.html", "oyun"], "yilan": ["🐍", "Yılan", "yilan.html", "oyun"], "hafiza": ["🃏", "Hafıza Kartları", "hafiza.html", "oyun"], "klavye-hiz": ["⌨️", "10 Parmak Hız Testi", "klavye-hiz.html", "oyun"], "xox": ["❌", "XOX", "xox.html", "oyun"], "sayi-oyunlari": ["🎯", "Sayı Oyunları", "sayi-oyunlari.html", "oyun"], "tetris": ["🟦", "Tetris", "tetris.html", "oyun"], "minesweeper": ["💣", "Void Sweeper", "minesweeper.html", "oyun"], "wordle": ["🟩", "Kelime", "wordle.html", "oyun"], "sudoku": ["🧩", "Sudoku", "sudoku.html", "oyun"], "2048": ["🔢", "2048", "2048.html", "oyun"], "adam-asmaca": ["🪢", "Adam Asmaca", "adam-asmaca.html", "oyun"]};
+  const CCOL = {"belge": "#2563eb", "hesap": "#059669", "it": "#7c3aed", "kisisel": "#db2777", "oyun": "#ea580c"};
+  const NEW_DAYS = 30;
   const today = Date.now();
-
-  // ---- "Yeni" etiketi: data-added tarihinden itibaren NEW_DAYS gün ----
-  cards.forEach((c, i) => {
-    c.style.setProperty('--i', i % 12);
-    c._title = c.querySelector('.card-title').textContent;
-    c._desc = c.querySelector('.card-desc').textContent;
-    const added = Date.parse(c.dataset.added || '');
-    c._isNew = !isNaN(added) && (today - added) / 864e5 <= NEW_DAYS;
-    if (c._isNew) c.querySelector('.card-title').insertAdjacentHTML('beforeend', '<span class="new-badge">yeni</span>');
-  });
-  if (!cards.some(c => c._isNew)) document.querySelector('[data-f="new"]').hidden = true;
-
-  // ---- Arama (Türkçe karakter ve büyük/küçük harf duyarsız) ----
-  const norm = s => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
-  // Kelime başından eşleşme: "ip" → "IP adresi" bulunur ama "takip" bulunmaz
-  cards.forEach(c => { c._words = norm(c._title + ' ' + c._desc + ' ' + (c.dataset.keys || '')).split(/[^a-z0-9]+/).filter(Boolean); });
+  const links = [...document.querySelectorAll('.cats .it, .games .it')];
   const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const norm = s => s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+  // "Yeni": son NEW_DAYS gün içinde eklenenlerden, en son eklenene 3 günden yakın olanlar (etiket kalabalığı olmasın)
+  const addedTimes = [...document.querySelectorAll('[data-added]')].map(a => Date.parse(a.dataset.added)).filter(t => !isNaN(t));
+  const newest = Math.max(0, ...addedTimes);
+  const isNew = a => { const t = Date.parse(a.dataset.added || ''); return !isNaN(t) && (today - t) / 864e5 <= NEW_DAYS && (newest - t) / 864e5 <= 3; };
+
+  // ---- "Yeni" etiketi ----
+  document.querySelectorAll('.it, .pc').forEach(a => {
+    a._isNew = isNew(a);
+    const t = a.querySelector('.t');
+    a._title = t.textContent;
+    if (a._isNew && !a.classList.contains('pc')) t.insertAdjacentHTML('beforeend', '<span class="new">YENİ</span>');
+    a._words = norm(a._title + ' ' + (a.querySelector('.d') || {}).textContent + ' ' + (a.dataset.keys || '')).split(/[^a-z0-9]+/).filter(Boolean);
+  });
+  // "Yeni" filtresi
+  if (links.some(a => a._isNew)) document.getElementById('nav').insertAdjacentHTML('beforeend', '<button class="nv" data-f="new">✨ Yeni</button>');
+
+  // ---- Favoriler ve son kullanılanlar ----
+  const FK = 'favoriler', RK = 'sonKullanilan';
+  const load = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  let favs = load(FK).filter(n => META[n]);
+  const ago = t => { const m = Math.round((today - t) / 6e4); if (m < 60) return m <= 1 ? 'az önce' : m + ' dk önce'; const h = Math.round(m / 60); if (h < 24) return h + ' sa önce'; const d = Math.round(h / 24); return d === 1 ? 'dün' : d < 7 ? d + ' gün önce' : d < 30 ? Math.round(d / 7) + ' hafta önce' : 'uzun süre önce'; };
+  const pill = (n, sub) => { const [ic, nm, f, c] = META[n]; return `<a class="pill" href="${f}" style="--c:${CCOL[c]}"><span class="pi">${ic}</span>${esc(nm)}${sub ? ` <small>${sub}</small>` : ''}</a>`; };
+  function renderMine() {
+    const rec = load(RK).filter(x => x && META[x.p.replace(/\.html$/, '')]).slice(0, 6);
+    $('recent').innerHTML = rec.map(x => pill(x.p.replace(/\.html$/, ''), ago(x.t))).join('');
+    $('favs').innerHTML = favs.map(n => pill(n)).join('');
+    $('recentBox').hidden = !rec.length; $('favBox').hidden = !favs.length;
+    $('mine').hidden = !rec.length && !favs.length;
+    $('mine').classList.toggle('one', !rec.length || !favs.length);
+    document.querySelectorAll('.fav').forEach(b => { const on = favs.includes(b.dataset.n); b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; b.title = b.ariaLabel = on ? 'Favorilerden çıkar' : 'Favorilere ekle'; });
+  }
+  document.querySelectorAll('.fav').forEach(b => b.onclick = () => {
+    const n = b.dataset.n;
+    favs = favs.includes(n) ? favs.filter(x => x !== n) : [...favs, n];
+    try { localStorage.setItem(FK, JSON.stringify(favs)); } catch (e) {}
+    renderMine();
+    if (window.Site) Site.toast(favs.includes(n) ? '⭐ Favorilere eklendi' : 'Favorilerden çıkarıldı');
+  });
+  renderMine();
+
+  // ---- Arama ve kategori filtresi ----
   function highlight(text, q) {
     if (!q) return esc(text);
-    const n = norm(text);        // NFD sonrası uzunluk aynı kalır (yalnızca birleşik işaretler silinir)
-    const i = n.indexOf(q);
+    const n = norm(text), i = n.indexOf(q);
     if (i < 0 || n.length !== text.length) return esc(text);
     return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
   }
-
   let filter = 'all';
   function apply() {
-    const raw = $('q').value.trim(), q = norm(raw);
-    const terms = q.split(/\s+/).filter(Boolean);
-    const counts = { oyun: 0, arac: 0 };
-    cards.forEach(c => {
-      const catOk = filter === 'all' || (filter === 'new' ? c._isNew : c.dataset.cat === filter);
-      const show = catOk && terms.every(t => c._words.some(w => w.startsWith(t)));
-      c.hidden = !show;
-      if (show) counts[c.dataset.cat]++;
-      const t = c.querySelector('.card-title'), badge = t.querySelector('.new-badge');
-      t.innerHTML = highlight(c._title, terms[0] || ''); if (badge) t.appendChild(badge);
+    const raw = $('q').value.trim(), q = norm(raw), terms = q.split(/\s+/).filter(Boolean);
+    let total = 0; const counts = {};
+    links.forEach(a => {
+      const catOk = filter === 'all' || (filter === 'new' ? a._isNew : a.dataset.cat === filter);
+      const show = catOk && terms.every(t => a._words.some(w => w.startsWith(t)));
+      a.parentElement.hidden = !show;
+      if (show) { total++; counts[a.dataset.cat] = (counts[a.dataset.cat] || 0) + 1; }
+      const t = a.querySelector('.t'), badge = t.querySelector('.new');
+      t.innerHTML = highlight(a._title, terms[0] || ''); if (badge) t.appendChild(badge);
     });
-    document.querySelectorAll('section[data-group]').forEach(s => { s.hidden = !counts[s.dataset.group]; });
-    document.querySelectorAll('.tgroup').forEach(s => {
-      const n = s.querySelectorAll('.card:not([hidden])').length;
-      s.hidden = !n; s.querySelector('.sub-cnt').textContent = n;
-    });
-    document.querySelectorAll('[data-cnt]').forEach(el => el.textContent = counts[el.dataset.cnt]);
-    const none = !counts.oyun && !counts.arac;
-    $('empty').hidden = !none;
-    if (none) $('empty').innerHTML = `<b>"${esc(raw)}"</b> için sonuç yok.<br>Başka bir kelime dene ya da filtreyi "Tümü" yap.`;
+    document.querySelectorAll('[data-group]').forEach(s => { s.hidden = !counts[s.dataset.group]; });
+    document.querySelectorAll('[data-cnt]').forEach(el => el.textContent = counts[el.dataset.cnt] || 0);
+    const filtering = !!(terms.length || filter !== 'all');
+    document.body.classList.toggle('filtering', filtering);
+    const toolsShown = Object.keys(counts).some(k => k !== 'oyun');
+    $('catHead').hidden = !toolsShown; $('cats').hidden = !toolsShown;
+    $('resCnt').textContent = filtering ? total + ' sonuç' : '';
+    $('empty').hidden = total > 0;
+    if (!total) $('empty').innerHTML = `<b>"${esc(raw)}"</b> için sonuç bulunamadı.<br>Başka bir kelime dene ya da <a href="#" id="reset">tümünü göster</a>.`;
+    const r = $('reset'); if (r) r.onclick = ev => { ev.preventDefault(); $('q').value = ''; setFilter('all'); };
     const u = new URL(location.href);
     raw ? u.searchParams.set('q', raw) : u.searchParams.delete('q');
     filter !== 'all' ? u.searchParams.set('f', filter) : u.searchParams.delete('f');
     history.replaceState(null, '', u.pathname + u.search);
   }
-
+  function setFilter(f) {
+    filter = f;
+    document.querySelectorAll('#nav .nv').forEach(x => x.classList.toggle('on', x.dataset.f === f));
+    apply();
+  }
+  $('nav').addEventListener('click', e => { const b = e.target.closest('.nv'); if (b) { setFilter(b.dataset.f); if (b.dataset.f !== 'all') window.scrollTo({ top: $('catHead').hidden ? $('gamesSec').offsetTop - 80 : $('catHead').offsetTop - 80, behavior: 'smooth' }); } });
   $('q').addEventListener('input', apply);
+  const openFirst = () => { const first = links.find(a => !a.parentElement.hidden); if (first && $('q').value.trim()) location.href = first.href; };
   $('q').addEventListener('keydown', e => {
     if (e.key === 'Escape') { $('q').value = ''; apply(); $('q').blur(); }
-    if (e.key === 'Enter') { const first = cards.find(c => !c.hidden); if (first) location.href = first.href; }
+    if (e.key === 'Enter') openFirst();
   });
+  $('go').onclick = () => { if ($('q').value.trim()) openFirst(); else $('q').focus(); };
+  document.querySelectorAll('.sug').forEach(b => b.onclick = () => { $('q').value = b.dataset.q; apply(); $('q').focus(); });
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+    if (e.key === '/' && document.activeElement !== $('q') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
   });
-  document.querySelectorAll('#filters .chip').forEach(ch => ch.onclick = () => {
-    filter = ch.dataset.f;
-    document.querySelectorAll('#filters .chip').forEach(x => x.classList.toggle('active', x === ch));
-    apply();
-  });
-
-  // URL'den durum: ?q=sifre&f=arac
   const sp = new URLSearchParams(location.search);
   if (sp.get('q')) $('q').value = sp.get('q');
-  if (sp.get('f')) { const ch = document.querySelector(`#filters .chip[data-f="${sp.get('f')}"]`); if (ch && !ch.hidden) ch.click(); }
-  apply();
+  if (sp.get('f') && document.querySelector(`#nav .nv[data-f="${sp.get('f')}"]`)) setFilter(sp.get('f')); else apply();
 
-  // ---- PWA kurulum düğmesi (Chrome/Edge/Android) ----
+  // ---- PWA kurulum düğmesi ----
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').classList.add('show'); });
-  $('installBtn').onclick = async () => {
-    if (!deferred) return;
-    deferred.prompt();
-    await deferred.userChoice; deferred = null; $('install').classList.remove('show');
-  };
+  $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('install').classList.remove('show'); };
   window.addEventListener('appinstalled', () => $('install').classList.remove('show'));
 })();
 </script>

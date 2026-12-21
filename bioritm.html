@@ -19,14 +19,17 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background: linear-gradient(145deg, #fef9f0 0%, #f5f0e8 100%);
-    color: #2c2c2c;
+    font-family: 'Plus Jakarta Sans', system-ui, 'Segoe UI', sans-serif;
+    background: #f6f7fb;
+    color: #0f172a;
     min-height: 100vh;
     padding: 40px 16px;
     display: flex;
@@ -34,12 +37,12 @@ body {
 }
 .container { max-width: 780px; width: 100%; }
 .card {
-    background: rgba(255,255,255,0.75);
+    background: #ffffff;
     backdrop-filter: blur(12px);
     border-radius: 24px;
     padding: 36px 32px;
-    box-shadow: 0 2px 40px rgba(0,0,0,0.06);
-    border: 1px solid rgba(255,255,255,0.5);
+    box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 30px -14px rgba(15,23,42,.14);
+    border: 1px solid #e3e8f0;
 }
 h1 {
     font-size: clamp(1.6rem, 4vw, 2.2rem);
@@ -49,7 +52,7 @@ h1 {
     align-items: center;
     gap: 12px;
 }
-h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size: 0.8rem; font-weight: 500; color: #c06a3e; }
+h1 span { background: #eef2ff; padding: 4px 14px; border-radius: 40px; font-size: 0.8rem; font-weight: 500; color: #2563eb; }
 .intro {
     margin-top: 20px;
     padding: 20px 0;
@@ -60,7 +63,7 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
     gap: 20px;
     font-size: 14px;
     line-height: 1.7;
-    color: #555;
+    color: #334155;
 }
 .intro p { grid-column: 1 / -1; }
 .cycle-info {
@@ -69,8 +72,8 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
     gap: 4px;
 }
 .cycle-info .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
-.cycle-info .label { font-weight: 600; color: #2c2c2c; font-size: 13px; }
-.cycle-info .period { font-size: 12px; color: #888; }
+.cycle-info .label { font-weight: 600; color: #0f172a; font-size: 13px; }
+.cycle-info .period { font-size: 12px; color: #64748b; }
 .picker-row {
     display: flex;
     align-items: center;
@@ -78,19 +81,19 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
     flex-wrap: wrap;
     margin: 24px 0;
 }
-.picker-row label { font-weight: 500; font-size: 14px; color: #555; }
+.picker-row label { font-weight: 500; font-size: 14px; color: #334155; }
 .picker-row input[type="date"] {
     padding: 10px 16px;
     border-radius: 12px;
-    border: 1px solid #ddd;
+    border: 1px solid #e3e8f0;
     font-size: 14px;
     background: #fff;
-    color: #2c2c2c;
+    color: #0f172a;
     outline: none;
     font-family: inherit;
     transition: border-color 0.2s;
 }
-.picker-row input[type="date"]:focus { border-color: #c06a3e; }
+.picker-row input[type="date"]:focus { border-color: #2563eb; }
 .btn {
     padding: 10px 28px;
     border-radius: 12px;
@@ -98,18 +101,18 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    background: #c06a3e;
+    background: #2563eb;
     color: #fff;
     transition: all 0.2s;
     font-family: inherit;
 }
-.btn:hover { background: #a85932; transform: translateY(-1px); }
+.btn:hover { background: #1d4ed8; transform: translateY(-1px); }
 .btn-outline {
     background: transparent;
-    border: 1px solid #ddd;
-    color: #555;
+    border: 1px solid #e3e8f0;
+    color: #334155;
 }
-.btn-outline:hover { border-color: #c06a3e; color: #c06a3e; background: transparent; }
+.btn-outline:hover { border-color: #2563eb; color: #2563eb; background: transparent; }
 .chart-wrap {
     position: relative;
     width: 100%;
@@ -127,7 +130,7 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    color: #999;
+    color: #94a3b8;
     padding: 0 4px;
     margin-top: 4px;
 }
@@ -144,14 +147,14 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
     text-align: center;
     border: 1px solid rgba(0,0,0,0.04);
 }
-.stat-card .stat-label { font-size: 12px; color: #888; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-card .stat-label { font-size: 12px; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
 .stat-card .stat-value {
     font-size: 28px;
     font-weight: 700;
     margin: 6px 0 4px;
     font-variant-numeric: tabular-nums;
 }
-.stat-card .stat-phase { font-size: 12px; color: #888; }
+.stat-card .stat-phase { font-size: 12px; color: #64748b; }
 .stat-physical .stat-value { color: #e07050; }
 .stat-emotional .stat-value { color: #4a8fc0; }
 .stat-intellectual .stat-value { color: #8b6fb0; }
@@ -160,10 +163,10 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
     align-items: center;
     gap: 6px;
     font-size: 13px;
-    color: #888;
+    color: #64748b;
     margin-top: 12px;
 }
-.day-indicator strong { color: #2c2c2c; font-weight: 600; }
+.day-indicator strong { color: #0f172a; font-weight: 600; }
 .info-cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -182,12 +185,12 @@ h1 span { background: #fde7d8; padding: 4px 14px; border-radius: 40px; font-size
 footer {
     text-align: center;
     font-size: 12px;
-    color: #bbb;
+    color: #94a3b8;
     margin-top: 32px;
     padding-top: 20px;
     border-top: 1px solid rgba(0,0,0,0.04);
 }
-footer a { color: #c06a3e; text-decoration: none; }
+footer a { color: #2563eb; text-decoration: none; }
 @media (max-width: 640px) {
     .card { padding: 24px 16px; }
     .stats { grid-template-columns: 1fr; }
@@ -197,20 +200,24 @@ footer a { color: #c06a3e; text-decoration: none; }
 </style>
 <style>
 /* Koyu tema */
-[data-theme="dark"] body { background: linear-gradient(145deg, #1c1a17 0%, #121110 100%); color: #ece6da; }
-[data-theme="dark"] .card { background: rgba(32,30,27,.82); border-color: rgba(255,255,255,.06); box-shadow: 0 2px 40px rgba(0,0,0,.35); }
-[data-theme="dark"] h1 span { background: #3b2a1f; color: #e8a074; }
-[data-theme="dark"] .intro { border-color: rgba(255,255,255,.07); color: #b5afa4; }
-[data-theme="dark"] .cycle-info .label, [data-theme="dark"] .day-indicator strong { color: #ece6da; }
-[data-theme="dark"] .cycle-info .period, [data-theme="dark"] .stat-card .stat-label, [data-theme="dark"] .stat-card .stat-phase, [data-theme="dark"] .day-indicator, [data-theme="dark"] .chart-labels { color: #8a8478; }
-[data-theme="dark"] .picker-row label { color: #b5afa4; }
-[data-theme="dark"] .picker-row input[type="date"] { background: #1a1816; border-color: #3d3a35; color: #ece6da; color-scheme: dark; }
-[data-theme="dark"] .btn-outline { border-color: #3d3a35; color: #c9c3b8; }
+[data-theme="dark"] body { background: #0b1020; color: #e8ecf4; }
+[data-theme="dark"] .card { background: #111a2c; border-color: #22304d; box-shadow: 0 2px 40px rgba(0,0,0,.35); }
+[data-theme="dark"] h1 span { background: #1e2a4a; color: #6ea8ff; }
+[data-theme="dark"] .intro { border-color: rgba(255,255,255,.07); color: #94a3b8; }
+[data-theme="dark"] .cycle-info .label, [data-theme="dark"] .day-indicator strong { color: #e8ecf4; }
+[data-theme="dark"] .cycle-info .period, [data-theme="dark"] .stat-card .stat-label, [data-theme="dark"] .stat-card .stat-phase, [data-theme="dark"] .day-indicator, [data-theme="dark"] .chart-labels { color: #94a3b8; }
+[data-theme="dark"] .picker-row label { color: #94a3b8; }
+[data-theme="dark"] .picker-row input[type="date"] { background: #0f1628; border-color: #22304d; color: #e8ecf4; color-scheme: dark; }
+[data-theme="dark"] .btn-outline { border-color: #22304d; color: #cbd5e1; }
 [data-theme="dark"] .chart-wrap canvas { background: rgba(255,255,255,.03); }
-[data-theme="dark"] .stat-card, [data-theme="dark"] .info-card { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.06); }
-[data-theme="dark"] .info-card p { color: #a39d92; }
-[data-theme="dark"] footer { color: #5d5951; border-color: rgba(255,255,255,.05); }
-[data-theme="dark"] [style*="color:#999"] { color: #8a8478 !important; }
+[data-theme="dark"] .stat-card, [data-theme="dark"] .info-card { background: rgba(255,255,255,.04); border-color: #22304d; }
+[data-theme="dark"] .info-card p { color: #94a3b8; }
+[data-theme="dark"] footer { color: #64748b; border-color: rgba(255,255,255,.05); }
+[data-theme="dark"] [style*="color:#999"] { color: #94a3b8 !important; }
+
+/* ---- Görev Odaklı tasarım uyumu ---- */
+button, select, input, textarea { font-family: inherit; }
+@media (max-width: 600px) { body { padding-top: 66px !important; } }
 </style>
 </head>
 <body>
@@ -241,7 +248,7 @@ footer a { color: #c06a3e; text-decoration: none; }
                 <span class="label">Zihinsel</span>
                 <span class="period">33 günlük döngü — odaklanma, mantık, hafıza</span>
             </div>
-            <div style="grid-column:1/-1;font-size:13px;color:#999;margin-top:-8px">
+            <div style="grid-column:1/-1;font-size:13px;color:#94a3b8;margin-top:-8px">
                 Her döngü sinüs dalgası şeklinde ilerler: pozitif bölge (yüksek performans),
                 negatif bölge (düşük performans) ve kritik günler (sıfır geçişi — dalgalanma).
             </div>
@@ -373,7 +380,7 @@ function drawChart() {
 
     // Today vertical line
     const todayX = pad.left + (chartW / 2);
-    ctx.strokeStyle = 'rgba(192, 106, 62, 0.3)';
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -383,8 +390,8 @@ function drawChart() {
     ctx.setLineDash([]);
 
     const todayLabel = formatDateTR(currentDate);
-    ctx.fillStyle = '#c06a3e';
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = '#2563eb';
+    ctx.font = "600 11px 'Plus Jakarta Sans', system-ui, sans-serif";
     ctx.textAlign = 'center';
     ctx.fillText(todayLabel, todayX, pad.top + chartH + 16);
 
@@ -418,7 +425,7 @@ function drawChart() {
         ctx.beginPath();
         ctx.arc(todayX, dotY, 5, 0, 2 * Math.PI);
         ctx.fill();
-        ctx.strokeStyle = dark ? '#201e1b' : '#fff';
+        ctx.strokeStyle = dark ? '#111a2c' : '#fff';
         ctx.lineWidth = 2;
         ctx.stroke();
     });

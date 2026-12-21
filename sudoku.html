@@ -19,34 +19,37 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
-    <style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
 :root {
-    --bg: #1a1a2e;
-    --bg-cell: #16213e;
-    --text: #eee;
-    --text-dim: #aaa;
-    --accent: #e94560;
-    --correct: #4ecca3;
-    --border: #444;
-    --btn-bg: #e94560;
+    --bg: #0b1020;
+    --bg-cell: #111a2c;
+    --text: #e8ecf4;
+    --text-dim: #94a3b8;
+    --accent: #3b82f6;
+    --correct: #34d399;
+    --border: #22304d;
+    --btn-bg: #2563eb;
     --btn-text: white;
 }
 :root[data-theme="light"] {
-    --bg: #f0f4f8;
+    --bg: #f6f7fb;
     --bg-cell: #ffffff;
-    --text: #1a1a2e;
-    --text-dim: #666;
-    --accent: #e94560;
-    --correct: #2a9d78;
-    --border: #ccc;
-    --btn-bg: #e94560;
+    --text: #0f172a;
+    --text-dim: #64748b;
+    --accent: #3b82f6;
+    --correct: #059669;
+    --border: #cbd5e1;
+    --btn-bg: #2563eb;
     --btn-text: white;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-    font-family: 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, 'Segoe UI', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -71,7 +74,7 @@ select, button {
 }
 select { background: var(--bg-cell); color: var(--text); border: 1px solid var(--accent); }
 button { background: var(--btn-bg); color: var(--btn-text); font-weight: bold; transition: background 0.2s; }
-button:hover { background: #c73652; }
+button:hover { background: #1d4ed8; }
 .board {
     display: grid;
     grid-template-columns: repeat(9, 56px);
@@ -102,7 +105,7 @@ button:hover { background: #c73652; }
     outline: none; cursor: text; caret-color: transparent; padding: 0;
 }
 .cell-input.correct { color: var(--correct); background: rgba(78, 204, 163, 0.15); }
-.cell-input.wrong { color: var(--accent); background: rgba(233, 69, 96, 0.15); }
+.cell-input.wrong { color: var(--accent); background: rgba(59, 130, 246, 0.15); }
 .cell-input.selected { background: rgba(78, 204, 163, 0.1); }
 .numpad {
     display: flex; gap: 6px; flex-wrap: nowrap;
@@ -121,7 +124,7 @@ button:hover { background: #c73652; }
     color: var(--accent) !important; border-color: var(--accent) !important;
     background: transparent !important;
 }
-.delete-btn:hover { background: rgba(233, 69, 96, 0.15) !important; }
+.delete-btn:hover { background: rgba(59, 130, 246, 0.15) !important; }
 .game-info {
     display: flex; gap: 24px; align-items: center;
     font-size: 1rem; font-weight: bold; color: var(--text-dim);
@@ -151,7 +154,7 @@ button:hover { background: #c73652; }
     color: var(--text); border-bottom: 1px solid var(--border);
 }
 .score-table td:last-child {
-    text-align: right; color: var(--correct); font-weight: bold; font-family: monospace; font-size: 1rem;
+    text-align: right; color: var(--correct); font-weight: bold; font-family: 'JetBrains Mono', monospace; font-size: 1rem;
 }
 .cell.highlighted { background: rgba(78, 204, 163, 0.25); }
 .toast {
@@ -160,15 +163,28 @@ button:hover { background: #c73652; }
     border-radius: 10px; font-size: 0.95rem; font-weight: bold;
     z-index: 999; animation: popIn 0.3s ease; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
 }
-.cell.same-number { background: rgba(233, 69, 96, 0.35); color: #fff; }
-.cell.same-number.highlighted { background: rgba(233, 69, 96, 0.5); }
+.cell.same-number { background: rgba(59, 130, 246, 0.35); color: #fff; }
+.cell.same-number.highlighted { background: rgba(59, 130, 246, 0.5); }
 :root[data-theme="light"] .cell.highlighted { background: rgba(78, 204, 163, 0.3); }
-:root[data-theme="light"] .cell.same-number { background: rgba(233, 69, 96, 0.25); }
-:root[data-theme="light"] .cell.same-number.highlighted { background: rgba(233, 69, 96, 0.4); }
+:root[data-theme="light"] .cell.same-number { background: rgba(59, 130, 246, 0.25); }
+:root[data-theme="light"] .cell.same-number.highlighted { background: rgba(59, 130, 246, 0.4); }
 /* ortak tema düğmesi sayfanın genel button stilini almasın */
 .theme-toggle { background: var(--bg-cell) !important; color: var(--text) !important; border: 1px solid var(--border) !important; padding: 0 !important; font-weight: normal !important; border-radius: 6px !important; font-size: 14px !important; }
 .theme-toggle:hover { border-color: var(--accent) !important; }
-    </style>
+    
+/* ---- Görev Odaklı tasarım uyumu ---- */
+button, select, input, textarea { font-family: inherit; }
+
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+h1 { color: var(--text) !important; font-weight: 800; letter-spacing: -.03em; }
+.cell.given { color: var(--text); font-weight: 800; }
+.cell-input { color: var(--accent); }
+.cell-input.wrong { color: #dc2626; background: rgba(220, 38, 38, 0.12); }
+.cell-input.correct { background: rgba(5, 150, 105, 0.12); }
+.cell.highlighted, :root[data-theme="light"] .cell.highlighted { background: rgba(59, 130, 246, 0.10); }
+.cell.same-number, :root[data-theme="light"] .cell.same-number { background: rgba(59, 130, 246, 0.28); color: var(--text); }
+button { border-radius: 12px !important; }
+</style>
 </head>
 <body>
     <div class="container">
