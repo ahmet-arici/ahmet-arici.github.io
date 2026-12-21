@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belge Karşılaştır — Metin, Word, PDF ve Excel Fark Bulma (Diff)</title>
+<meta name="description" content="İki metni, Word, PDF veya Excel belgesini karşılaştır; eklenen, silinen ve değişen satırları ve kelimeleri renkli gör. Ücretsiz, kayıtsız; dosyalar cihazından çıkmaz.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmetarici.tr/karsilastir.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmetarici.tr">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Belge Karşılaştır — Metin, Word, PDF ve Excel Fark Bulma (Diff)">
+<meta property="og:description" content="İki metni, Word, PDF veya Excel belgesini karşılaştır; eklenen, silinen ve değişen satırları ve kelimeleri renkli gör. Ücretsiz, kayıtsız; dosyalar cihazından çıkmaz.">
+<meta property="og:url" content="https://ahmetarici.tr/karsilastir.html">
+<meta property="og:image" content="https://ahmetarici.tr/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.io { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .io { grid-template-columns: 1fr; } }
+.side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.side-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.side-head h2 { font-family: var(--display); font-size: 15px; margin: 0; text-transform: uppercase; letter-spacing: 1px; flex: 1; min-width: 120px; }
+.side-head label.btn input { display: none; }
+.side .fname { font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 16px; word-break: break-all; }
+.side textarea { width: 100%; min-height: 240px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.5; white-space: pre; overflow-wrap: normal; overflow: auto; }
+.side textarea.over { outline: 5px solid var(--text); outline-offset: -5px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; }
+.ck { display: inline-flex; gap: 7px; align-items: center; font-size: 14px; cursor: pointer; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stat { font-family: var(--mono); font-size: 12px; padding: 5px 9px; border: 2px solid var(--border); text-transform: uppercase; }
+.stat.add { border-color: var(--green); color: var(--green); }
+.stat.del { border-color: var(--red); color: var(--red); }
+.stat.same { color: var(--muted); }
+.res-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.res-head .nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.res-head .pos { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 70px; text-align: center; }
+.diff-wrap { border: 3px solid var(--border); overflow: auto; max-height: 75vh; background: var(--bg); }
+table.diff { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+table.diff td { padding: 1px 8px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; border: 0; }
+table.diff td.ln { width: 52px; text-align: right; color: var(--muted); user-select: none; padding-right: 8px; border-right: 1px solid var(--border); font-size: 12px; }
+table.diff.uni td.ln { width: 46px; }
+table.diff td.sg { width: 18px; padding: 1px 2px; text-align: center; user-select: none; color: var(--muted); }
+table.diff.sbs td.tx.l { border-right: 3px solid var(--border); }
+table.diff tr.d td.tx.l, table.diff tr.c td.tx.l, table.diff tr.u-del td { background: color-mix(in srgb, var(--red) 14%, transparent); }
+table.diff tr.a td.tx.r, table.diff tr.c td.tx.r, table.diff tr.u-add td { background: color-mix(in srgb, var(--green) 14%, transparent); }
+table.diff tr.d td.tx.r, table.diff tr.a td.tx.l { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--text) 7%, transparent) 6px 7px); }
+table.diff tr.u-del td.sg { color: var(--red); font-weight: 700; }
+table.diff tr.u-add td.sg { color: var(--green); font-weight: 700; }
+table.diff del, table.diff ins { text-decoration: none; }
+table.diff del { background: color-mix(in srgb, var(--red) 45%, transparent); }
+table.diff ins { background: color-mix(in srgb, var(--green) 45%, transparent); }
+table.diff tr.fold td { text-align: center; padding: 6px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+table.diff tr.fold button { font-family: var(--mono); font-size: 12px; background: none; border: 0; color: var(--text); cursor: pointer; text-decoration: underline; text-transform: uppercase; letter-spacing: 1px; }
+table.diff tr.cur td { box-shadow: inset 0 2px 0 var(--text), inset 0 -2px 0 var(--text); }
+.ws { color: var(--muted); }
+.empty-note { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+.same-note { padding: 2rem 1rem; text-align: center; font-family: var(--display); font-size: 18px; text-transform: uppercase; color: var(--green); }
+.priv { font-size: 13px; color: var(--muted); margin-top: 10px; }
+.busy { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>Belge <span>Karşılaştır</span></h1>
+    <p class="sub">İki metni ya da iki belgeyi (Word, PDF, Excel, TXT) karşılaştır. Eklenen, silinen ve değişen satırlar, değişen kelimeler işaretli olarak görünür. Dosyaların hiçbir sunucuya yüklenmez.</p>
+  </header>
+
+  <div class="panel">
+    <div class="io">
+      <div class="side" data-side="a">
+        <div class="side-head">
+          <h2>1 · Orijinal</h2>
+          <label class="btn sm">Dosya aç<input type="file" accept=".txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.sql,.ini,.cfg,.conf,.log,.yml,.yaml,.ps1,.bat,.sh,.docx,.xlsx,.pdf,.odt,text/*"></label>
+          <button class="btn sm" data-clear>Temizle</button>
+        </div>
+        <div class="fname"></div>
+        <textarea id="ta" spellcheck="false" placeholder="Orijinal metni yapıştır ya da dosyayı buraya sürükle"></textarea>
+      </div>
+      <div class="side" data-side="b">
+        <div class="side-head">
+          <h2>2 · Değiştirilmiş</h2>
+          <label class="btn sm">Dosya aç<input type="file" accept=".txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.sql,.ini,.cfg,.conf,.log,.yml,.yaml,.ps1,.bat,.sh,.docx,.xlsx,.pdf,.odt,text/*"></label>
+          <button class="btn sm" data-clear>Temizle</button>
+        </div>
+        <div class="fname"></div>
+        <textarea id="tb" spellcheck="false" placeholder="Yeni metni yapıştır ya da dosyayı buraya sürükle"></textarea>
+      </div>
+    </div>
+
+    <div class="opts">
+      <label class="ck"><input type="checkbox" id="oWs"> Boşluk farklarını yok say</label>
+      <label class="ck"><input type="checkbox" id="oCase"> Büyük/küçük harfi yok say</label>
+      <label class="ck"><input type="checkbox" id="oBlank"> Boş satırları yok say</label>
+      <label class="ck"><input type="checkbox" id="oFold" checked> Aynı satırları daralt</label>
+    </div>
+    <div class="bar">
+      <button class="btn primary" id="go">Karşılaştır</button>
+      <button class="btn" id="swap">⇄ Yer değiştir</button>
+      <button class="btn" id="demo">Örnek yükle</button>
+      <span class="busy" id="busy"></span>
+    </div>
+    <p class="priv">Desteklenen dosyalar: Word (.docx), PDF (metin içeren), Excel (.xlsx), OpenDocument (.odt) ve her tür düz metin (TXT, CSV, JSON, kod, log). Eski .doc / .xls dosyalarını önce yeni biçimde kaydet.</p>
+  </div>
+
+  <div class="panel" id="result" hidden>
+    <div class="res-head">
+      <div class="stats" id="stats"></div>
+      <div class="nav">
+        <div class="seg" id="view"><button class="active" data-v="sbs">Yan yana</button><button data-v="uni">Tek sütun</button></div>
+        <div class="seg" id="gran"><button class="active" data-v="word">Kelime</button><button data-v="char">Harf</button></div>
+        <button class="btn sm" id="prev" title="Önceki fark (Shift+N)">↑ Önceki</button>
+        <span class="pos" id="pos">–</span>
+        <button class="btn sm" id="next" title="Sonraki fark (N)">↓ Sonraki</button>
+      </div>
+    </div>
+    <div class="diff-wrap" id="out"></div>
+    <div class="bar">
+      <button class="btn" id="dl">.diff indir</button>
+      <button class="btn" id="cp">Farkı kopyala</button>
+      <button class="btn" id="dlHtml">Rapor indir (HTML)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>İpuçları</h2>
+    <ul>
+      <li><b>Sözleşme / yönetmelik sürümleri:</b> iki Word dosyasını aç, <i>Boşluk farklarını yok say</i>'ı işaretle. Sadece gerçekten değişen cümleler kalır.</li>
+      <li><b>PDF:</b> Yalnızca metin içeren PDF'ler okunur. Taranmış (fotoğraf) PDF için önce <a href="pdf-araclari.html#convert">PDF Araçları → Word'e çevir</a> ile OCR yap.</li>
+      <li><b>Excel:</b> Her satır bir satır olarak, hücreler sekme ile ayrılarak karşılaştırılır. Birden fazla sayfa varsa sayfa adıyla başlık eklenir.</li>
+      <li><b>Kısayollar:</b> <span class="kbd">N</span> sonraki fark, <span class="kbd">Shift</span>+<span class="kbd">N</span> önceki fark, <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> karşılaştır.</li>
+      <li>Biçim (kalın, renk, tablo çizgisi) karşılaştırılmaz; sadece metin içeriği karşılaştırılır.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const VENDOR = new URL('assets/vendor/', location.href).href;
+  const ta = $('#ta'), tb = $('#tb');
+  const names = { a: '', b: '' };
+  let last = null;            // son karşılaştırma sonucu
+  let view = matchMedia('(max-width: 760px)').matches ? 'uni' : 'sbs';
+  let gran = 'word';
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = m => (window.Site && Site.toast ? Site.toast(m) : alert(m));
+
+  // ---------------- Myers diff (O(ND)) ----------------
+  // a, b: tamsayı dizileri. Dönüş: [{t:'=',a,b} | {t:'-',a} | {t:'+',b}] (indeksler)
+  function myers(a, b, maxD) {
+    const n = a.length, m = b.length;
+    let s = 0; while (s < n && s < m && a[s] === b[s]) s++;
+    let ea = n, eb = m; while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) { ea--; eb--; }
+    const A = a.slice(s, ea), B = b.slice(s, eb), N = A.length, M = B.length;
+    const out = [];
+    for (let i = 0; i < s; i++) out.push({ t: '=', a: i, b: i });
+    if (N === 0) for (let j = 0; j < M; j++) out.push({ t: '+', b: s + j });
+    else if (M === 0) for (let i = 0; i < N; i++) out.push({ t: '-', a: s + i });
+    else {
+      const max = N + M, off = max, V = new Int32Array(2 * max + 2), trace = [];
+      const lim = Math.min(max, maxD || max);
+      let found = false, D;
+      for (D = 0; D <= lim; D++) {
+        trace.push(V.slice(off - D, off + D + 2));
+        for (let k = -D; k <= D; k += 2) {
+          let x = (k === -D || (k !== D && V[off + k - 1] < V[off + k + 1])) ? V[off + k + 1] : V[off + k - 1] + 1;
+          let y = x - k;
+          while (x < N && y < M && A[x] === B[y]) { x++; y++; }
+          V[off + k] = x;
+          if (x >= N && y >= M) { found = true; break; }
+        }
+        if (found) break;
+      }
+      if (!found) {   // çok farklı: hepsini sil + ekle
+        for (let i = 0; i < N; i++) out.push({ t: '-', a: s + i });
+        for (let j = 0; j < M; j++) out.push({ t: '+', b: s + j });
+      } else {
+        const rev = []; let x = N, y = M;
+        for (let d = D; d > 0; d--) {
+          const v = trace[d], g = (kk) => v[kk + d];   // trace[d] = V[off-d .. off+d+1] (önceki adımın değerleri)
+          const k = x - y;
+          const prevK = (k === -d || (k !== d && g(k - 1) < g(k + 1))) ? k + 1 : k - 1;
+          const px = g(prevK), py = px - prevK;
+          while (x > px && y > py) { rev.push({ t: '=', a: s + x - 1, b: s + y - 1 }); x--; y--; }
+          if (x === px) rev.push({ t: '+', b: s + y - 1 }); else rev.push({ t: '-', a: s + x - 1 });
+          x = px; y = py;
+        }
+        while (x > 0 && y > 0) { rev.push({ t: '=', a: s + x - 1, b: s + y - 1 }); x--; y--; }
+        for (let i = rev.length - 1; i >= 0; i--) out.push(rev[i]);
+      }
+    }
+    for (let i = ea, j = eb; i < n; i++, j++) out.push({ t: '=', a: i, b: j });
+    return out;
+  }
+  // Metin dizilerini tamsayıya çevir (aynı anahtar = aynı sayı)
+  function intern(...lists) {
+    const map = new Map();
+    return lists.map(l => l.map(s => { let v = map.get(s); if (v === undefined) { v = map.size; map.set(s, v); } return v; }));
+  }
+
+  // ---------------- Satır içi (kelime / harf) fark ----------------
+  function tokens(s) {
+    if (gran === 'char') return Array.from(s);
+    return s.match(/\p{N}+(?:[.,:\/]\p{N}+)*|[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu) || [];
+  }
+  function inline(l, r) {
+    const ta_ = tokens(l), tb_ = tokens(r);
+    const norm = t => { let x = t; if (opt.ws && /^\s+$/.test(x)) x = ' '; if (opt.case) x = x.toLocaleLowerCase('tr-TR'); return x; };
+    const [ia, ib] = intern(ta_.map(norm), tb_.map(norm));
+    const ops = myers(ia, ib, 2000);
+    let L = '', R = '', same = 0, tot = 0, dl = '', ad = '';
+    const flush = () => { if (dl) { L += '<del>' + esc(dl) + '</del>'; dl = ''; } if (ad) { R += '<ins>' + esc(ad) + '</ins>'; ad = ''; } };
+    for (const o of ops) {
+      if (o.t === '=') { flush(); L += esc(ta_[o.a]); R += esc(tb_[o.b]); same += ta_[o.a].length * 2; tot += ta_[o.a].length * 2; }
+      else if (o.t === '-') { dl += ta_[o.a]; tot += ta_[o.a].length; }
+      else { ad += tb_[o.b]; tot += tb_[o.b].length; }
+    }
+    flush();
+    return { L, R, sim: tot ? same / tot : 1 };
+  }
+
+  // ---------------- Karşılaştır ----------------
+  const opt = {};
+  function readOpts() { opt.ws = $('#oWs').checked; opt.case = $('#oCase').checked; opt.blank = $('#oBlank').checked; opt.fold = $('#oFold').checked; }
+  const splitLines = s => { const a = s.replace(/\r\n?/g, '\n').split('\n'); if (a.length > 1 && a[a.length - 1] === '') a.pop(); return a; };
+  function key(line) {
+    let k = line;
+    if (opt.ws) k = k.replace(/\s+/g, ' ').trim();
+    if (opt.case) k = k.toLocaleLowerCase('tr-TR');
+    return k;
+  }
+
+  function compare() {
+    readOpts();
+    const A = splitLines(ta.value), B = splitLines(tb.value);
+    if (!ta.value && !tb.value) { toast('Önce iki tarafa da metin gir'); return; }
+    // Boş satırları yok say: karşılaştırmadan çıkar ama numaraları koru
+    const ia = [], ib = [];
+    A.forEach((l, i) => { if (!(opt.blank && !l.trim())) ia.push(i); });
+    B.forEach((l, i) => { if (!(opt.blank && !l.trim())) ib.push(i); });
+    const [ka, kb] = intern(ia.map(i => key(A[i])), ib.map(i => key(B[i])));
+    const raw = myers(ka, kb, 4000).map(o => ({ t: o.t, a: o.a !== undefined ? ia[o.a] : undefined, b: o.b !== undefined ? ib[o.b] : undefined }));
+    // Satırları çiftle: ardışık silme+ekleme blokları "değişti" olur
+    const rows = [];
+    for (let i = 0; i < raw.length;) {
+      if (raw[i].t === '=') { rows.push({ t: '=', a: raw[i].a, b: raw[i].b }); i++; continue; }
+      const dels = [], adds = [];
+      while (i < raw.length && raw[i].t !== '=') { (raw[i].t === '-' ? dels : adds).push(raw[i]); i++; }
+      const pairs = Math.min(dels.length, adds.length);
+      for (let k = 0; k < pairs; k++) rows.push({ t: 'c', a: dels[k].a, b: adds[k].b });
+      for (let k = pairs; k < dels.length; k++) rows.push({ t: '-', a: dels[k].a });
+      for (let k = pairs; k < adds.length; k++) rows.push({ t: '+', b: adds[k].b });
+    }
+    // Değişen ama birbirine hiç benzemeyen satırları sil + ekle olarak göster
+    for (const r of rows) if (r.t === 'c') { const x = inline(A[r.a], B[r.b]); if (x.sim < 0.3) { r.t = 'x'; } else r.h = x; }
+    const st = { add: 0, del: 0, chg: 0, same: 0 };
+    rows.forEach(r => { if (r.t === '=') st.same++; else if (r.t === '+') st.add++; else if (r.t === '-') st.del++; else if (r.t === 'c') st.chg++; else { st.add++; st.del++; } });
+    last = { A, B, rows, st };
+    render();
+  }
+
+  // ---------------- Görüntüle ----------------
+  const CTX = 3;
+  let hunks = [], cur = -1;
+  function render() {
+    if (!last) return;
+    const { A, B, rows, st } = last;
+    // satır içi farkı ayrıntı düzeyi değişince yeniden hesapla
+    for (const r of rows) if (r.t === 'c' && r.g !== gran) { r.h = inline(A[r.a], B[r.b]); r.g = gran; }
+    $('#result').hidden = false;
+    $('#stats').innerHTML =
+      `<span class="stat ${st.add ? 'add' : 'same'}">+${st.add} eklendi</span><span class="stat ${st.del ? 'del' : 'same'}">−${st.del} silindi</span><span class="stat ${st.chg ? '' : 'same'}">~${st.chg} değişti</span><span class="stat same">${st.same} aynı</span>`;
+    const changed = rows.some(r => r.t !== '=');
+    if (!changed) {
+      $('#out').innerHTML = `<div class="same-note">İki metin aynı ✓</div>`;
+      hunks = []; cur = -1; $('#pos').textContent = '0 fark'; return;
+    }
+    // görünür satırlar (daraltma)
+    const show = new Uint8Array(rows.length);
+    rows.forEach((r, i) => { if (r.t !== '=' || !opt.fold) for (let k = Math.max(0, i - CTX); k <= Math.min(rows.length - 1, i + CTX); k++) show[k] = 1; });
+    if (!opt.fold) show.fill(1);
+    const uni = view === 'uni';
+    const lc = (i) => i === undefined ? '' : i + 1;
+    const txt = s => s === '' ? '' : esc(s);
+    let h = `<table class="diff ${uni ? 'uni' : 'sbs'}"><colgroup>${uni ? '<col style="width:46px"><col style="width:46px"><col style="width:18px"><col>' : '<col style="width:52px"><col><col style="width:52px"><col>'}</colgroup><tbody>`;
+    hunks = [];
+    let i = 0, inHunk = false;
+    while (i < rows.length) {
+      if (!show[i]) {
+        let j = i; while (j < rows.length && !show[j]) j++;
+        h += `<tr class="fold" data-f="${i}-${j}"><td colspan="4"><button>${j - i} aynı satır · göster</button></td></tr>`;
+        i = j; inHunk = false; continue;
+      }
+      const r = rows[i];
+      const startH = r.t !== '=' && !inHunk;
+      inHunk = r.t !== '=';
+      const id = startH ? ` id="h${hunks.push(i) - 1}"` : '';
+      if (uni) {
+        if (r.t === '=') h += `<tr${id}><td class="ln">${lc(r.a)}</td><td class="ln">${lc(r.b)}</td><td class="sg"></td><td class="tx">${txt(A[r.a])}</td></tr>`;
+        else {
+          const L = r.t === 'c' ? r.h.L : (r.a !== undefined ? txt(A[r.a]) : null);
+          const R = r.t === 'c' ? r.h.R : (r.b !== undefined ? txt(B[r.b]) : null);
+          let first = true;
+          if (L !== null && r.t !== '+') { h += `<tr class="u-del"${first ? id : ''}><td class="ln">${lc(r.a)}</td><td class="ln"></td><td class="sg">−</td><td class="tx">${L}</td></tr>`; first = false; }
+          if (R !== null && r.t !== '-') h += `<tr class="u-add"${first ? id : ''}><td class="ln"></td><td class="ln">${lc(r.b)}</td><td class="sg">+</td><td class="tx">${R}</td></tr>`;
+        }
+      } else {
+        if (r.t === '=') h += `<tr${id}><td class="ln">${lc(r.a)}</td><td class="tx l">${txt(A[r.a])}</td><td class="ln">${lc(r.b)}</td><td class="tx r">${txt(B[r.b])}</td></tr>`;
+        else if (r.t === 'c') h += `<tr class="c"${id}><td class="ln">${lc(r.a)}</td><td class="tx l">${r.h.L}</td><td class="ln">${lc(r.b)}</td><td class="tx r">${r.h.R}</td></tr>`;
+        else if (r.t === 'x') h += `<tr class="c"${id}><td class="ln">${lc(r.a)}</td><td class="tx l"><del>${txt(A[r.a])}</del></td><td class="ln">${lc(r.b)}</td><td class="tx r"><ins>${txt(B[r.b])}</ins></td></tr>`;
+        else if (r.t === '-') h += `<tr class="d"${id}><td class="ln">${lc(r.a)}</td><td class="tx l">${txt(A[r.a])}</td><td class="ln"></td><td class="tx r"></td></tr>`;
+        else h += `<tr class="a"${id}><td class="ln"></td><td class="tx l"></td><td class="ln">${lc(r.b)}</td><td class="tx r">${txt(B[r.b])}</td></tr>`;
+      }
+      i++;
+    }
+    h += '</tbody></table>';
+    $('#out').innerHTML = h;
+    cur = -1; $('#pos').textContent = `${hunks.length} fark`;
+    $('#out').querySelectorAll('tr.fold button').forEach(b => b.onclick = () => {
+      opt.fold = false; $('#oFold').checked = false; render();
+      const idx = +b.closest('tr').dataset.f.split('-')[0];
+      const near = hunks.findIndex(x => x >= idx); if (near >= 0) go(near);
+    });
+  }
+  function go(n) {
+    if (!hunks.length) return;
+    cur = (n + hunks.length) % hunks.length;
+    $('#out').querySelectorAll('tr.cur').forEach(t => t.classList.remove('cur'));
+    const tr = document.getElementById('h' + cur);
+    if (tr) {
+      tr.classList.add('cur');
+      const w = $('#out'); w.scrollTop = tr.offsetTop - w.clientHeight / 3;
+      const rect = w.getBoundingClientRect(); if (rect.top < 0 || rect.top > innerHeight - 100) w.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    $('#pos').textContent = `${cur + 1} / ${hunks.length}`;
+  }
+
+  // ---------------- Dışa aktar ----------------
+  function unifiedText() {
+    if (!last) return '';
+    const { A, B, rows } = last;
+    // satır bazlı op listesi
+    const ops = [];
+    for (const r of rows) {
+      if (r.t === '=') ops.push({ t: ' ', a: r.a, b: r.b, s: A[r.a] });
+      else { if (r.a !== undefined) ops.push({ t: '-', a: r.a, s: A[r.a] }); if (r.b !== undefined) ops.push({ t: '+', b: r.b, s: B[r.b] }); }
+    }
+    // c/x sırası: önce tüm -, sonra + daha okunaklı; blok içinde yeniden sırala
+    for (let i = 0; i < ops.length;) {
+      if (ops[i].t === ' ') { i++; continue; }
+      let j = i; while (j < ops.length && ops[j].t !== ' ') j++;
+      const blk = ops.slice(i, j); ops.splice(i, j - i, ...blk.filter(o => o.t === '-'), ...blk.filter(o => o.t === '+'));
+      i = j;
+    }
+    let out = `--- ${names.a || 'orijinal'}\n+++ ${names.b || 'degistirilmis'}\n`;
+    let i = 0;
+    while (i < ops.length) {
+      if (ops[i].t === ' ') { i++; continue; }
+      let s = Math.max(0, i - CTX), e = i;
+      // hunk sonunu bul: 2*CTX'den uzun aynı blok gelene kadar
+      while (e < ops.length) {
+        if (ops[e].t !== ' ') { e++; continue; }
+        let k = e; while (k < ops.length && ops[k].t === ' ') k++;
+        if (k === ops.length || k - e > 2 * CTX) { e = Math.min(ops.length, e + CTX); break; }
+        e = k;
+      }
+      const seg = ops.slice(s, e);
+      const fa = seg.find(o => o.a !== undefined), fb = seg.find(o => o.b !== undefined);
+      const ca = seg.filter(o => o.t !== '+').length, cb = seg.filter(o => o.t !== '-').length;
+      const sa = fa ? fa.a + 1 : 0, sb = fb ? fb.b + 1 : 0;
+      out += `@@ -${ca ? sa : Math.max(0, sa - 1)},${ca} +${cb ? sb : Math.max(0, sb - 1)},${cb} @@\n`;
+      for (const o of seg) out += o.t + o.s + '\n';
+      i = e;
+    }
+    return out;
+  }
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  const base = () => ((names.b || names.a || 'karsilastirma').replace(/\.[^.]+$/, '') || 'karsilastirma');
+  $('#dl').onclick = () => download(base() + '.diff', unifiedText(), 'text/x-diff;charset=utf-8');
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(unifiedText()); toast('Fark panoya kopyalandı'); } catch (e) { toast('Kopyalanamadı'); } };
+  $('#dlHtml').onclick = () => {
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const light = `:root{--bg:#fff;--surface:#f0f0f0;--text:#000;--border:#000;--muted:#4a4a4a;--red:#ff0000;--green:#008000;--mono:'Courier New',monospace;--display:Arial Black,Arial,sans-serif}body{font-family:Arial,sans-serif;margin:24px;color:#000;background:#fff}h1{font-family:var(--display);font-size:22px;text-transform:uppercase}.diff-wrap{max-height:none;overflow:visible}tr.fold button{pointer-events:none}`;
+    const title = `Karşılaştırma: ${names.a || 'Orijinal'} ↔ ${names.b || 'Değiştirilmiş'}`;
+    const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}\n${light}</style></head><body><h1>${esc(title)}</h1><p>${new Date().toLocaleString('tr-TR')} · ahmetarici.tr/karsilastir.html</p><div class="stats">${$('#stats').innerHTML}</div><br><div class="diff-wrap">${$('#out').innerHTML}</div></body></html>`;
+    download(base() + '-karsilastirma.html', html, 'text/html;charset=utf-8');
+  };
+
+  // ---------------- Dosya okuma ----------------
+  async function unzip(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('Dosya bozuk ya da ZIP tabanlı değil');
+    const cnt = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+    const files = {};
+    const td = new TextDecoder();
+    for (let n = 0; n < cnt; n++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const lo = dv.getUint32(p + 42, true);
+      const name = td.decode(u8.subarray(p + 46, p + 46 + nl));
+      files[name] = { method, csize, lo };
+      p += 46 + nl + el + cl;
+    }
+    return {
+      names: Object.keys(files),
+      async text(name) {
+        const f = files[name]; if (!f) return null;
+        const start = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true);
+        const data = u8.subarray(start, start + f.csize);
+        if (f.method === 0) return td.decode(data);
+        if (f.method !== 8) throw new Error('Desteklenmeyen sıkıştırma');
+        const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return await new Response(ds).text();
+      }
+    };
+  }
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const byLocal = (el, name) => [...el.getElementsByTagName('*')].filter(e => e.localName === name);
+
+  async function readDocx(buf) {
+    const z = await unzip(buf);
+    const doc = xml(await z.text('word/document.xml'));
+    const body = byLocal(doc, 'body')[0] || doc;
+    const lines = [];
+    (function walk(el) {
+      for (const c of el.children) {
+        if (c.localName === 'p') {
+          let s = '';
+          (function run(e) {
+            for (const x of e.children) {
+              if (x.localName === 't') s += x.textContent;
+              else if (x.localName === 'tab') s += '\t';
+              else if (x.localName === 'br' || x.localName === 'cr') s += '\n';
+              else if (x.localName === 'delText' || x.localName === 'instrText') continue;
+              else if (x.localName === 'del') continue;   // izlenen değişiklik: silinen metni alma
+              else run(x);
+            }
+          })(c);
+          lines.push(...s.split('\n'));
+        } else if (c.localName === 'tbl') {
+          for (const tr of byLocal(c, 'tr')) {
+            const cells = byLocal(tr, 'tc').map(tc => byLocal(tc, 't').map(t => t.textContent).join('').trim());
+            lines.push(cells.join('\t'));
+          }
+        } else if (c.localName !== 'sectPr') walk(c);
+      }
+    })(body);
+    return lines.join('\n');
+  }
+  async function readOdt(buf) {
+    const z = await unzip(buf);
+    const doc = xml(await z.text('content.xml'));
+    const txt = p => {
+      let s = '';
+      (function run(e) { for (const n of e.childNodes) { if (n.nodeType === 3) s += n.nodeValue; else if (n.localName === 'tab') s += '\t'; else if (n.localName === 's') s += ' '.repeat(+(n.getAttribute('text:c') || 1)); else if (n.localName === 'line-break') s += '\n'; else if (n.localName !== 'note') run(n); } })(p);
+      return s;
+    };
+    const lines = [];
+    (function walk(el) {
+      for (const c of el.children) {
+        if (c.localName === 'p' || c.localName === 'h') lines.push(...txt(c).split('\n'));
+        else if (c.localName === 'table-row') lines.push(byLocal(c, 'table-cell').map(tc => byLocal(tc, 'p').map(txt).join(' ').trim()).join('\t'));
+        else walk(c);
+      }
+    })(byLocal(doc, 'text')[0] || doc);
+    return lines.join('\n');
+  }
+  async function readXlsx(buf) {
+    const z = await unzip(buf);
+    const ssx = await z.text('xl/sharedStrings.xml');
+    const ss = ssx ? byLocal(xml(ssx), 'si').map(si => byLocal(si, 't').map(t => t.textContent).join('')) : [];
+    const wb = xml(await z.text('xl/workbook.xml'));
+    const rels = xml(await z.text('xl/_rels/workbook.xml.rels'));
+    const relMap = {}; byLocal(rels, 'Relationship').forEach(r => relMap[r.getAttribute('Id')] = r.getAttribute('Target'));
+    const sheets = byLocal(wb, 'sheet');
+    const out = [];
+    const colNum = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+    for (const sh of sheets) {
+      const rid = sh.getAttribute('r:id') || [...sh.attributes].find(a => a.localName === 'id').value;
+      let t = relMap[rid] || ''; t = t.replace(/^\/?xl\//, '').replace(/^\//, '');
+      const sx = await z.text('xl/' + t); if (!sx) continue;
+      if (sheets.length > 1) out.push(`### ${sh.getAttribute('name')}`);
+      for (const row of byLocal(xml(sx), 'row')) {
+        const cells = [];
+        for (const c of byLocal(row, 'c')) {
+          const ty = c.getAttribute('t'), v = byLocal(c, 'v')[0];
+          let val = '';
+          if (ty === 's' && v) val = ss[+v.textContent] || '';
+          else if (ty === 'inlineStr') val = byLocal(c, 't').map(x => x.textContent).join('');
+          else if (v) val = v.textContent;
+          const ci = c.getAttribute('r') ? colNum(c.getAttribute('r')) : cells.length;
+          while (cells.length < ci) cells.push('');
+          cells[ci] = val;
+        }
+        out.push(cells.join('\t').replace(/\t+$/, ''));
+      }
+    }
+    return out.join('\n');
+  }
+  let pdfjsP = null;
+  async function readPdf(buf) {
+    if (!pdfjsP) pdfjsP = import(VENDOR + 'pdfjs/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = VENDOR + 'pdfjs/pdf.worker.min.mjs'; return m; }).catch(e => { pdfjsP = null; throw new Error('PDF okuyucu yüklenemedi'); });
+    const lib = await pdfjsP;
+    const pdf = await lib.getDocument({ data: new Uint8Array(buf), wasmUrl: VENDOR + 'pdfjs/wasm/', isEvalSupported: false, enableXfa: false }).promise;
+    const pages = [];
+    let chars = 0;
+    for (let p = 1; p <= pdf.numPages; p++) {
+      $('#busy').textContent = `PDF okunuyor… ${p}/${pdf.numPages}`;
+      const tc = await (await pdf.getPage(p)).getTextContent();
+      // y koordinatına göre satırla
+      const items = tc.items.filter(i => i.str !== undefined);
+      const lines = []; let curY = null, line = [];
+      for (const it of items) {
+        const y = Math.round(it.transform[5]);
+        if (curY !== null && Math.abs(y - curY) > 2 && line.length) { lines.push(line); line = []; }
+        curY = y; line.push(it);
+        if (it.hasEOL) { lines.push(line); line = []; curY = null; }
+      }
+      if (line.length) lines.push(line);
+      const txt = lines.map(l => {
+        let s = '', prevEnd = null;
+        for (const it of l) {
+          const x = it.transform[4];
+          if (prevEnd !== null && x - prevEnd > (it.height || 8) * 0.25 && !/\s$/.test(s) && !/^\s/.test(it.str)) s += ' ';
+          s += it.str; prevEnd = x + (it.width || 0);
+        }
+        return s.replace(/\s+$/, '');
+      }).filter(s => s.trim() !== '');   // PDF'te boş satır bilgisi güvenilir değil
+      chars += txt.join('').length;
+      pages.push(txt.join('\n'));
+    }
+    if (chars < 20 * pdf.numPages) toast('Bu PDF taranmış görünüyor; metin bulunamadı. Önce PDF Araçları ile OCR yap.');
+    return pages.join('\n');
+  }
+  async function readFile(f) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    const buf = await f.arrayBuffer();
+    if (ext === 'docx' || ext === 'docm' || ext === 'dotx') return readDocx(buf);
+    if (ext === 'xlsx' || ext === 'xlsm') return readXlsx(buf);
+    if (ext === 'odt') return readOdt(buf);
+    if (ext === 'pdf') return readPdf(buf);
+    if (ext === 'doc' || ext === 'xls') throw new Error('Eski .doc / .xls biçimi okunamıyor. Word/Excel\'de "Farklı Kaydet" ile .docx / .xlsx yap.');
+    // düz metin: UTF-8, değilse Windows-1254 (Türkçe)
+    const u8 = new Uint8Array(buf);
+    if (u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8);
+    if (u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(u8).replace(/^\uFEFF/, ''); }
+    catch (e) { return new TextDecoder('windows-1254').decode(u8); }
+  }
+  async function load(side, f) {
+    const el = side === 'a' ? ta : tb, box = document.querySelector(`.side[data-side="${side}"]`);
+    $('#busy').textContent = `${f.name} okunuyor…`;
+    try {
+      const t = await readFile(f);
+      el.value = t; names[side] = f.name;
+      box.querySelector('.fname').textContent = `${f.name} · ${splitLines(t).length} satır`;
+      if (ta.value && tb.value) compare();
+    } catch (e) {
+      console.error(e); toast(e.message || 'Dosya okunamadı');
+      box.querySelector('.fname').textContent = `${f.name} · okunamadı`;
+    } finally { $('#busy').textContent = ''; }
+  }
+
+  document.querySelectorAll('.side').forEach(box => {
+    const side = box.dataset.side, tx = box.querySelector('textarea');
+    box.querySelector('input[type=file]').onchange = e => { const f = e.target.files[0]; if (f) load(side, f); e.target.value = ''; };
+    box.querySelector('[data-clear]').onclick = () => { tx.value = ''; names[side] = ''; box.querySelector('.fname').textContent = ''; last = null; $('#result').hidden = true; };
+    tx.addEventListener('input', () => { names[side] = names[side] && ''; box.querySelector('.fname').textContent = ''; });
+    tx.addEventListener('dragover', e => { e.preventDefault(); tx.classList.add('over'); });
+    tx.addEventListener('dragleave', () => tx.classList.remove('over'));
+    tx.addEventListener('drop', e => {
+      tx.classList.remove('over');
+      const fs = [...(e.dataTransfer.files || [])]; if (!fs.length) return;
+      e.preventDefault();
+      if (fs.length >= 2) { load('a', fs[0]); load('b', fs[1]); } else load(side, fs[0]);
+    });
+  });
+
+  // ---------------- Kontroller ----------------
+  $('#go').onclick = compare;
+  $('#swap').onclick = () => {
+    [ta.value, tb.value] = [tb.value, ta.value]; [names.a, names.b] = [names.b, names.a];
+    const fa = document.querySelector('.side[data-side="a"] .fname'), fb = document.querySelector('.side[data-side="b"] .fname');
+    [fa.textContent, fb.textContent] = [fb.textContent, fa.textContent];
+    if (last) compare();
+  };
+  ['#oWs', '#oCase', '#oBlank', '#oFold'].forEach(s => $(s).onchange = () => { if (last) compare(); });
+  function seg(id, set) {
+    $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+      $(id).querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); set(b.dataset.v); render();
+    });
+  }
+  seg('#view', v => view = v); seg('#gran', v => gran = v);
+  $('#view').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === view));
+  $('#next').onclick = () => go(cur + 1);
+  $('#prev').onclick = () => go(cur - 1);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); compare(); return; }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); go(e.shiftKey ? cur - 1 : cur + 1); }
+  });
+  $('#demo').onclick = () => {
+    ta.value = `HİZMET SÖZLEŞMESİ
+
+Madde 1 - Taraflar
+Bu sözleşme ABC Bilişim A.Ş. ile XYZ Ltd. Şti. arasında imzalanmıştır.
+
+Madde 2 - Süre
+Sözleşme 01.01.2026 tarihinde başlar ve 12 ay sürer.
+
+Madde 3 - Ücret
+Aylık hizmet bedeli 25.000 TL + KDV'dir.
+Ödeme her ayın 5'ine kadar yapılır.
+
+Madde 4 - Fesih
+Taraflar 30 gün önceden yazılı bildirimle sözleşmeyi feshedebilir.`;
+    tb.value = `HİZMET SÖZLEŞMESİ
+
+Madde 1 - Taraflar
+Bu sözleşme ABC Bilişim A.Ş. ile XYZ Teknoloji Ltd. Şti. arasında imzalanmıştır.
+
+Madde 2 - Süre
+Sözleşme 01.02.2026 tarihinde başlar ve 24 ay sürer.
+
+Madde 3 - Ücret
+Aylık hizmet bedeli 28.500 TL + KDV'dir.
+Ödeme her ayın 10'una kadar yapılır.
+Geç ödemede yasal faiz uygulanır.
+
+Madde 4 - Fesih
+Taraflar 60 gün önceden yazılı bildirimle sözleşmeyi feshedebilir.`;
+    names.a = 'sozlesme-v1.txt'; names.b = 'sozlesme-v2.txt';
+    compare();
+  };
+
+  window.__diff = { myers, intern, unifiedText, readDocx, readXlsx, readPdf, readOdt, unzip, compare, get last() { return last; } };
+})();
+</script>
+</body>
+</html>
