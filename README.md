@@ -51,6 +51,7 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [Ses ↔ Yazı](https://ahmetarici.tr/ses-yazi.html) | Sesi / videoyu yapay zekâ (Whisper) ile tarayıcıda yazıya dök, TXT/SRT indir; canlı dikte; metni sesli okut |
 | [Görsel Araçları](https://ahmetarici.tr/gorsel-araclari.html) | HEIC → JPG, toplu küçült / sıkıştır / JPG-PNG-WEBP dönüştür (hedef KB), EXIF ve GPS konumunu kayıpsız sil |
 | [Maaş Hesaplama](https://ahmetarici.tr/maas-hesaplama.html) | 2026 brüt ↔ net maaş, 12 aylık bordro, işveren maliyeti; kıdem ve ihbar tazminatı |
+| [Belge Karşılaştır](https://ahmetarici.tr/karsilastir.html) | Diffchecker benzeri: iki metin / Word / PDF / Excel belgesini satır ve kelime düzeyinde karşılaştırır; .diff ve HTML rapor indirir |
 | [KDV ve Yüzde Hesaplayıcı](https://ahmetarici.tr/kdv-hesaplayici.html) | KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları, zincir iskonto |
 | [Tarih Hesaplayıcı](https://ahmetarici.tr/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
 | [QR Kod Üretici](https://ahmetarici.tr/qr-kod.html) | Link, Wi-Fi, kartvizit, e-posta, SMS için QR; PNG/SVG, Wi-Fi kartı |
