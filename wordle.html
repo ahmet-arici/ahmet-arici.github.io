@@ -305,6 +305,27 @@ header {
   transform: translateY(-1px);
 }
 
+
+/* Günlük mod */
+.mode-bar { display: inline-flex; gap: 4px; padding: 4px; border: 2px solid var(--border); border-radius: 10px; background: var(--surface); margin: -8px 0 6px; }
+.mode-bar button { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; border: 0; background: none; color: var(--subtext); padding: 7px 16px; border-radius: 7px; cursor: pointer; }
+.mode-bar button.active { background: var(--text); color: var(--bg); }
+.day-lbl { font-size: 12px; color: var(--subtext); letter-spacing: .5px; min-height: 16px; }
+.daily-stats { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.daily-stats[hidden] { display: none; }
+.st-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.st-nums div { display: flex; flex-direction: column; align-items: center; }
+.st-nums b { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; font-weight: 400; }
+.st-nums span { font-size: 10px; color: var(--subtext); text-transform: uppercase; letter-spacing: .5px; }
+.st-dist { display: flex; flex-direction: column; gap: 3px; }
+.st-dist .dr { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.st-dist .dr span { width: 10px; color: var(--subtext); }
+.st-dist i { font-style: normal; background: var(--absent); color: #fff; padding: 2px 6px; border-radius: 3px; text-align: right; min-width: 22px; }
+.st-dist i.me { background: var(--correct); }
+.share-btn { background: var(--correct); color: #fff; border: 0; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 2px; padding: 12px; border-radius: 8px; cursor: pointer; }
+.share-btn:hover { filter: brightness(1.08); }
+.st-next { font-size: 12px; color: var(--subtext); font-variant-numeric: tabular-nums; cursor: default; }
+
 /* Decorative dots */
 .dots {
   display: flex;
@@ -333,10 +354,13 @@ header {
 <header>
   <div class="logo">KEL<span>İ</span>ME</div>
   <div class="header-right">
-    <div class="streak">🔥 seri</div>
+    <div class="streak" id="streakLbl">🔥 seri</div>
     <div class="streak-val" id="streakVal">0</div>
   </div>
 </header>
+
+<div class="mode-bar" id="modeBar"><button data-m="gunluk">Günlük</button><button data-m="serbest">Serbest</button></div>
+<div class="day-lbl" id="dayLbl"></div>
 
 <div class="msg-bar"><div class="msg" id="msg"></div></div>
 
@@ -347,43 +371,57 @@ header {
   <div class="result-title" id="resultTitle"></div>
   <div class="dots"><div class="dot c"></div><div class="dot p"></div><div class="dot"></div></div>
   <div class="result-word" id="resultWord"></div>
-  <button class="play-again" onclick="newGame()">YENİ KELİME</button>
+  <div class="daily-stats" id="dailyStats" hidden>
+    <div class="st-nums" id="stNums"></div>
+    <div class="st-dist" id="stDist"></div>
+    <button class="share-btn" onclick="share()">PAYLAŞ ⧉</button>
+    <div class="st-next" id="stNext"></div>
+  </div>
+  <button class="play-again" id="againBtn" onclick="playAgain()">YENİ KELİME</button>
 </div>
 
 <div class="keyboard" id="keyboard"></div>
 
 <script>
 // ─── WORD LIST ────────────────────────────────────────────────────────────────
+// Cevap listesi: hepsi 5 harf, Türkçe büyük harf (İ/I ayrımına dikkat).
+// Not: listeyi değiştirmek günlük kelime sırasını da değiştirir.
 const WORDS = [
-  'ARABA','BEBEK','CADDE','DUMAN','ELMAS','FENER','GITAR','HASTA','İNSAN','JAPON',
-  'KALEM','LAHIT','MADEN','NAZAR','OCAK','PASTA','RAKET','SANAT','TAŞİT','UZMAN',
-  'VİTES','YAZAR','ZAMAN','ALARM','BANKA','ÇELIK','DAĞİL','ERKEK','FİKİR','GÜNEŞ',
-  'HABER','İZMİR','KANAT','LAMBA','MASAL','NİYET','OYNAK','PERDE','RENK','SAHNE',
-  'TAVAN','UÇUŞ','VATAN','YEMEĞİ','ZEMIN','ADRES','BULUT','ÇİÇEK','DENIZ','EVRİM',
-  'FAYDA','GEMİ','HAYAL','İPEK','KADIN','LISAN','MEYVE','NOTER','OLGUN','PAZAR',
-  'RESIM','SEZON','TARAF','UĞRAŞ','VERGI','YORUM','ZENGI','ARAZI','BİTKİ','ÇORBA',
-  'DAVUL','EKRAN','FASIL','GÖREV','HESAP','İZLEM','KARMA','LOKAL','MUTLU','NÜKTE',
-  'ÖZGÜR','PAZIR','RÜZGR','SALON','TAHTA','UMUT','VAKIF','YAZIM','ZATEN','ASKER',
-  'BUĞDAY','ÇEVRE','DEVIR','EFSANE','FORUM','GÖRÜŞ','HAMUR','İNEK','KALIP','LEZIZ',
-  'MIRAS','NEHIR','ORAN','PEYNR','RAYIÇ','SİVİL','TURİZ','UZAKL','VERİM','YIKIL',
-  'ABIDE','BIÇAK','ÇANAK','DEMET','ELMAN','FIDAN','GÖLGE','HİSSE','İÇERİ','KABUL',
-  'LIMON','MASKE','NIYET','OMLET','PİLAV','ROBOT','SIMIT','TOPUK','ULUSAL','VAPUR',
-  'YILAN','ZORLU','AÇLIK','BÖLGE','ÇIĞIR','DAMAR','ETKEN','FENER','GELİR','HAMLE',
-  'İKLİM','KARŞI','LANET','MANGA','NEHIR','OYUNU','PENÇE','RÜZGAR','SABAH','TANGI',
-  'UZMAN','VURGU','YETKİ','ZİYAN','AKICI','BURUN','ÇÖMLEK','DÖNÜŞ','ERDEM','FAYDA',
-  'GARIP','HIZLI','İŞARET','KAYAK','LOĞUSA','MEYDAN','NESIL','OTLAK','PETEK','RESMI',
-  'SIVRI','TAŞIM','ULEMA','VAKIT','YANGI','ZORBA','ALARM','BIÇIM','ÇÖZÜM','DEVAM',
-  'ELÇI','FAKIR','GÜDÜK','HİKAY','İKRAM','KURAL','LEVHA','MANTO','NAZIM','ONLAR',
-  'PALTO','RAGBI','SUNUM','TEKLF','UNVAN','VENÜS','YANKI','ZİNCR',
-  // Daha yaygın kelimeler
-  'TEMEL','SINIF','KİTAP','OKUL','MASA','ARABA','KAPAK','DUVAR','PENCERE','YÜZÜK',
-  'ÇANTA','BAHÇE','SOKAK','KÖPRÜ','NEHIR','GÖLET','ORMAN','YAYLA','KIYIM','BAYIR',
-  'YUNUS','KARTAL','ASLAN','KAPLAN','KİRPİ','TAVŞAN','SİNEK','ARICI','BALIK','KARGO',
+  'ARABA','BEBEK','CADDE','DUMAN','ELMAS','FENER','GİTAR','HASTA','İNSAN','KALEM','MADEN','NAZAR',
+  'PASTA','RAKET','SANAT','TAŞIT','UZMAN','VİTES','YAZAR','ZAMAN','ALARM','BANKA','ÇELİK','ERKEK',
+  'FİKİR','GÜNEŞ','HABER','KANAT','LAMBA','MASAL','NİYET','PERDE','SAHNE','TAVAN','VATAN','ZEMİN',
+  'ADRES','BULUT','ÇİÇEK','DENİZ','EVRİM','FAYDA','HAYAL','KADIN','MEYVE','NOTER','OLGUN','PAZAR',
+  'RESİM','SEZON','TARAF','VERGİ','YORUM','ARAZİ','BİTKİ','ÇORBA','DAVUL','EKRAN','GÖREV','HESAP',
+  'MUTLU','ÖZGÜR','SALON','TAHTA','VAKIF','YAZIM','ASKER','ÇEVRE','DEVİR','FORUM','GÖRÜŞ','HAMUR',
+  'KALIP','LEZİZ','MİRAS','SİVİL','VERİM','ABİDE','BIÇAK','ÇANAK','DEMET','FİDAN','GÖLGE','HİSSE',
+  'KABUL','LİMON','MASKE','OMLET','PİLAV','ROBOT','SİMİT','TOPUK','VAPUR','YILAN','ZORLU','AÇLIK',
+  'BÖLGE','DAMAR','ETKEN','GELİR','HAMLE','İKLİM','KARŞI','SABAH','VURGU','YETKİ','ZİYAN','AKICI',
+  'BURUN','DÖNÜŞ','ERDEM','GARİP','HIZLI','KAYAK','NESİL','OTLAK','PETEK','RESMİ','SİVRİ','VAKİT',
+  'ZORBA','BİÇİM','ÇÖZÜM','DEVAM','FAKİR','İKRAM','KURAL','LEVHA','MANTO','PALTO','SUNUM','UNVAN',
+  'YANKI','TEMEL','SINIF','KİTAP','KAPAK','DUVAR','YÜZÜK','ÇANTA','BAHÇE','SOKAK','KÖPRÜ','NEHİR',
+  'GÖLET','ORMAN','YAYLA','BAYIR','YUNUS','ASLAN','KİRPİ','SİNEK','BALIK','KARGO','ARMUT','KİRAZ',
+  'ŞEKER','TUZLU','BİBER','SOĞAN','HAVUÇ','MARUL','ÇAYIR','TARLA','KÖYLÜ','ŞEHİR','KOMŞU','TEYZE',
+  'KUZEN','TORUN','GELİN','DAMAT','DÜĞÜN','TATİL','YOLCU','BİLET','MOTOR','TEKER','DİREK','BANYO',
+  'YATAK','KİLİM','DOLAP','SEHPA','TABAK','ÇATAL','KAŞIK','FIRIN','KÜREK','BALTA','ÇEKİÇ','MAKAS',
+  'İPLİK','DÜĞME','CEKET','KAZAK','ŞAPKA','ÇORAP','KEMER','ÇİZME','KOLYE','KABLO','DOSYA','ŞİFRE',
+  'KREDİ','BORSA','ALTIN','GÜMÜŞ','BAKIR','DEMİR','KÖMÜR','YAKUT','DALGA','KAYIK','LİMAN','BOĞAZ',
+  'ÇAKIL','ÇAMUR','BORAN','GÜNEY','KUZEY','ROKET','GÜZEL','BÜYÜK','KÜÇÜK','GENİŞ','DERİN','ALÇAK',
+  'SICAK','SOĞUK','TATLI','HAFİF','KOLAY','YAVAŞ','ERKEN','YAKIN','BEYAZ','SİYAH','YEŞİL','PEMBE',
+  'KAHVE','KÖPEK','TAVUK','HOROZ','ÖRDEK','BÖCEK','SERÇE','KARGA','ŞAHİN','DOĞAN','GEYİK','TİLKİ',
+  'DOMUZ','KOYUN','ZEBRA','KOALA','PANDA','KUMRU','MİDYE','KULAK','DUDAK','BOYUN','KALÇA','BİLEK',
+  'CİĞER','BEYİN','SEVGİ','KORKU','HUZUR','BARIŞ','SAVAŞ','ZAFER','GURUR','SABIR','İNANÇ','BİLGİ',
+  'HEDEF','ANLAM','DEĞER','SINIR','HUKUK','SEÇİM','TARİH','DÖNEM','HAFTA','AKŞAM','ÖĞLEN','BAHAR',
+  'EKMEK','SUCUK','KÖFTE','KEBAP','DÖNER','BÖREK','LOKUM','HELVA','AYRAN','ÇİLEK','VİŞNE','İNCİR',
+  'CEVİZ','BADEM','NOHUT','TURŞU','REÇEL','HAKİM','SAVCI','POLİS','PİLOT','ŞOFÖR','TERZİ','ÇOBAN',
+  'KASAP','MANAV','MÜDÜR','ÇIRAK','KATİP','MİMAR','PAKET','DERGİ','ROMAN','MÜZİK','ŞARKI','TÜRKÜ',
+  'KEMAN','ZURNA','KAVAL','TEMPO','KOLON','TUĞLA','BETON','TABLO','SARAY','KONAK','TÜNEL','ŞERİT',
+  'DURAK','METRO','TAKSİ','VAGON','MEKAN','ÇİMEN','KUMAŞ','ÇİFTE','KİRLİ','TEMİZ','ÇÜRÜK','DOLGU',
+  'KAVGA','ŞAKAK','SİLGİ','KAĞIT',
 ];
 
 // Sadece 5 harflileri filtrele ve temizle
 const VALID = [...new Set(
-  WORDS.filter(w => [...w].length === 5).map(w => w.toUpperCase())
+  WORDS.filter(w => [...w].length === 5).map(w => w.toLocaleUpperCase('tr-TR'))
 )];
 
 // Türkçe klavye düzeni
@@ -395,20 +433,70 @@ const ROWS_TR = [
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let target, currentRow, currentCol, gameOver, board, revealed, streak;
+let mode = (() => { try { return localStorage.getItem('kelimeMod') || 'gunluk'; } catch (e) { return 'gunluk'; } })();
+
+// ─── GÜNLÜK MOD ───────────────────────────────────────────────────────────────
+// Herkese aynı gün aynı kelime: 1 Ocak 2026'dan bu yana geçen gün sayısı + sabit karıştırma
+function dayNo(d = new Date()) { return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 864e5) + 1; }
+const ORDER = (() => {
+  const a = VALID.slice(); let t = 0x4B454C49;
+  const rnd = () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+})();
+const dailyWord = n => ORDER[((n - 1) % ORDER.length + ORDER.length) % ORDER.length];
+let today = dayNo();
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const stats = () => ls.get('kelimeIstat', { played: 0, wins: 0, streak: 0, max: 0, dist: [0, 0, 0, 0, 0, 0], lastWin: 0, lastDay: 0 });
+function saveDaily() {
+  const guesses = board.slice(0, currentRow + (gameOver && revealed[currentRow] && revealed[currentRow][0] ? 1 : 0)).map(r => r.join('')).filter(g => g.length);
+  ls.set('kelimeGunluk', { day: today, guesses, done: gameOver, won: gameOver && guesses[guesses.length - 1] === target });
+}
+function recordDaily(won, tries) {
+  const st = stats();
+  if (st.lastDay === today) return st;
+  st.played++; st.lastDay = today;
+  if (won) { st.wins++; st.dist[tries - 1]++; st.streak = st.lastWin === today - 1 ? st.streak + 1 : 1; st.lastWin = today; st.max = Math.max(st.max, st.streak); }
+  else st.streak = 0;
+  ls.set('kelimeIstat', st); return st;
+}
+function liveStreak() { const st = stats(); return st.lastWin >= today - 1 ? st.streak : 0; }
+
+function setMode(m) {
+  mode = m; try { localStorage.setItem('kelimeMod', m); } catch (e) {}
+  document.querySelectorAll('#modeBar button').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+  newGame();
+}
 
 function newGame() {
-  target = VALID[Math.floor(Math.random() * VALID.length)];
+  const daily = mode === 'gunluk';
+  today = dayNo();
+  target = daily ? dailyWord(today) : VALID[Math.floor(Math.random() * VALID.length)];
   currentRow = 0;
   currentCol = 0;
   gameOver = false;
   board = Array.from({length:6}, () => Array(5).fill(''));
   revealed = Array.from({length:6}, () => Array(5).fill(null));
-  streak = parseInt(localStorage.getItem('wordleStreak') || '0');
+  streak = daily ? liveStreak() : parseInt(localStorage.getItem('wordleStreak') || '0');
   document.getElementById('streakVal').textContent = streak;
+  document.getElementById('streakLbl').textContent = daily ? '🔥 günlük seri' : '🔥 seri';
+  document.getElementById('dayLbl').textContent = daily ? `Günün kelimesi #${today}` : 'Serbest mod · sınırsız kelime';
   document.getElementById('resultBox').classList.remove('show');
+  let restore = null;
+  if (daily) { const sv = ls.get('kelimeGunluk', null); if (sv && sv.day === today) restore = sv; }
+  if (restore) {
+    restore.guesses.forEach((g, r) => { board[r] = [...g]; revealed[r] = evaluate(g, target); });
+    currentRow = restore.guesses.length;
+    if (restore.done) { gameOver = true; currentRow = Math.max(0, currentRow - 1); }
+  }
   renderGrid();
   renderKeyboard();
+  updateKeyColors();
   hideMsg();
+  if (restore && restore.done) setTimeout(() => showResult(restore.won), 200);
 }
 
 // ─── RENDER ───────────────────────────────────────────────────────────────────
@@ -453,10 +541,11 @@ function renderKeyboard() {
 function updateKeyColors() {
   // Build best state per letter
   const state = {};
-  for (let r = 0; r < currentRow; r++) {
+  for (let r = 0; r < 6; r++) {
     for (let c = 0; c < 5; c++) {
       const letter = board[r][c];
       const rev = revealed[r][c];
+      if (!rev) continue;
       if (!state[letter] || priority(rev) > priority(state[letter])) {
         state[letter] = rev;
       }
@@ -478,7 +567,7 @@ document.addEventListener('keydown', e => {
   if (gameOver) return;
   if (e.key === 'Enter') handleKey('ENTER');
   else if (e.key === 'Backspace') handleKey('⌫');
-  else if (/^[a-zA-ZçÇğĞıİöÖşŞüÜ]$/.test(e.key)) handleKey(e.key.toUpperCase());
+  else if (/^[a-zA-ZçÇğĞıİöÖşŞüÜ]$/.test(e.key)) handleKey(e.key.toLocaleUpperCase('tr-TR'));
 });
 
 function handleKey(key) {
@@ -527,23 +616,26 @@ function submitGuess() {
   revealRow(currentRow, result, () => {
     updateKeyColors();
     const won = result.every(r => r === 'correct');
+    const daily = mode === 'gunluk';
     if (won) {
-      streak++;
-      localStorage.setItem('wordleStreak', streak);
-      document.getElementById('streakVal').textContent = streak;
       gameOver = true;
+      if (daily) { saveDaily(); streak = recordDaily(true, currentRow + 1).streak; }
+      else { streak++; localStorage.setItem('wordleStreak', streak); }
+      document.getElementById('streakVal').textContent = streak;
       const msgs = ['Mükemmel! 🎯','Harika! 🔥','Çok iyi! 👏','İyi! 😊','Oldu! 😅','Son anda! 😰'];
-      setTimeout(() => showResult(true, msgs[currentRow] || 'Tebrikler!'), 400);
+      showMsg(msgs[currentRow] || 'Tebrikler!');
+      setTimeout(() => showResult(true), 400);
     } else {
       currentRow++;
       currentCol = 0;
       if (currentRow === 6) {
-        streak = 0;
-        localStorage.setItem('wordleStreak', streak);
-        document.getElementById('streakVal').textContent = streak;
+        currentRow = 5;
         gameOver = true;
+        if (daily) { saveDaily(); recordDaily(false, 6); streak = 0; }
+        else { streak = 0; localStorage.setItem('wordleStreak', streak); }
+        document.getElementById('streakVal').textContent = streak;
         setTimeout(() => showResult(false), 400);
-      }
+      } else if (daily) saveDaily();
     }
   });
 }
@@ -614,23 +706,48 @@ function hideMsg() {
 
 function showResult(won) {
   const box = document.getElementById('resultBox');
-  const emoji = document.getElementById('resultEmoji');
-  const title = document.getElementById('resultTitle');
-  const word = document.getElementById('resultWord');
-
-  if (won) {
-    emoji.textContent = '🎉';
-    title.textContent = 'BİLDİN!';
-    word.innerHTML = `Kelime: <strong>${target}</strong>`;
-  } else {
-    emoji.textContent = '😔';
-    title.textContent = 'BİTTİ';
-    word.innerHTML = `Kelime: <strong>${target}</strong>`;
+  const daily = mode === 'gunluk';
+  document.getElementById('resultEmoji').textContent = won ? '🎉' : '😔';
+  document.getElementById('resultTitle').textContent = won ? 'BİLDİN!' : 'BİTTİ';
+  document.getElementById('resultWord').innerHTML = `Kelime: <strong>${target}</strong>`;
+  const ds = document.getElementById('dailyStats');
+  ds.hidden = !daily;
+  document.getElementById('againBtn').textContent = daily ? 'SERBEST OYNA' : 'YENİ KELİME';
+  if (daily) {
+    const st = stats(), mx = Math.max(1, ...st.dist), tries = won ? currentRow + 1 : 0;
+    document.getElementById('stNums').innerHTML = [[st.played, 'Oyun'], ['%' + (st.played ? Math.round(st.wins / st.played * 100) : 0), 'Kazanma'], [liveStreak(), 'Seri'], [st.max, 'En iyi']]
+      .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    document.getElementById('stDist').innerHTML = st.dist.map((v, i) => `<div class="dr"><span>${i + 1}</span><i style="width:${Math.max(8, v / mx * 100)}%" class="${i + 1 === tries ? 'me' : ''}">${v}</i></div>`).join('');
+    tickCountdown();
   }
   box.classList.add('show');
 }
+function shareText() {
+  const rows = [];
+  for (let r = 0; r < 6; r++) if (revealed[r][0]) rows.push(revealed[r].map(x => x === 'correct' ? '🟩' : x === 'present' ? '🟨' : '⬜').join(''));
+  const won = rows.length && revealed[rows.length - 1].every(x => x === 'correct');
+  return `Kelime #${today} ${won ? rows.length : 'X'}/6\n\n${rows.join('\n')}\n\nhttps://ahmetarici.tr/wordle.html`;
+}
+async function share() {
+  const t = shareText();
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: t }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  if (window.Site) Site.copy(t, 'Sonuç panoya kopyalandı'); else navigator.clipboard.writeText(t).then(() => showMsg('Kopyalandı'));
+}
+let cdTimer;
+function tickCountdown() {
+  clearInterval(cdTimer);
+  const el = document.getElementById('stNext');
+  const f = () => {
+    const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), s = Math.max(0, Math.floor((next - now) / 1000));
+    if (dayNo() !== today && mode === 'gunluk') { clearInterval(cdTimer); el.textContent = 'Yeni kelime hazır!'; el.onclick = () => newGame(); return; }
+    el.textContent = 'Sonraki kelime: ' + [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
+  };
+  f(); cdTimer = setInterval(f, 1000);
+}
+function playAgain() { if (mode === 'gunluk') setMode('serbest'); else newGame(); }
 
 // Start!
+document.querySelectorAll('#modeBar button').forEach(b => { b.classList.toggle('active', b.dataset.m === mode); b.onclick = () => setMode(b.dataset.m); });
 newGame();
 </script>
 <style>

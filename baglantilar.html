@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bağlantılar — Günlük Türkçe Kelime Gruplama Oyunu</title>
+<meta name="description" content="16 kelimeyi ortak noktalarına göre 4&#x27;lü gruplara ayır. Her gün yeni bir Türkçe bulmaca, seri takibi ve sonucunu paylaşma.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmetarici.tr/baglantilar.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmetarici.tr">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Bağlantılar — Günlük Türkçe Kelime Gruplama Oyunu">
+<meta property="og:description" content="16 kelimeyi ortak noktalarına göre 4&#x27;lü gruplara ayır. Her gün yeni bir Türkçe bulmaca, seri takibi ve sonucunu paylaşma.">
+<meta property="og:url" content="https://ahmetarici.tr/baglantilar.html">
+<meta property="og:image" content="https://ahmetarici.tr/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.wrap.game { max-width: 600px; }
+.page-head { padding: 4.2rem 0 1rem; }
+.page-head h1 { font-size: clamp(30px, 7vw, 46px); }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.topbar select { padding: 6px 8px; font-size: 12px; width: auto; }
+.board { display: grid; gap: 8px; }
+.solved { border-radius: 10px; padding: 12px 10px; text-align: center; color: #1a1a1a; animation: pop .35s ease; }
+.solved b { display: block; font-family: var(--mono); font-size: 13px; letter-spacing: .5px; text-transform: uppercase; }
+.solved span { font-size: 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cell { aspect-ratio: 1.55; min-height: 62px; border: 0; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--text); font-family: var(--mono); font-weight: 700; font-size: clamp(10px, 2.9vw, 14px); letter-spacing: .3px; cursor: pointer; padding: 3px; overflow-wrap: anywhere; hyphens: auto; transition: transform .1s, background .15s; user-select: none; -webkit-tap-highlight-color: transparent; }
+.cell:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.cell.sel { background: var(--text); color: var(--bg); box-shadow: none; transform: scale(.97); }
+.cell.long { font-size: clamp(8px, 2.3vw, 12px); }
+@media (max-width: 420px) { .cell { font-size: 10.5px; letter-spacing: 0; } .cell.long { font-size: 8.5px; } }
+.cell { border: 2px solid var(--border) !important; box-shadow: none !important; }
+.cell.sel { background: var(--text); color: var(--bg); }
+.solved { border: var(--bw) solid var(--border); color: #000; }
+.endbox { border: var(--bw) solid var(--border); }
+.lives i { border-radius: 0; }
+.shake { animation: shake .4s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+@keyframes pop { from { transform: scale(.94); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+.lives { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0 6px; font-size: 13px; color: var(--muted); }
+.lives i { width: 12px; height: 12px; border-radius: 50%; background: var(--text); display: inline-block; transition: opacity .3s, transform .3s; }
+.lives i.gone { opacity: .15; transform: scale(.7); }
+.controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.controls .btn { min-width: 110px; }
+.toastline { min-height: 22px; text-align: center; font-size: 14px; color: var(--accent); margin-top: 8px; }
+.endbox { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; padding: 18px; background: var(--surface); text-align: center; }
+.endbox h2 { font-size: 22px; margin-bottom: 6px; }
+.endbox pre { font-family: inherit; font-size: 20px; line-height: 1.25; margin: 10px 0; }
+.stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+.stats4 b { display: block; font-family: var(--mono); font-size: 22px; }
+.stats4 span { font-size: 11px; color: var(--muted); }
+.next { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px; }
+.how { margin-top: 26px; }
+.c1 { background: #f4b860; } .c2 { background: #8fd3b6; } .c3 { background: #9db4ff; } .c4 { background: #c3a6f5; }
+.lv { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap game">
+  <header class="page-head">
+    <div class="tag">// oyun</div>
+    <h1>Bağ<span>lantılar</span></h1>
+    <p class="sub">16 kelimede gizli 4 grup var. Ortak noktası olan 4 kelimeyi seç ve kontrol et. 4 hata hakkın var.</p>
+  </header>
+
+  <div class="topbar">
+    <span id="pTitle"></span>
+    <label>Arşiv: <select id="archive"></select></label>
+  </div>
+
+  <div class="board" id="solvedBox"></div>
+  <div class="grid4" id="grid" style="margin-top:8px"></div>
+
+  <div class="lives" id="lives">Kalan hata: <i></i><i></i><i></i><i></i></div>
+  <div class="toastline" id="say" aria-live="polite"></div>
+  <div class="controls" id="controls">
+    <button class="btn" id="shuffle">Karıştır</button>
+    <button class="btn" id="clear">Seçimi kaldır</button>
+    <button class="btn primary" id="submit" disabled>Kontrol et</button>
+  </div>
+
+  <div class="endbox" id="endbox" hidden>
+    <h2 id="endTitle"></h2>
+    <pre id="endGrid"></pre>
+    <div class="stats4" id="stats4"></div>
+    <button class="btn primary" id="shareBtn">Sonucu paylaş</button>
+    <div class="next" id="next"></div>
+  </div>
+
+  <div class="tips how">
+    <p><b>Nasıl oynanır?</b> Aynı gruba ait olduğunu düşündüğün 4 kelimeyi seçip <b>Kontrol et</b>'e bas. Doğruysa grup açılır. Kelimeler birden fazla gruba uyuyor gibi görünebilir — dikkat, her kelimenin tek bir doğru grubu var!</p>
+    <p>Zorluk: <span class="lv c1"></span>kolay · <span class="lv c2"></span>orta · <span class="lv c3"></span>zor · <span class="lv c4"></span>çok zor (genelde kelime oyunu). Her gün gece yarısı yeni bulmaca gelir; kaçırdıklarını <b>Arşiv</b>'den oynayabilirsin.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Her bulmaca: 4 grup, kolaydan zora. [kategori, 'K1|K2|K3|K4']
+  const P = [
+    [['Satranç taşları', 'ŞAH|VEZİR|KALE|FİL'], ['Renkler', 'MAVİ|YEŞİL|MOR|SARI'], ['Türkiye\'deki göller', 'VAN|TUZ|EĞİRDİR|BEYŞEHİR'], ['"___ balığı"', 'KILIÇ|KÖPEK|AY|KEDİ']],
+    [['Mutfak eşyaları', 'TAVA|TENCERE|KEPÇE|SÜZGEÇ'], ['Futbolda mevkiler', 'KALECİ|FORVET|STOPER|LİBERO'], ['Burçlar', 'KOÇ|BOĞA|YENGEÇ|TERAZİ'], ['Saatin parçaları', 'AKREP|YELKOVAN|KADRAN|ZEMBEREK']],
+    [['Kahvaltılıklar', 'PEYNİR|ZEYTİN|SUCUK|REÇEL'], ['Mahkemede', 'DAVA|TANIK|HAKİM|SAVCI'], ['Türk müzik aletleri', 'BAĞLAMA|KEMENÇE|NEY|KANUN'], ['Arıdan elde edilir', 'BAL|POLEN|PROPOLİS|BALMUMU']],
+    [['Başkentler', 'ROMA|PARİS|MADRİD|ATİNA'], ['Kuşlar', 'SERÇE|KARTAL|BAYKUŞ|LEYLEK'], ['İstanbul ilçeleri', 'BEŞİKTAŞ|ÜSKÜDAR|FATİH|KADIKÖY'], ['Bir organla başlar', 'KALPAK|DİLEK|KOLAY|ELMAS']],
+    [['Sporlar', 'GÜREŞ|BOKS|TENİS|YÜZME'], ['Tatlılar', 'BAKLAVA|KÜNEFE|SÜTLAÇ|AŞURE'], ['Sebzeler', 'PATLICAN|PIRASA|ISPANAK|BAMYA'], ['Dolması yapılır', 'BİBER|KABAK|MİDYE|YAPRAK']],
+    [['Dosya uzantıları', 'PDF|DOCX|JPG|ZIP'], ['Klavye tuşları', 'ENTER|SHIFT|CTRL|ESC'], ['Bilgisayar donanımı', 'İŞLEMCİ|ANAKART|BELLEK|KASA'], ['Bilişimde başka anlamı var', 'FARE|BULUT|PENCERE|SOLUCAN']],
+    [['Ağaçlar', 'ÇINAR|MEŞE|KAVAK|SÖĞÜT'], ['Kumaşlar', 'KADİFE|İPEK|KETEN|SATEN'], ['Kış sporları', 'KAYAK|KIZAK|PATEN|BİATLON'], ['Türk romancıların soyadları', 'PAMUK|ATAY|TANPINAR|SAFA']],
+    [['Para birimleri', 'DOLAR|EURO|YEN|STERLİN'], ['Uzay', 'ROKET|UYDU|YÖRÜNGE|ASTRONOT'], ['Soslar', 'KETÇAP|MAYONEZ|HARDAL|PESTO'], ['Danslar', 'TANGO|VALS|SALSA|ZEYBEK']],
+    [['Giysiler', 'GÖMLEK|ETEK|CEKET|PANTOLON'], ['Sebzeler', 'PATATES|HAVUÇ|SOĞAN|TURP'], ['Buz ve kar sporları', 'KIZAK|PATEN|SNOWBOARD|HOKEY'], ['Tersten de aynı okunur', 'KABAK|KAZAK|KAYAK|NEDEN']],
+    [['Denizler', 'EGE|MARMARA|KARADENİZ|AKDENİZ'], ['Süper kahramanlar', 'SÜPERMAN|HULK|THOR|FLASH'], ['Türkiye\'de dağlar', 'ERCİYES|ULUDAĞ|KAÇKAR|PALANDÖKEN'], ['Kelime anlamı da olan il adları', 'BATMAN|ORDU|AĞRI|TOKAT']],
+    [['Okul eşyaları', 'KALEM|SİLGİ|DEFTER|CETVEL'], ['Dört işlem', 'TOPLAMA|ÇARPMA|BÖLME|ÇIKARMA'], ['Geometrik şekiller', 'KARE|ÜÇGEN|DAİRE|YAMUK'], ['"BAL" ile başlar', 'BALKON|BALIK|BALTA|BALON']],
+    [['Çiftlik hayvanları', 'İNEK|KOYUN|KEÇİ|EŞEK'], ['Ormanda yaşar', 'AYI|KURT|TİLKİ|GEYİK'], ['Hayvan yavruları', 'KUZU|BUZAĞI|SIPA|OĞLAK'], ['Futbol kulübü sembolleri', 'KARTAL|ASLAN|KANARYA|TİMSAH']],
+    [['Hava olayları', 'YAĞMUR|KAR|DOLU|SİS'], ['Elektrik birimleri', 'AMPER|VOLT|OHM|WATT'], ['Eski ölçü birimleri', 'ARŞIN|OKKA|DİRHEM|KARIŞ'], ['İçinde bir sayı saklı', 'BİRAZ|İKİZ|ALTIN|ONUR']],
+    [['İçecekler', 'AYRAN|ŞALGAM|BOZA|SAHLEP'], ['Baharatlar', 'KİMYON|NANE|SUMAK|KEKİK'], ['Türk yemekleri', 'MANTI|LAHMACUN|KUMPİR|MENEMEN'], ['Kebap çeşitleri', 'ADANA|URFA|BEYTİ|İSKENDER']],
+    [['Duyular', 'GÖRME|İŞİTME|TATMA|KOKLAMA'], ['Organlar', 'KALP|AKCİĞER|BÖBREK|KARACİĞER'], ['Böcekler', 'ARI|KARINCA|ÇEKİRGE|UĞURBÖCEĞİ'], ['İskambil', 'KUPA|MAÇA|KARO|SİNEK']],
+    [['Ressamlar', 'PİCASSO|DALİ|MONET|REMBRANDT'], ['Otomobil markaları', 'TOGG|FIAT|FORD|TESLA'], ['Bilim insanları', 'NEWTON|CURIE|DARWIN|GALİLEO'], ['İçinde hayvan saklı', 'ATLAS|FİLE|BOĞAZ|KAZAN']],
+    [['Gökyüzünde', 'GÜNEŞ|AY|BULUT|GÖKKUŞAĞI'], ['Aylar', 'ŞUBAT|MART|NİSAN|MAYIS'], ['Mutfakta', 'OCAK|FIRIN|LAVABO|DOLAP'], ['İstanbul sarayları', 'TOPKAPI|DOLMABAHÇE|YILDIZ|BEYLERBEYİ']],
+    [['Renkler', 'KIRMIZI|MAVİ|SİYAH|YEŞİL'], ['Ekmek çeşitleri', 'PİDE|SİMİT|LAVAŞ|BAZLAMA'], ['Peynir çeşitleri', 'KAŞAR|TULUM|LOR|BEYAZ'], ['Sonuna -lık / -lük eklenince eşya', 'TUZ|GÖZ|KİTAP|ŞEKER']],
+    [['Tiyatroda', 'PERDE|SAHNE|KULİS|SUFLÖR'], ['Uçağın parçaları', 'KANAT|KOKPİT|GÖVDE|KUYRUK'], ['Geminin parçaları', 'GÜVERTE|DÜMEN|PERVANE|ÇAPA'], ['Aynı zamanda balık adı', 'KALKAN|KILIÇ|PALAMUT|DİL']],
+    [['İşletim sistemleri', 'WINDOWS|LINUX|MACOS|ANDROID'], ['Tarayıcılar', 'CHROME|FIREFOX|SAFARI|EDGE'], ['Ağ kısaltmaları', 'IP|DNS|DHCP|VPN'], ['Ctrl ile kısayolu var', 'KOPYALA|YAPIŞTIR|KES|KAYDET']],
+    [['Futbol terimleri', 'OFSAYT|PENALTI|KORNER|FAUL'], ['Basketbol terimleri', 'SMAÇ|TURNİKE|RİBAUND|ASİST'], ['Tenis terimleri', 'SERVİS|RAKET|SET|TAYBREYK'], ['Satranç terimleri', 'ROK|MAT|GAMBİT|PİYON']],
+    [['Vücut bölümleri', 'DİZ|DİRSEK|BİLEK|OMUZ'], ['Dilbilgisi', 'İSİM|SIFAT|ZAMİR|FİİL'], ['Noktalama işaretleri', 'VİRGÜL|NOKTA|KESME|TIRNAK'], ['Şiir terimleri', 'KAFİYE|REDİF|DİZE|KITA']],
+    [['Kuruyemişler', 'FINDIK|CEVİZ|BADEM|FISTIK'], ['Karadeniz illeri', 'RİZE|TRABZON|ORDU|GİRESUN'], ['Çay türleri', 'YEŞİL|SİYAH|BEYAZ|ADA'], ['Başına "KARA" gelir', 'BİBER|KOL|GÖZ|KUTU']],
+    [['Kıtalar', 'ASYA|AVRUPA|AFRİKA|ANTARKTİKA'], ['Ülkeler', 'ALMANYA|FRANSA|İSPANYA|MISIR'], ['Diller', 'İNGİLİZCE|ALMANCA|FRANSIZCA|ARAPÇA'], ['Okyanuslar', 'PASİFİK|ATLANTİK|HİNT|ARKTİK']],
+    [['Masal yaratıkları', 'DEV|CİN|PERİ|EJDERHA'], ['Osmanlı padişahları', 'FATİH|KANUNİ|YAVUZ|ORHAN'], ['Halk kültürü karakterleri', 'KELOĞLAN|KARAGÖZ|HACİVAT|NASREDDİN'], ['Bir renkle başlar', 'SARIK|MORAL|AKŞAM|BOZKIR']],
+    [['Plajda', 'ŞEMSİYE|HAVLU|ŞEZLONG|MAYO'], ['Kampta', 'ÇADIR|MATARA|FENER|PUSULA'], ['Havalimanında', 'PASAPORT|BAGAJ|GÜMRÜK|TERMİNAL'], ['Başka anlamı da olan tatil yerleri', 'BODRUM|KAŞ|ÇEŞME|KALKAN']],
+    [['Notalar', 'DO|RE|LA|SOL'], ['Müzik türleri', 'CAZ|ROK|POP|ARABESK'], ['Film türleri', 'KOMEDİ|DRAM|KORKU|AKSİYON'], ['Sinema terimleri', 'SENARYO|KURGU|PLATO|FRAGMAN']],
+    [['Bankacılık', 'FAİZ|KREDİ|HİSSE|TAHVİL'], ['Vergiler', 'KDV|ÖTV|STOPAJ|DAMGA'], ['Bordroda', 'BRÜT|NET|PRİM|KESİNTİ'], ['Euro\'dan önceki paralar', 'MARK|FRANK|LİRET|DRAHMİ']],
+    [['Ofiste', 'ZIMBA|DOSYA|KLASÖR|DELGEÇ'], ['E-postada', 'KONU|EK|ALICI|TASLAK'], ['Excel\'de', 'HÜCRE|SATIR|SÜTUN|SAYFA'], ['Türkçe Excel fonksiyonları', 'TOPLA|EĞER|ORTALAMA|DÜŞEYARA']],
+    [['Adalar', 'BÜYÜKADA|HEYBELİADA|BURGAZADA|KINALIADA'], ['Mimar Sinan camileri', 'SÜLEYMANİYE|SELİMİYE|ŞEHZADE|MİHRİMAH'], ['Boğaziçi semtleri', 'ARNAVUTKÖY|ORTAKÖY|KANDİLLİ|RUMELİHİSARI'], ['Kelime anlamı da olan İstanbul semtleri', 'BEBEK|KARTAL|ŞİŞLİ|TUZLA']],
+    [['Masa oyunları', 'SATRANÇ|TAVLA|OKEY|DAMA'], ['Kart oyunları', 'PİŞTİ|BATAK|POKER|BRİÇ'], ['Sokak oyunları', 'SAKLAMBAÇ|SEKSEK|BEŞTAŞ|ÇELİKÇOMAK'], ['Okey oyununda', 'ISTAKA|ÇİFTE|GÖSTERGE|SAHTE']],
+    [['İtalyan mutfağı', 'PİZZA|MAKARNA|RİSOTTO|LAZANYA'], ['Japon mutfağı', 'SUŞİ|RAMEN|TEMPURA|MİSO'], ['Fransız mutfağı', 'KRUVASAN|BAGET|SUFLE|KREP'], ['Hamur işi, bizden', 'GÖZLEME|PİŞİ|BÖREK|POĞAÇA']],
+    [['Antik kentler', 'EFES|TROYA|BERGAMA|AFRODİSİAS'], ['Yunan tanrıları', 'ZEUS|APOLLON|ATHENA|HERMES'], ['Mitolojik yaratıklar', 'MEDUSA|SFENKS|MİNOTOR|KENTAUR'], ['Hem Roma tanrısı hem gezegen', 'MARS|VENÜS|JÜPİTER|MERKÜR']],
+    [['Mahalle esnafı', 'BAKKAL|MANAV|KASAP|BERBER'], ['Hastanede', 'DOKTOR|HEMŞİRE|EBE|CERRAH'], ['Okulda', 'MÜDÜR|ÖĞRETMEN|MUAVİN|HADEME'], ['Adliyede', 'HAKİM|SAVCI|AVUKAT|KATİP']],
+    [['Çiçekler', 'LALE|GÜL|PAPATYA|MENEKŞE'], ['Yeşillikler', 'NANE|FESLEĞEN|MAYDANOZ|DEREOTU'], ['Kuşlar', 'BÜLBÜL|TURNA|SAKA|KEKLİK'], ['Hem kadın adı hem değerli taş', 'İNCİ|ZÜMRÜT|FİRUZE|MERCAN']],
+    [['Salonda', 'KOLTUK|SEHPA|HALI|AVİZE'], ['Banyoda', 'KÜVET|LAVABO|DUŞ|KLOZET'], ['Yatak odasında', 'YATAK|GARDIROP|KOMODİN|ŞİFONYER'], ['Bahçede', 'ÇİT|HORTUM|ÇİM|SALINCAK']],
+    [['Metaller', 'DEMİR|BAKIR|KURŞUN|ÇİNKO'], ['Değerli taşlar', 'ELMAS|YAKUT|SAFİR|ZÜMRÜT'], ['Gazlar', 'OKSİJEN|AZOT|HİDROJEN|HELYUM'], ['Kayaçlar', 'MERMER|GRANİT|BAZALT|KİREÇTAŞI']],
+    [['Şehir içi ulaşım', 'OTOBÜS|TRAMVAY|VAPUR|METRO'], ['Gemi türleri', 'YAT|FERİBOT|TANKER|ŞİLEP'], ['Uçan araçlar', 'UÇAK|HELİKOPTER|BALON|PLANÖR'], ['Hayvan gücüyle gider', 'FAYTON|KAĞNI|KIZAK|KERVAN']],
+    [['Aile', 'ANNE|BABA|ABLA|AĞABEY'], ['Duygular', 'MUTLULUK|ÜZÜNTÜ|ÖFKE|KORKU'], ['Karakter özellikleri', 'CESUR|CİMRİ|KİBİRLİ|UTANGAÇ'], ['Hem isim hem duygu/kavram', 'UMUT|NEŞE|SEVGİ|BARIŞ']],
+    [['Nehirler', 'KIZILIRMAK|FIRAT|DİCLE|YEŞİLIRMAK'], ['Türk devletleri', 'GÖKTÜRK|UYGUR|SELÇUKLU|OSMANLI'], ['Antlaşmalar', 'LOZAN|SEVR|MONDROS|KARLOFÇA'], ['Meydan muharebeleri', 'MALAZGİRT|ÇANAKKALE|SAKARYA|MOHAÇ']],
+    [['Fizik', 'KUVVET|ENERJİ|İVME|KÜTLE'], ['Kimya', 'ATOM|MOLEKÜL|İYON|ASİT'], ['Biyoloji', 'HÜCRE|GEN|DOKU|ENZİM'], ['Astronomi', 'GALAKSİ|NEBULA|KUYRUKLUYILDIZ|METEOR']],
+    [['Sosyal medya', 'BEĞENİ|TAKİPÇİ|PAYLAŞIM|ETİKET'], ['Online alışveriş', 'SEPET|KARGO|İADE|KUPON'], ['Siber güvenlik', 'ŞİFRE|VİRÜS|OLTALAMA|YEDEKLEME'], ['İnternet kısaltmaları', 'URL|WIFI|HTML|SMS']],
+    [['Kış meyveleri', 'PORTAKAL|MANDALİNA|AYVA|NAR'], ['Tropik meyveler', 'MUZ|ANANAS|MANGO|AVOKADO'], ['Yaz meyveleri', 'KARPUZ|ŞEFTALİ|KAYISI|ÇİLEK'], ['Bir renk tonuna adını verir', 'KAVUN|FISTIK|VİŞNE|LİMON']],
+    [['Araba parçaları', 'DİREKSİYON|FREN|DEBRİYAJ|VİTES'], ['Motorda', 'PİSTON|SİLİNDİR|BUJİ|KRANK'], ['Trafikte', 'SİNYAL|ŞERİT|KAVŞAK|REFÜJ'], ['Yakıtlar', 'BENZİN|MOTORİN|LPG|KEROSEN']],
+    [['Telli çalgılar', 'GİTAR|KEMAN|BAĞLAMA|ARP'], ['Vurmalı çalgılar', 'DAVUL|DARBUKA|BENDİR|ZİL'], ['Üflemeli çalgılar', 'FLÜT|KLARNET|ZURNA|TROMPET'], ['Tuşlu çalgılar', 'PİYANO|ORG|AKORDEON|KLAVSEN']],
+    [['Konut tipleri', 'VİLLA|DAİRE|MÜSTAKİL|REZİDANS'], ['Binada', 'ÇATI|BODRUM|ASANSÖR|MERDİVEN'], ['Alan ölçüleri', 'METREKARE|DÖNÜM|HEKTAR|AR'], ['Geometride', 'ÜÇGEN|ELİPS|AÇI|PRİZMA']],
+    [['Ege illeri', 'AYDIN|MUĞLA|MANİSA|DENİZLİ'], ['İç Anadolu illeri', 'KONYA|KAYSERİ|SİVAS|ESKİŞEHİR'], ['Doğu Anadolu illeri', 'ERZURUM|KARS|VAN|MALATYA'], ['Köftesiyle ünlü', 'İNEGÖL|AKÇAABAT|TEKİRDAĞ|İZMİR']],
+    [['Günün bölümleri', 'SABAH|ÖĞLE|AKŞAM|GECE'], ['Zaman birimleri', 'SANİYE|DAKİKA|SAAT|GÜN'], ['Takvimde', 'HAFTA|AY|YIL|ASIR'], ['Gün ağarırken', 'ŞAFAK|SEHER|TAN|FECİR']],
+    [['Bahçe aletleri', 'TIRPAN|KAZMA|TIRMIK|ORAK'], ['Geminin parçaları', 'DÜMEN|PERVANE|DİREK|ÇAPA'], ['Olimpik sporlar', 'OKÇULUK|ESKRİM|HALTER|KÜREK'], ['Kayıkta', 'KÜREKÇİ|İSKARMOZ|OTURAK|PALAMAR']],
+    [['İçecekler', 'ÇAY|KAHVE|KOLA|LİMONATA'], ['Kap kacak', 'FİNCAN|KADEH|KUPA|TERMOS'], ['Kahve türleri', 'ESPRESSO|LATTE|FİLTRE|TÜRK'], ['Çay nasıl olsun?', 'DEMLİ|AÇIK|TAVŞANKANI|KAÇAK']],
+  ];
+  const START = Date.UTC(2026, 11, 21); // #1 = 21 Aralık 2026
+  const DAY = 864e5;
+  const todayNo = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - START) / DAY) + 1; };
+  const puzzleFor = n => P[((n - 1) % P.length + P.length) % P.length];
+  const dateOf = n => new Date(START + (n - 1) * DAY);
+
+  const $ = id => document.getElementById(id);
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  function rng(seed) { let t = seed >>> 0; return () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+  function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const EMO = ['🟧', '🟩', '🟦', '🟪'];
+
+  let n, groups, st, sel = [];
+  function load(num) {
+    n = num;
+    groups = puzzleFor(n).map(([cat, w], lvl) => ({ cat, words: w.split('|'), lvl }));
+    const all = ls.get('baglantiOyun', {});
+    st = all[n] || { order: shuffle(groups.flatMap(g => g.words), rng(n * 7919 + 13)), solved: [], guesses: [], mistakes: 0, done: false, won: false };
+    sel = [];
+    const d = dateOf(n);
+    $('pTitle').textContent = `Bağlantılar #${n} · ${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}${n === todayNo() ? ' · bugün' : ''}`;
+    $('say').textContent = '';
+    render();
+    if (st.done) showEnd(false);
+  }
+  function save() { const all = ls.get('baglantiOyun', {}); all[n] = st; ls.set('baglantiOyun', all); }
+  const groupOf = w => groups.find(g => g.words.includes(w));
+
+  function render() {
+    $('solvedBox').innerHTML = st.solved.map(l => { const g = groups[l]; return `<div class="solved c${l + 1}"><b>${g.cat}</b><span>${g.words.join(', ')}</span></div>`; }).join('');
+    const left = st.order.filter(w => !st.solved.includes(groupOf(w).lvl));
+    $('grid').innerHTML = '';
+    for (const w of left) {
+      const b = document.createElement('button');
+      b.className = 'cell' + (sel.includes(w) ? ' sel' : '') + (w.length > 9 ? ' long' : '');
+      b.textContent = w; b.dataset.w = w;
+      b.disabled = st.done;
+      b.onclick = () => toggle(w, b);
+      $('grid').appendChild(b);
+    }
+    $('lives').querySelectorAll('i').forEach((i, k) => i.classList.toggle('gone', k >= 4 - st.mistakes));
+    $('submit').disabled = sel.length !== 4 || st.done;
+    $('controls').hidden = st.done; $('lives').hidden = st.done;
+    $('endbox').hidden = !st.done;
+  }
+  function toggle(w, b) {
+    if (st.done) return;
+    if (sel.includes(w)) sel = sel.filter(x => x !== w);
+    else if (sel.length < 4) sel.push(w);
+    else return;
+    b.classList.toggle('sel', sel.includes(w));
+    $('submit').disabled = sel.length !== 4;
+  }
+  function say(t) { $('say').textContent = t; clearTimeout(say.t); say.t = setTimeout(() => $('say').textContent = '', 2200); }
+
+  function submit() {
+    if (sel.length !== 4 || st.done) return;
+    const key = sel.slice().sort().join('|');
+    if (st.guesses.some(g => g.slice().sort().join('|') === key)) { say('Bunu zaten denedin.'); return; }
+    st.guesses.push(sel.slice());
+    const lv = sel.map(w => groupOf(w).lvl), counts = {};
+    lv.forEach(l => counts[l] = (counts[l] || 0) + 1);
+    const best = Math.max(...Object.values(counts));
+    if (best === 4) {
+      st.solved.push(lv[0]); sel = [];
+      if (st.solved.length === 4) finish(true); else { save(); render(); say(['Güzel!', 'Harika!', 'Süper!'][st.solved.length - 1]); }
+    } else {
+      st.mistakes++;
+      document.querySelectorAll('.cell.sel').forEach(c => { c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 400); });
+      say(best === 3 ? 'Bir tane eksik!' : 'Olmadı.');
+      if (st.mistakes >= 4) { setTimeout(() => finish(false), 500); }
+      else { save(); setTimeout(render, 420); }
+    }
+  }
+  function finish(won) {
+    st.done = true; st.won = won;
+    for (let l = 0; l < 4; l++) if (!st.solved.includes(l)) st.solved.push(l);
+    sel = []; save();
+    record(won);
+    render(); showEnd(true);
+  }
+  function record(won) {
+    const s = ls.get('baglantiIstat', { played: 0, wins: 0, streak: 0, max: 0, lastWin: 0, days: {} });
+    if (s.days[n]) return;
+    s.days[n] = won ? 1 : -1; s.played++;
+    if (won) { s.wins++; if (n === todayNo()) { s.streak = s.lastWin === n - 1 ? s.streak + 1 : 1; s.lastWin = n; s.max = Math.max(s.max, s.streak); } }
+    else if (n === todayNo()) s.streak = 0;
+    ls.set('baglantiIstat', s);
+  }
+  function stats() { const s = ls.get('baglantiIstat', { played: 0, wins: 0, streak: 0, max: 0, lastWin: 0, days: {} }); if (s.lastWin < todayNo() - 1) s.streak = 0; return s; }
+  function shareText() {
+    const rows = st.guesses.map(g => g.map(w => EMO[groupOf(w).lvl]).join(''));
+    return `Bağlantılar #${n}\n${rows.join('\n')}\n${st.won ? `${st.mistakes} hata ile çözdüm` : 'Bu sefer olmadı'}\nhttps://ahmetarici.tr/baglantilar.html`;
+  }
+  let timer;
+  function showEnd() {
+    $('endTitle').textContent = st.won ? (st.mistakes === 0 ? 'Kusursuz! 🎯' : st.mistakes === 1 ? 'Çok iyi! 🎉' : 'Çözdün! 👏') : 'Bu sefer olmadı 😔';
+    $('endGrid').textContent = st.guesses.map(g => g.map(w => EMO[groupOf(w).lvl]).join('')).join('\n');
+    const s = stats();
+    $('stats4').innerHTML = [[s.played, 'Oyun'], ['%' + (s.played ? Math.round(s.wins / s.played * 100) : 0), 'Kazanma'], [s.streak, 'Seri'], [s.max, 'En iyi seri']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    clearInterval(timer);
+    const tick = () => {
+      const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), sec = Math.floor((next - now) / 1000);
+      $('next').textContent = 'Sonraki bulmaca: ' + [sec / 3600, sec / 60 % 60, sec % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
+    };
+    tick(); timer = setInterval(tick, 1000);
+  }
+
+  $('shuffle').onclick = () => { st.order = shuffle(st.order); save(); render(); };
+  $('clear').onclick = () => { sel = []; render(); };
+  $('submit').onclick = submit;
+  $('shareBtn').onclick = async () => {
+    const t = shareText();
+    try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: t }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    Site.copy(t, 'Sonuç panoya kopyalandı');
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('submit').disabled && !e.target.closest('select')) submit(); });
+
+  // Arşiv
+  function fillArchive() {
+    const t = todayNo(), done = ls.get('baglantiOyun', {}), first = Math.max(1, t - 120);
+    const opts = [];
+    for (let k = Math.max(1, t); k >= first; k--) {
+      const s = done[k], mark = s && s.done ? (s.won ? ' ✓' : ' ✗') : s && s.guesses.length ? ' …' : '';
+      opts.push(`<option value="${k}">#${k} · ${dateOf(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' })}${mark}</option>`);
+    }
+    $('archive').innerHTML = opts.join('');
+    $('archive').value = String(n);
+  }
+  $('archive').onchange = () => { load(+$('archive').value); };
+
+  load(Math.max(1, todayNo()));
+  fillArchive();
+  $('submit').addEventListener('click', () => setTimeout(fillArchive, 600));
+  window.__bag = { P, groupOf: w => groupOf(w), load, get st() { return st; }, todayNo };
+})();
+</script>
+</body>
+</html>
