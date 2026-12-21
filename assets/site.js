@@ -21,18 +21,20 @@
   if (!isHome && !d.querySelector('.ahm-home')) {
     var st = d.createElement('style');
     st.textContent =
-      ".ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;" +
-      "letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:#000;border:2px solid #fff;border-radius:0;" +
-      "padding:7px 11px;text-decoration:none}" +
-      ".ahm-home:hover,.ahm-home:focus-visible{background:#fff;color:#000;border-color:#fff}" +
+      ".ahm-home{position:fixed;top:14px;left:14px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;" +
+      "font:700 13.5px/1 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;background:#fff;" +
+      "border:1px solid #e3e8f0;border-radius:12px;padding:0 14px;height:40px;text-decoration:none;" +
+      "box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -14px rgba(15,23,42,.18);transition:color .15s,border-color .15s}" +
+      ".ahm-home:hover,.ahm-home:focus-visible{color:#2563eb;border-color:#c7d7fe}" +
+      "@media (max-width:600px){.ahm-home{width:40px;padding:0;justify-content:center}.ahm-home .tx{display:none}.ahm-home .ar{font-size:17px}}" +
       "@media print{.ahm-home{display:none}}" +
-      ":where([data-theme=light]) .ahm-home{background:#fff;color:#000;border-color:#000}" +
-      ":where([data-theme=light]) .ahm-home:hover{background:#000;color:#fff}";
+      ":where([data-theme=dark]) .ahm-home{background:#111a2c;color:#e8ecf4;border-color:#22304d}" +
+      ":where([data-theme=dark]) .ahm-home:hover{color:#6ea8ff;border-color:rgba(110,168,255,.38)}";
     d.head.appendChild(st);
     var a = d.createElement('a');
     a.href = ROOT; a.className = 'ahm-home';
     a.setAttribute('aria-label', 'Ana sayfaya dön');
-    a.innerHTML = '&larr; ana sayfa';
+    a.innerHTML = '<span class="ar" aria-hidden="true">&larr;</span><span class="tx">Ana sayfa</span>';
     d.body.appendChild(a);
   }
 
@@ -44,13 +46,13 @@
     // kendi CSS'i olan eski oyun sayfalarında da düğme düzgün görünür.
     var ts = d.createElement('style');
     ts.textContent =
-      ":where(.theme-toggle){position:fixed;top:12px;right:12px;z-index:2147483000;width:34px;height:30px;border-radius:6px;" +
-      "border:1px solid #2a2a2a;background:rgba(14,14,14,.82);color:#f0ece4;cursor:pointer;font-size:14px;line-height:1;" +
-      "display:grid;place-items:center;padding:0;opacity:.8;transition:opacity .15s,border-color .15s;" +
-      "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}" +
-      ":where(.theme-toggle):hover{opacity:1;border-color:#c8f35a}" +
-      ":where([data-theme=light]) :where(.theme-toggle){background:rgba(255,253,248,.9);color:#1b1b1b;border-color:#d8d3c6}" +
-      ":where([data-theme=light]) :where(.theme-toggle):hover{border-color:#4d7c0f}" +
+      ":where(.theme-toggle){position:fixed;top:14px;right:14px;z-index:2147483000;width:40px;height:40px;border-radius:12px;" +
+      "border:1px solid #e3e8f0;background:#fff;color:#0f172a;cursor:pointer;font-size:15px;line-height:1;" +
+      "display:grid;place-items:center;padding:0;box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -14px rgba(15,23,42,.18);" +
+      "transition:color .15s,border-color .15s}" +
+      ":where(.theme-toggle):hover{color:#2563eb;border-color:#c7d7fe}" +
+      ":where([data-theme=dark]) :where(.theme-toggle){background:#111a2c;color:#e8ecf4;border-color:#22304d}" +
+      ":where([data-theme=dark]) :where(.theme-toggle):hover{color:#6ea8ff}" +
       "@media print{.theme-toggle{display:none}}";
     d.head.insertBefore(ts, d.head.firstChild);
     var btn = d.createElement('button');
@@ -61,7 +63,7 @@
       btn.title = dark ? 'Açık temaya geç' : 'Koyu temaya geç';
       btn.setAttribute('aria-label', btn.title);
       var m = d.querySelector('meta[name="theme-color"]');
-      if (m) m.content = dark ? '#0e0e0e' : '#f4f2ec';
+      if (m) m.content = dark ? '#0b1020' : '#f6f7fb';
     };
     btn.addEventListener('click', function () {
       root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
@@ -72,6 +74,17 @@
     sync();
     // Sayfa isterse düğmeyi kendi yerine koyar: <span data-theme-slot></span>
     (d.querySelector('[data-theme-slot]') || d.body).appendChild(btn);
+  }
+
+  // ---- Son kullanılanlar ----
+  // Ana sayfadaki "Son kullandıkların" bölümü için açılan sayfaları hatırlar (sadece bu tarayıcıda).
+  if (!isHome && here.indexOf(ROOT) === 0 && /\.html$/.test(here) && !/404\.html$/.test(here)) {
+    try {
+      var page = here.slice(ROOT.length), RK = 'sonKullanilan';
+      var list = JSON.parse(localStorage.getItem(RK) || '[]').filter(function (x) { return x && x.p !== page; });
+      list.unshift({ p: page, t: Date.now() });
+      localStorage.setItem(RK, JSON.stringify(list.slice(0, 8)));
+    } catch (e) {}
   }
 
   // ---- Kopyalama ve bildirim ----

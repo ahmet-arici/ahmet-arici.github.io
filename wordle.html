@@ -19,33 +19,35 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@300;400;700;800&display=swap');
 
 :root {
-  --bg: #faf8f3;
+  --bg: #f6f7fb;
   --surface: #ffffff;
-  --border: #d4cfc4;
-  --text: #2c2a25;
-  --subtext: #9a9488;
-  --correct: #5a9e6f;
-  --present: #c9a84c;
-  --absent: #8a8580;
-  --correct-light: #e8f5ee;
-  --present-light: #fdf3dc;
-  --absent-light: #efefed;
-  --key-bg: #e8e4da;
-  --key-text: #2c2a25;
-  --accent: #c0392b;
+  --border: #d5dce8;
+  --text: #0f172a;
+  --subtext: #64748b;
+  --correct: #16a34a;
+  --present: #eab308;
+  --absent: #94a3b8;
+  --correct-light: #dcfce7;
+  --present-light: #fef9c3;
+  --absent-light: #f1f4f9;
+  --key-bg: #e6ebf3;
+  --key-text: #0f172a;
+  --accent: #2563eb;
 }
 
 * { margin:0; padding:0; box-sizing:border-box; }
 
 body {
   background: var(--bg);
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -67,7 +69,7 @@ header {
 }
 
 .logo {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: clamp(24px, 7vw, 34px);
   letter-spacing: clamp(3px, 1.2vw, 6px);
   color: var(--text);
@@ -89,7 +91,7 @@ header {
   text-transform: uppercase;
 }
 .streak-val {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 22px;
   color: var(--correct);
   line-height: 1;
@@ -140,7 +142,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: clamp(18px, 5.5vw, 28px);
   letter-spacing: 1px;
   color: var(--text);
@@ -151,7 +153,7 @@ header {
 }
 
 .tile.filled {
-  border-color: #b0aa9e;
+  border-color: #94a3b8;
   animation: pop 0.1s ease-out;
 }
 
@@ -231,7 +233,7 @@ header {
   border-radius: 6px;
   background: var(--key-bg);
   color: var(--key-text);
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: clamp(11px, 3vw, 13px);
   font-weight: 800;
   cursor: pointer;
@@ -274,7 +276,7 @@ header {
 
 .result-emoji { font-size: 40px; }
 .result-title {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 28px;
   letter-spacing: 3px;
   color: var(--text);
@@ -289,7 +291,7 @@ header {
   background: var(--text);
   color: var(--bg);
   border: none;
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -308,21 +310,21 @@ header {
 
 /* Günlük mod */
 .mode-bar { display: inline-flex; gap: 4px; padding: 4px; border: 2px solid var(--border); border-radius: 10px; background: var(--surface); margin: -8px 0 6px; }
-.mode-bar button { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; border: 0; background: none; color: var(--subtext); padding: 7px 16px; border-radius: 7px; cursor: pointer; }
+.mode-bar button { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; border: 0; background: none; color: var(--subtext); padding: 7px 16px; border-radius: 7px; cursor: pointer; }
 .mode-bar button.active { background: var(--text); color: var(--bg); }
 .day-lbl { font-size: 12px; color: var(--subtext); letter-spacing: .5px; min-height: 16px; }
 .daily-stats { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .daily-stats[hidden] { display: none; }
 .st-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .st-nums div { display: flex; flex-direction: column; align-items: center; }
-.st-nums b { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; font-weight: 400; }
+.st-nums b { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 28px; line-height: 1; font-weight: 400; }
 .st-nums span { font-size: 10px; color: var(--subtext); text-transform: uppercase; letter-spacing: .5px; }
 .st-dist { display: flex; flex-direction: column; gap: 3px; }
 .st-dist .dr { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
 .st-dist .dr span { width: 10px; color: var(--subtext); }
 .st-dist i { font-style: normal; background: var(--absent); color: #fff; padding: 2px 6px; border-radius: 3px; text-align: right; min-width: 22px; }
 .st-dist i.me { background: var(--correct); }
-.share-btn { background: var(--correct); color: #fff; border: 0; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 2px; padding: 12px; border-radius: 8px; cursor: pointer; }
+.share-btn { background: var(--correct); color: #fff; border: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 2px; padding: 12px; border-radius: 8px; cursor: pointer; }
 .share-btn:hover { filter: brightness(1.08); }
 .st-next { font-size: 12px; color: var(--subtext); font-variant-numeric: tabular-nums; cursor: default; }
 
@@ -342,8 +344,8 @@ header {
 </style>
 <style>
 /* ---- Koyu tema ---- */
-[data-theme="dark"] { --bg: #121213; --surface: #1a1a1b; --border: #3a3a3c; --text: #e8e6e1; --subtext: #8d8a83; --correct: #538d4e; --present: #b59f3b; --absent: #3a3a3c; --correct-light: #1e2f20; --present-light: #2f2a16; --absent-light: #222224; --key-bg: #818384; --key-text: #ffffff; --accent: #e0604d; }
-[data-theme="dark"] .tile.filled { border-color: #6a6a6c; }
+[data-theme="dark"] { --bg: #0b1020; --surface: #111a2c; --border: #22304d; --text: #e8ecf4; --subtext: #94a3b8; --correct: #16a34a; --present: #ca8a04; --absent: #334155; --correct-light: #14301f; --present-light: #2f2a10; --absent-light: #16213a; --key-bg: #475569; --key-text: #ffffff; --accent: #6ea8ff; }
+[data-theme="dark"] .tile.filled { border-color: #64748b; }
 [data-theme="dark"] .key { box-shadow: 0 2px 0 rgba(0,0,0,.4); }
 /* sağ üstteki tema düğmesi seri sayacıyla çakışmasın */
 @media (max-width: 600px) { header { padding-right: 56px; } }
@@ -753,6 +755,13 @@ newGame();
 <style>
 /* bu sayfaya özel: mobilde butonla çakışmayı önler */
 @media (max-width:600px){header{padding-left:124px}}
+
+/* ---- Görev Odaklı tasarım uyumu ---- */
+button, select, input { font-family: inherit; }
+.logo { font-weight: 800; letter-spacing: -.02em; }
+.tile, .key, .st-nums b { font-weight: 800; }
+.tile { border-radius: 10px; }
+.key { border-radius: 9px; }
 </style>
 <script src="assets/site.js" defer></script>
 </body>

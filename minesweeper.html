@@ -19,10 +19,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;800&family=Share+Tech+Mono&display=swap');
 
 :root {
   --space: #03040f;
@@ -48,7 +50,7 @@
 
 body {
   background: var(--space);
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -121,7 +123,7 @@ body::after {
   text-align: center;
 }
 .title {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 32px;
   font-weight: 800;
   letter-spacing: 6px;
@@ -133,7 +135,7 @@ body::after {
   filter: drop-shadow(0 0 20px rgba(79,111,255,0.4));
 }
 .subtitle {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   color: rgba(160,170,255,0.5);
   letter-spacing: 4px;
@@ -167,13 +169,13 @@ body::after {
 }
 .hud-label {
   font-size: 8px;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   color: rgba(160,170,255,0.5);
   letter-spacing: 2px;
   margin-bottom: 4px;
 }
 .hud-value {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 20px;
   color: var(--accent);
   text-shadow: 0 0 12px var(--accent);
@@ -205,7 +207,7 @@ body::after {
   background: transparent;
   border: 1px solid var(--border);
   color: rgba(160,170,255,0.6);
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 9px;
   letter-spacing: 2px;
   padding: 6px 14px;
@@ -243,7 +245,7 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
@@ -357,7 +359,7 @@ body::after {
   50% { transform: translateY(-8px); }
 }
 .overlay-title {
-  font-family: 'Exo 2', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 26px;
   font-weight: 800;
   letter-spacing: 4px;
@@ -378,7 +380,7 @@ body::after {
   filter: drop-shadow(0 0 10px rgba(255,79,139,0.4));
 }
 .overlay-sub {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   color: rgba(160,170,255,0.6);
   letter-spacing: 2px;
@@ -387,7 +389,7 @@ body::after {
   background: transparent;
   border: 1px solid var(--accent);
   color: var(--accent);
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   letter-spacing: 3px;
   padding: 12px 28px;
@@ -419,6 +421,18 @@ body::after {
 [data-theme="light"] .reset-btn:hover { box-shadow: 0 4px 14px rgba(59,85,230,.2); }
 [data-theme="light"] .grid-wrap { --accent: #4f6fff; --accent2: #ff4f8b; --border: rgba(100,120,255,.15); border-color: #1b1f3b; box-shadow: 0 8px 30px rgba(27,31,59,.25); }
 [data-theme="light"] .overlay { color: #fff; }
+
+/* ---- Görev Odaklı tasarım uyumu ---- */
+:root { --space: #0b1020; --deep: #0b1020; --panel: #111a2c; --border: #22304d; --accent: #3b82f6; --star: #94a3b8; }
+[data-theme="light"] { --space: #f6f7fb; --deep: #f6f7fb; --panel: #ffffff; --border: #e3e8f0; --accent: #2563eb; }
+body::before, body::after, .stars { display: none !important; }
+body { color: #e8ecf4; }
+[data-theme="light"] body { color: #0f172a; }
+.title { filter: none !important; text-shadow: none !important; font-weight: 800; letter-spacing: -.02em; }
+.hud-value { text-shadow: none !important; }
+.subtitle, .hud-label { color: #94a3b8; }
+[data-theme="light"] .subtitle, [data-theme="light"] .hud-label { color: #64748b; }
+button, select, input { font-family: inherit; }
 </style>
 </head>
 <body>

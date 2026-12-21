@@ -19,11 +19,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/site.js" defer></script>
 <style>
@@ -42,11 +42,6 @@
 .cell.sel { background: var(--text); color: var(--bg); box-shadow: none; transform: scale(.97); }
 .cell.long { font-size: clamp(8px, 2.3vw, 12px); }
 @media (max-width: 420px) { .cell { font-size: 10.5px; letter-spacing: 0; } .cell.long { font-size: 8.5px; } }
-.cell { border: 2px solid var(--border) !important; box-shadow: none !important; }
-.cell.sel { background: var(--text); color: var(--bg); }
-.solved { border: var(--bw) solid var(--border); color: #000; }
-.endbox { border: var(--bw) solid var(--border); }
-.lives i { border-radius: 0; }
 .shake { animation: shake .4s; }
 @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 @keyframes pop { from { transform: scale(.94); opacity: .4; } to { transform: scale(1); opacity: 1; } }
@@ -71,7 +66,7 @@
 <body>
 <div class="wrap game">
   <header class="page-head">
-    <div class="tag">// oyun</div>
+    <div class="tag">🎮 Oyun</div>
     <h1>Bağ<span>lantılar</span></h1>
     <p class="sub">16 kelimede gizli 4 grup var. Ortak noktası olan 4 kelimeyi seç ve kontrol et. 4 hata hakkın var.</p>
   </header>

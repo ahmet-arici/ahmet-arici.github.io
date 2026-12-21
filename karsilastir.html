@@ -19,11 +19,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#f6f7fb">
 <script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/site.js" defer></script>
 <style>
@@ -31,29 +31,30 @@
 @media (max-width: 760px) { .io { grid-template-columns: 1fr; } }
 .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .side-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.side-head h2 { font-family: var(--display); font-size: 15px; margin: 0; text-transform: uppercase; letter-spacing: 1px; flex: 1; min-width: 120px; }
+.side-head h2 { font-size: 16px; margin: 0; flex: 1; min-width: 120px; display: flex; align-items: center; gap: 8px; }
+.side-head h2 i { font-style: normal; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; background: var(--accent-dim); color: var(--accent); }
 .side-head label.btn input { display: none; }
 .side .fname { font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 16px; word-break: break-all; }
 .side textarea { width: 100%; min-height: 240px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.5; white-space: pre; overflow-wrap: normal; overflow: auto; }
-.side textarea.over { outline: 5px solid var(--text); outline-offset: -5px; }
+.side textarea.over { border-color: var(--accent); background: var(--accent-dim); box-shadow: var(--ring); }
 .opts { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; }
 .ck { display: inline-flex; gap: 7px; align-items: center; font-size: 14px; cursor: pointer; }
 .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
 .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.stat { font-family: var(--mono); font-size: 12px; padding: 5px 9px; border: 2px solid var(--border); text-transform: uppercase; }
-.stat.add { border-color: var(--green); color: var(--green); }
-.stat.del { border-color: var(--red); color: var(--red); }
+.stat { font-size: 13px; font-weight: 700; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; min-width: 0; background: var(--surface); }
+.stat.add { border-color: transparent; background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.stat.del { border-color: transparent; background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
 .stat.same { color: var(--muted); }
 .res-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .res-head .nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .res-head .pos { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 70px; text-align: center; }
-.diff-wrap { border: 3px solid var(--border); overflow: auto; max-height: 75vh; background: var(--bg); }
+.diff-wrap { border: 1px solid var(--border); border-radius: 14px; overflow: auto; max-height: 75vh; background: var(--card); }
 table.diff { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
 table.diff td { padding: 1px 8px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; border: 0; }
 table.diff td.ln { width: 52px; text-align: right; color: var(--muted); user-select: none; padding-right: 8px; border-right: 1px solid var(--border); font-size: 12px; }
 table.diff.uni td.ln { width: 46px; }
 table.diff td.sg { width: 18px; padding: 1px 2px; text-align: center; user-select: none; color: var(--muted); }
-table.diff.sbs td.tx.l { border-right: 3px solid var(--border); }
+table.diff.sbs td.tx.l { border-right: 1px solid var(--border); }
 table.diff tr.d td.tx.l, table.diff tr.c td.tx.l, table.diff tr.u-del td { background: color-mix(in srgb, var(--red) 14%, transparent); }
 table.diff tr.a td.tx.r, table.diff tr.c td.tx.r, table.diff tr.u-add td { background: color-mix(in srgb, var(--green) 14%, transparent); }
 table.diff tr.d td.tx.r, table.diff tr.a td.tx.l { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--text) 7%, transparent) 6px 7px); }
@@ -63,11 +64,11 @@ table.diff del, table.diff ins { text-decoration: none; }
 table.diff del { background: color-mix(in srgb, var(--red) 45%, transparent); }
 table.diff ins { background: color-mix(in srgb, var(--green) 45%, transparent); }
 table.diff tr.fold td { text-align: center; padding: 6px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
-table.diff tr.fold button { font-family: var(--mono); font-size: 12px; background: none; border: 0; color: var(--text); cursor: pointer; text-decoration: underline; text-transform: uppercase; letter-spacing: 1px; }
-table.diff tr.cur td { box-shadow: inset 0 2px 0 var(--text), inset 0 -2px 0 var(--text); }
+table.diff tr.fold button { font-family: var(--sans); font-size: 13px; font-weight: 700; background: none; border: 0; color: var(--accent); cursor: pointer; }
+table.diff tr.cur td { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
 .ws { color: var(--muted); }
 .empty-note { padding: 2rem 1rem; text-align: center; color: var(--muted); }
-.same-note { padding: 2rem 1rem; text-align: center; font-family: var(--display); font-size: 18px; text-transform: uppercase; color: var(--green); }
+.same-note { padding: 2rem 1rem; text-align: center; font-size: 18px; font-weight: 800; color: var(--green); }
 .priv { font-size: 13px; color: var(--muted); margin-top: 10px; }
 .busy { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 </style>
@@ -75,7 +76,7 @@ table.diff tr.cur td { box-shadow: inset 0 2px 0 var(--text), inset 0 -2px 0 var
 <body>
 <div class="wrap wide">
   <header class="page-head">
-    <div class="tag">// araç</div>
+    <div class="tag">📄 Belge &amp; Ofis</div>
     <h1>Belge <span>Karşılaştır</span></h1>
     <p class="sub">İki metni ya da iki belgeyi (Word, PDF, Excel, TXT) karşılaştır. Eklenen, silinen ve değişen satırlar, değişen kelimeler işaretli olarak görünür. Dosyaların hiçbir sunucuya yüklenmez.</p>
   </header>
@@ -84,7 +85,7 @@ table.diff tr.cur td { box-shadow: inset 0 2px 0 var(--text), inset 0 -2px 0 var
     <div class="io">
       <div class="side" data-side="a">
         <div class="side-head">
-          <h2>1 · Orijinal</h2>
+          <h2><i>1</i>Orijinal</h2>
           <label class="btn sm">Dosya aç<input type="file" accept=".txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.sql,.ini,.cfg,.conf,.log,.yml,.yaml,.ps1,.bat,.sh,.docx,.xlsx,.pdf,.odt,text/*"></label>
           <button class="btn sm" data-clear>Temizle</button>
         </div>
@@ -93,7 +94,7 @@ table.diff tr.cur td { box-shadow: inset 0 2px 0 var(--text), inset 0 -2px 0 var
       </div>
       <div class="side" data-side="b">
         <div class="side-head">
-          <h2>2 · Değiştirilmiş</h2>
+          <h2><i>2</i>Değiştirilmiş</h2>
           <label class="btn sm">Dosya aç<input type="file" accept=".txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.sql,.ini,.cfg,.conf,.log,.yml,.yaml,.ps1,.bat,.sh,.docx,.xlsx,.pdf,.odt,text/*"></label>
           <button class="btn sm" data-clear>Temizle</button>
         </div>

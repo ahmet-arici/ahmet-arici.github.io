@@ -87,8 +87,8 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 
 | Dosya | Görevi |
 |---|---|
-| `assets/style.css` | Renkler, açık/koyu tema, butonlar, paneller (yeni sayfalar için) |
-| `assets/site.js` | Ana sayfa butonu, tema düğmesi, kopyalama/toast, ziyaretçi sayacı, service worker kaydı |
+| `assets/style.css` | "Görev Odaklı" tasarım: renkler, açık/koyu tema, butonlar, paneller. Yazı tipi Plus Jakarta Sans, sayı/kod JetBrains Mono, vurgu mavisi `#2563eb` |
+| `assets/site.js` | Ana sayfa butonu, tema düğmesi, kopyalama/toast, son kullanılan sayfalar (ana sayfadaki liste için, sadece tarayıcıda), ziyaretçi sayacı, service worker kaydı |
 | `sw.js` | Çevrimdışı önbellek (PWA) |
 | `manifest.webmanifest` | Uygulama adı, ikonlar, kısayollar |
 | `assets/vendor/qrcode.js` | qrcode-generator v2.0.4 (MIT) |
