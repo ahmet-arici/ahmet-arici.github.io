@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maaş Hesaplama 2026 — Brüt Net, Kıdem ve İhbar Tazminatı</title>
+<meta name="description" content="2026 parametreleriyle brütten nete ve netten brüte maaş hesaplama (12 aylık tablo, işveren maliyeti), kıdem ve ihbar tazminatı hesaplama.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://ahmetarici.tr/maas-hesaplama.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ahmetarici.tr">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Maaş Hesaplama 2026 — Brüt Net, Kıdem ve İhbar Tazminatı">
+<meta property="og:description" content="2026 parametreleriyle brütten nete ve netten brüte maaş hesaplama (12 aylık tablo, işveren maliyeti), kıdem ve ihbar tazminatı hesaplama.">
+<meta property="og:url" content="https://ahmetarici.tr/maas-hesaplama.html">
+<meta property="og:image" content="https://ahmetarici.tr/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<style>
+.seg { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; flex-wrap: wrap; }
+.seg button { font-family: var(--mono); font-size: 12px; background: none; border: 0; color: var(--muted); padding: 8px 12px; border-radius: 7px; cursor: pointer; }
+.seg button.active { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--border); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; align-items: end; }
+.money { font-size: 20px !important; }
+.big-results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 1.2rem; }
+.big-results .res .v { font-size: 19px; }
+@media (max-width: 760px) { .big-results { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .big-results { grid-template-columns: 1fr; } }
+table.list td.num, table.list th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.list tr.tot td { font-weight: 600; border-top: 2px solid var(--border); }
+table.list td.neg { color: var(--red); }
+.opt-row { display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.opt-row label.ck { display: inline-flex; gap: 7px; align-items: center; font-size: 14px; color: var(--muted); cursor: pointer; }
+.elig { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.elig span { font-family: var(--mono); font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); }
+.elig .yes { color: var(--accent); border-color: var(--accent); }
+.elig .no { color: var(--muted); text-decoration: line-through; }
+.warn { border-left: 3px solid #e0a030; padding: 10px 14px; background: var(--surface); border-radius: 8px; font-size: 14px; margin-top: 12px; }
+.warn:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <header class="page-head">
+    <div class="tag">// araç</div>
+    <h1>Maaş <span>Hesaplama</span></h1>
+    <p class="sub">2026 parametreleriyle brüt ↔ net maaş (12 aylık döküm, işveren maliyeti) ile kıdem ve ihbar tazminatı. Tutarları <code>45.000</code> veya <code>45000,50</code> biçiminde yazabilirsin.</p>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-sec="maas">Brüt ↔ Net</button>
+    <button class="tab" data-sec="kidem">Kıdem &amp; İhbar</button>
+    <button class="tab" data-sec="param">2026 Parametreleri</button>
+  </div>
+
+  <!-- ===== BRÜT ↔ NET ===== -->
+  <section data-sec="maas">
+    <div class="panel">
+      <div class="form-grid">
+        <div class="field">
+          <label>Hesap yönü</label>
+          <div class="seg" id="mDir"><button class="active" data-v="b2n">Brütten nete</button><button data-v="n2b">Netten brüte</button></div>
+        </div>
+        <div class="field">
+          <label for="mAmt" id="mAmtLbl">Aylık brüt maaş (₺)</label>
+          <input type="text" id="mAmt" class="money" inputmode="decimal" value="50.000" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="mDisc">İşveren SGK indirimi</label>
+          <select id="mDisc">
+            <option value="2">2 puan (imalat dışı) → %21,75</option>
+            <option value="5">5 puan (imalat) → %18,75</option>
+            <option value="0">İndirim yok → %23,75</option>
+          </select>
+        </div>
+      </div>
+      <div class="opt-row">
+        <button class="btn sm" id="mMin">Asgari ücret (33.030)</button>
+        <label class="ck"><input type="checkbox" id="mExempt" checked> Asgari ücret istisnası uygula</label>
+      </div>
+      <div class="big-results" id="mOut"></div>
+      <div class="warn" id="mWarn"></div>
+    </div>
+
+    <div class="panel">
+      <div class="head-row"><h3>12 aylık döküm</h3><button class="btn sm" id="mCsv">CSV indir</button></div>
+      <div class="tbl-wrap"><table class="list" id="mTbl"></table></div>
+      <p class="hint">Gelir vergisi kümülatif matraha göre hesaplanır; matrah yükseldikçe yılın ilerleyen aylarında net maaş düşebilir. Asgari ücret istisnası her ay, asgari ücretin o ayki vergisi kadar (ve damga vergisinde 250,70 ₺) uygulanır.</p>
+    </div>
+  </section>
+
+  <!-- ===== KIDEM & İHBAR ===== -->
+  <section data-sec="kidem" hidden>
+    <div class="panel">
+      <div class="form-grid">
+        <div class="field"><label for="kStart">İşe giriş tarihi</label><input id="kStart" type="date" value="2020-03-01"></div>
+        <div class="field"><label for="kEnd">İşten çıkış tarihi</label><input id="kEnd" type="date"></div>
+        <div class="field"><label for="kGross">Son aylık brüt maaş (₺)</label><input type="text" id="kGross" class="money" inputmode="decimal" value="50.000" autocomplete="off"></div>
+        <div class="field"><label for="kExtra">Düzenli ek ödemeler / ay (₺)</label><input type="text" id="kExtra" inputmode="decimal" value="0" autocomplete="off" placeholder="yol, yemek, ikramiye/12…"></div>
+        <div class="field" style="grid-column: span 2">
+          <label for="kReason">Çıkış nedeni</label>
+          <select id="kReason">
+            <option value="isveren">İşveren feshetti (haklı neden olmadan)</option>
+            <option value="isveren-saglik">İşveren feshetti — sağlık / zorlayıcı neden (md. 25/I, III)</option>
+            <option value="isveren-hakli">İşveren haklı nedenle feshetti — ahlak ve iyi niyet (md. 25/II)</option>
+            <option value="isci-hakli">İşçi haklı nedenle feshetti (md. 24)</option>
+            <option value="istifa">İstifa (haklı neden yok)</option>
+            <option value="emeklilik">Emeklilik / yaş dışındaki şartları tamamlama yazısı</option>
+            <option value="askerlik">Askerlik</option>
+            <option value="evlilik">Kadın işçinin evlilik nedeniyle ayrılması (1 yıl içinde)</option>
+            <option value="olum">İşçinin ölümü (mirasçılara)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="kCum">Yıl içi kümülatif GV matrahı (₺)</label>
+          <input type="text" id="kCum" inputmode="decimal" autocomplete="off" placeholder="boş: maaştan tahmin">
+        </div>
+      </div>
+      <div class="elig" id="kElig"></div>
+      <div class="big-results" id="kOut"></div>
+      <div class="warn" id="kWarn"></div>
+    </div>
+    <div class="panel">
+      <h3>Hesap ayrıntısı</h3>
+      <div class="tbl-wrap"><table class="list" id="kTbl"></table></div>
+      <div class="tips">
+        <p><b>Kıdem:</b> En az 1 yıl çalışma gerekir. Her tam yıl için 30 günlük giydirilmiş brüt ücret ödenir; artan ay ve günler oranlanır. Aylık tutar, çıkış tarihindeki kıdem tavanını geçemez. Yalnızca damga vergisi kesilir.</p>
+        <p><b>İhbar:</b> Bildirim süresi kıdeme göre 2 / 4 / 6 / 8 haftadır. Tavan yoktur. Gelir vergisi (kümülatif matraha göre) ve damga vergisi kesilir, SGK kesilmez.</p>
+      </div>
+    </div>
+    <p class="note">Bu hesap bilgilendirme amaçlıdır, hukuki danışmanlık değildir. Kesin tutar için işvereninizin bordrosuna, bir mali müşavire veya avukata danışın.</p>
+  </section>
+
+  <!-- ===== PARAMETRELER ===== -->
+  <section data-sec="param" hidden>
+    <div class="panel">
+      <h3>2026 bordro parametreleri</h3>
+      <div class="tbl-wrap"><table class="list">
+        <tbody>
+          <tr><td>Asgari ücret (brüt / net)</td><td class="num">33.030,00 ₺ / 28.075,50 ₺</td></tr>
+          <tr><td>SGK prime esas kazanç alt / üst sınırı</td><td class="num">33.030,00 ₺ / 297.270,00 ₺</td></tr>
+          <tr><td>İşçi SGK primi + işsizlik</td><td class="num">%14 + %1</td></tr>
+          <tr><td>İşveren SGK primi + işsizlik</td><td class="num">%21,75 + %2 (indirimle %21,75 veya %18,75)</td></tr>
+          <tr><td>Damga vergisi</td><td class="num">binde 7,59</td></tr>
+          <tr><td>Asgari ücret damga vergisi istisnası</td><td class="num">250,70 ₺ / ay</td></tr>
+        </tbody>
+      </table></div>
+      <h3 style="margin-top:1.2rem">Gelir vergisi tarifesi (ücret gelirleri)</h3>
+      <div class="tbl-wrap"><table class="list">
+        <thead><tr><th>Matrah</th><th class="num">Oran</th></tr></thead>
+        <tbody>
+          <tr><td>190.000 ₺'ye kadar</td><td class="num">%15</td></tr>
+          <tr><td>190.000 – 400.000 ₺</td><td class="num">%20</td></tr>
+          <tr><td>400.000 – 1.500.000 ₺</td><td class="num">%27</td></tr>
+          <tr><td>1.500.000 – 5.300.000 ₺</td><td class="num">%35</td></tr>
+          <tr><td>5.300.000 ₺ üzeri</td><td class="num">%40</td></tr>
+        </tbody>
+      </table></div>
+      <h3 style="margin-top:1.2rem">Kıdem tazminatı tavanı</h3>
+      <div class="tbl-wrap"><table class="list" id="pCeil"></table></div>
+      <p class="hint">İşverenin asgari ücret desteği (aylık 1.270 ₺) ve diğer teşvikler işveren maliyeti hesabına katılmamıştır.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  function parseNum(str){ let s=String(str).trim().replace(/\s|₺|TL|%/gi,''); if(!s) return NaN; const neg=/^-/.test(s); s=s.replace(/^[-+]/,''); const lastDot=s.lastIndexOf('.'), lastComma=s.lastIndexOf(','); if(lastDot>=0&&lastComma>=0){const dec=lastDot>lastComma?'.':',', thou=dec==='.'?',':'.'; s=s.split(thou).join('').replace(dec,'.');} else if(lastComma>=0){ s=s.split(',').length>2?s.split(',').join(''):s.replace(',','.'); } else if(lastDot>=0){ if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.split('.').join(''); } if(!/^\d*\.?\d+$|^\d+\.$/.test(s)) return NaN; const v=parseFloat(s); return neg?-v:v; }
+  const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+  const fmt = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tl = v => fmt(v) + ' ₺';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const res = (k, v, copy, hi) => `<div class="res"${copy != null ? ` data-copy="${esc(copy)}" title="Kopyala"` : ''}><div class="k">${k}</div><div class="v"${hi ? ' style="color:var(--accent)"' : ''}>${v}</div></div>`;
+  const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+  // ---- 2026 parametreleri ----
+  const P = {
+    minGross: 33030, sgkCeil: 297270, sgkW: 0.14, unempW: 0.01, sgkE: 0.2175, unempE: 0.02,
+    stamp: 0.00759, brackets: [[190000, .15], [400000, .20], [1500000, .27], [5300000, .35], [Infinity, .40]],
+  };
+  P.minBase = r2(P.minGross * (1 - P.sgkW - P.unempW));          // 28.075,50
+  P.minStamp = r2(P.minGross * P.stamp);                          // 250,70
+  const CEILS = [ // kıdem tavanı: başlangıç tarihi, tutar
+    ['2024-01-01', 35058.58], ['2024-07-01', 41828.42], ['2025-01-01', 46655.43],
+    ['2025-07-01', 53919.68], ['2026-01-01', 64948.77], ['2026-07-01', 73729.87],
+  ];
+
+  function tax(m) { let t = 0, prev = 0; for (const [lim, r] of P.brackets) { if (m <= prev) break; t += (Math.min(m, lim) - prev) * r; prev = lim; } return t; }
+  const exemptTax = i => tax(P.minBase * (i + 1)) - tax(P.minBase * i); // i: 0 = Ocak
+
+  // Tek ay bordrosu
+  function month(gross, cum, i, opt) {
+    const base = Math.min(gross, P.sgkCeil);
+    const sgk = r2(base * P.sgkW), unemp = r2(base * P.unempW);
+    const matrah = r2(gross - sgk - unemp);
+    const gvRaw = r2(tax(cum + matrah) - tax(cum));
+    const gvEx = opt.exempt ? Math.min(gvRaw, r2(exemptTax(i))) : 0;
+    const gv = r2(gvRaw - gvEx);
+    const dRaw = r2(gross * P.stamp);
+    const dEx = opt.exempt ? Math.min(dRaw, P.minStamp) : 0;
+    const damga = r2(dRaw - dEx);
+    const net = r2(gross - sgk - unemp - gv - damga);
+    const eRate = P.sgkE + P.unempE - opt.disc / 100;
+    const employer = r2(gross + base * eRate);
+    return { gross, sgk, unemp, matrah, cum: cum + matrah, gvRaw, gvEx, gv, damga, net, employer };
+  }
+  function grossFor(net, cum, i, opt) { // netten brüte: ikili arama
+    let lo = net, hi = net * 2.2 + 1000;
+    while (month(hi, cum, i, opt).net < net) hi *= 1.5;
+    for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (month(mid, cum, i, opt).net < net) lo = mid; else hi = mid; }
+    let g = Math.ceil(hi * 100 - 1e-6) / 100;
+    while (month(g, cum, i, opt).net < net - 1e-9) g = r2(g + .01);
+    while (month(r2(g - .01), cum, i, opt).net >= net - 1e-9) g = r2(g - .01);
+    return g;
+  }
+  function year(amount, dir, opt) {
+    const rows = []; let cum = 0;
+    for (let i = 0; i < 12; i++) {
+      const g = dir === 'b2n' ? amount : grossFor(amount, cum, i, opt);
+      const m = month(g, cum, i, opt); rows.push(m); cum = m.cum;
+    }
+    return rows;
+  }
+
+  // ---- Brüt ↔ Net arayüzü ----
+  let dir = 'b2n', lastRows = [];
+  $('mDir').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = parseNum($('mAmt').value);
+    if (!isNaN(v) && lastRows.length && b.dataset.v !== dir) $('mAmt').value = fmt(b.dataset.v === 'n2b' ? lastRows[0].net : lastRows[0].gross);
+    dir = b.dataset.v;
+    $('mDir').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    $('mAmtLbl').textContent = dir === 'b2n' ? 'Aylık brüt maaş (₺)' : 'Aylık net maaş (₺)';
+    calcMaas();
+  });
+  $('mMin').onclick = () => { $('mAmt').value = dir === 'b2n' ? '33.030,00' : '28.075,50'; calcMaas(); };
+  ['mAmt'].forEach(id => $(id).addEventListener('input', calcMaas));
+  ['mDisc', 'mExempt'].forEach(id => $(id).addEventListener('change', calcMaas));
+
+  function calcMaas() {
+    const amt = parseNum($('mAmt').value);
+    const opt = { disc: +$('mDisc').value, exempt: $('mExempt').checked };
+    const warn = [];
+    if (isNaN(amt) || amt <= 0) { $('mOut').innerHTML = ''; $('mTbl').innerHTML = ''; $('mWarn').textContent = amt <= 0 || $('mAmt').value.trim() === '' ? '' : 'Geçerli bir tutar yaz.'; lastRows = []; return; }
+    const rows = lastRows = year(amt, dir, opt);
+    const minRef = dir === 'b2n' ? amt < P.minGross : amt < P.minBase;
+    if (minRef) warn.push('Tutar 2026 asgari ücretin altında. Tam zamanlı çalışmada asgari ücretin altında ödeme yapılamaz.');
+    if (rows.some(r => r.gross > P.sgkCeil)) warn.push('Brüt maaş SGK tavanını (297.270 ₺) aşıyor: SGK primi tavan üzerinden hesaplandı.');
+    $('mWarn').innerHTML = warn.map(esc).join('<br>');
+    const sum = k => r2(rows.reduce((a, r) => a + r[k], 0));
+    const tNet = sum('net'), tGross = sum('gross'), tEmp = sum('employer');
+    const f = rows[0];
+    $('mOut').innerHTML =
+      res(dir === 'b2n' ? 'Ocak net maaş' : 'Ocak brüt maaş', dir === 'b2n' ? tl(f.net) : tl(f.gross), dir === 'b2n' ? fmt(f.net) : fmt(f.gross), true) +
+      res(dir === 'b2n' ? 'Yıllık ortalama net' : 'Yıllık ortalama brüt', tl(r2((dir === 'b2n' ? tNet : tGross) / 12)), fmt(r2((dir === 'b2n' ? tNet : tGross) / 12))) +
+      res('Ocak işveren maliyeti', tl(f.employer), fmt(f.employer)) +
+      res('Yıllık toplam kesinti', tl(r2(tGross - tNet)), fmt(r2(tGross - tNet)));
+    const cols = [['Ay'], ['Brüt', 'gross'], ['SGK %14', 'sgk'], ['İşsizlik %1', 'unemp'], ['GV matrahı', 'matrah'], ['Kümülatif matrah', 'cum'], ['Gelir vergisi', 'gv'], ['Damga', 'damga'], ['Net', 'net'], ['İşveren maliyeti', 'employer']];
+    let h = '<thead><tr>' + cols.map((c, i) => `<th${i ? ' class="num"' : ''}>${c[0]}</th>`).join('') + '</tr></thead><tbody>';
+    rows.forEach((r, i) => {
+      h += `<tr><td>${AYLAR[i]}</td>` + cols.slice(1).map(([, k]) => `<td class="num"${k === 'net' ? ' style="color:var(--accent)"' : ''}>${fmt(r[k])}</td>`).join('') + '</tr>';
+    });
+    h += '<tr class="tot"><td>Toplam</td>' + cols.slice(1).map(([, k]) => `<td class="num">${k === 'cum' ? '' : fmt(sum(k))}</td>`).join('') + '</tr></tbody>';
+    $('mTbl').innerHTML = h;
+  }
+  $('mCsv').onclick = () => {
+    if (!lastRows.length) return;
+    const hd = ['Ay', 'Brüt', 'SGK', 'İşsizlik', 'GV matrahı', 'Kümülatif matrah', 'Gelir vergisi (istisna öncesi)', 'GV istisnası', 'Gelir vergisi', 'Damga', 'Net', 'İşveren maliyeti'];
+    const keys = ['gross', 'sgk', 'unemp', 'matrah', 'cum', 'gvRaw', 'gvEx', 'gv', 'damga', 'net', 'employer'];
+    const lines = [hd.join(';')].concat(lastRows.map((r, i) => [AYLAR[i]].concat(keys.map(k => fmt(r[k]))).join(';')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'maas-2026.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  // ---- Kıdem & İhbar ----
+  const REASONS = {
+    'isveren': { k: 1, i: 1 }, 'isveren-saglik': { k: 1, i: 0 }, 'isveren-hakli': { k: 0, i: 0 },
+    'isci-hakli': { k: 1, i: 0 }, 'istifa': { k: 0, i: 0 }, 'emeklilik': { k: 1, i: 0 },
+    'askerlik': { k: 1, i: 0 }, 'evlilik': { k: 1, i: 0 }, 'olum': { k: 1, i: 0 },
+  };
+  const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  function span(a, b) { // tam yıl/ay/gün
+    let y = b.getUTCFullYear() - a.getUTCFullYear(), m = b.getUTCMonth() - a.getUTCMonth(), d = b.getUTCDate() - a.getUTCDate();
+    if (d < 0) { m--; d += new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0)).getUTCDate(); }
+    if (m < 0) { y--; m += 12; }
+    return { y, m, d, days: Math.round((b - a) / 864e5) };
+  }
+  function ceilFor(date) {
+    let c = null; for (const [s, v] of CEILS) if (date >= s) c = [s, v];
+    return c;
+  }
+  const iso = d => d.toISOString().slice(0, 10);
+  $('kEnd').value = iso(new Date());
+  ['kStart', 'kEnd', 'kGross', 'kExtra', 'kCum'].forEach(id => $(id).addEventListener('input', calcKidem));
+  $('kReason').addEventListener('change', calcKidem);
+
+  function calcKidem() {
+    const out = $('kOut'), tbl = $('kTbl'), warn = [];
+    const s = $('kStart').value, e = $('kEnd').value;
+    const gross = parseNum($('kGross').value), extra = parseNum($('kExtra').value || '0');
+    if (!s || !e || isNaN(gross) || gross <= 0 || isNaN(extra)) { out.innerHTML = ''; tbl.innerHTML = ''; $('kElig').innerHTML = ''; $('kWarn').textContent = 'Tarihleri ve maaşı gir.'; return; }
+    const a = pd(s), b = pd(e);
+    if (b <= a) { out.innerHTML = ''; tbl.innerHTML = ''; $('kElig').innerHTML = ''; $('kWarn').textContent = 'Çıkış tarihi giriş tarihinden sonra olmalı.'; return; }
+    const sp = span(a, b), rs = REASONS[$('kReason').value];
+    const wage = r2(gross + extra), daily = r2(wage / 30);
+    // Kıdem
+    const c = ceilFor(e);
+    let ceil = c ? c[1] : null;
+    if (!c) { ceil = CEILS[0][1]; warn.push('Çıkış tarihi tavan tablosundan eski; 2024 ilk yarı tavanı kullanıldı.'); }
+    else if (e >= '2027-01-01') warn.push('2027 kıdem tavanı henüz açıklanmadı; son bilinen tavan (73.729,87 ₺) kullanıldı.');
+    const kBase = Math.min(wage, ceil);
+    const years = sp.y + sp.m / 12 + sp.d / 365;
+    const kOk = rs.k && sp.y >= 1;
+    const kGross = kOk ? r2(kBase * years) : 0;
+    const kStamp = r2(kGross * P.stamp), kNet = r2(kGross - kStamp);
+    if (rs.k && sp.y < 1) warn.push('Kıdem tazminatı için en az 1 yıl çalışmış olmak gerekir.');
+    if (wage > ceil && kOk) warn.push(`Giydirilmiş ücret kıdem tavanını aşıyor; kıdem ${tl(ceil)} üzerinden hesaplandı.`);
+    // İhbar
+    const totalMonths = sp.y * 12 + sp.m + sp.d / 31;
+    const weeks = totalMonths < 6 ? 2 : totalMonths < 18 ? 4 : totalMonths < 36 ? 6 : 8;
+    const iGross = rs.i ? r2(daily * weeks * 7) : 0;
+    const mi = b.getUTCMonth();
+    let cum = parseNum($('kCum').value);
+    const cumGuess = isNaN(cum);
+    if (cumGuess) { const base = Math.min(gross, P.sgkCeil); cum = r2((gross - base * (P.sgkW + P.unempW)) * (mi + 1)); }
+    const iGv = r2(tax(cum + iGross) - tax(cum)), iStamp = r2(iGross * P.stamp), iNet = r2(iGross - iGv - iStamp);
+    const rate = iGross ? Math.round(iGv / iGross * 1000) / 10 : 0;
+
+    $('kElig').innerHTML = `<span class="${kOk ? 'yes' : 'no'}">Kıdem tazminatı</span><span class="${rs.i ? 'yes' : 'no'}">İhbar tazminatı</span>`;
+    $('kWarn').innerHTML = warn.map(esc).join('<br>');
+    out.innerHTML =
+      res('Çalışma süresi', `${sp.y} yıl ${sp.m} ay ${sp.d} gün`, null) +
+      res('Kıdem (net)', kOk ? tl(kNet) : '—', kOk ? fmt(kNet) : null, kOk) +
+      res(`İhbar (net, ${weeks} hafta)`, rs.i ? tl(iNet) : '—', rs.i ? fmt(iNet) : null, !!rs.i) +
+      res('Toplam net', tl(r2(kNet + iNet)), fmt(r2(kNet + iNet)), true);
+    const row = (k, v, cls) => `<tr><td>${k}</td><td class="num${cls ? ' ' + cls : ''}">${v}</td></tr>`;
+    let h = '<tbody>' +
+      row('Giydirilmiş aylık brüt ücret', tl(wage)) + row('Günlük brüt ücret (÷30)', tl(daily)) +
+      row(`Kıdem tavanı (${c ? c[0].split('-').reverse().join('.') : '2024'} sonrası)`, tl(ceil)) +
+      '<tr><td colspan="2"><b>Kıdem tazminatı</b></td></tr>';
+    if (kOk) h += row('Esas aylık ücret', tl(kBase)) + row('Süre katsayısı (yıl + ay/12 + gün/365)', years.toLocaleString('tr-TR', { maximumFractionDigits: 4 })) +
+      row('Brüt kıdem', tl(kGross)) + row('Damga vergisi (binde 7,59)', '−' + tl(kStamp), 'neg') + row('<b>Net kıdem</b>', '<b>' + tl(kNet) + '</b>');
+    else h += row('Bu çıkış nedeni / süre ile hak kazanılmıyor', '—');
+    h += '<tr><td colspan="2"><b>İhbar tazminatı</b></td></tr>';
+    if (rs.i) h += row('Bildirim süresi', `${weeks} hafta (${weeks * 7} gün)`) + row('Brüt ihbar', tl(iGross)) +
+      row(`Kümülatif GV matrahı${cumGuess ? ' (tahmini)' : ''}`, tl(cum)) +
+      row(`Gelir vergisi (efektif %${rate.toLocaleString('tr-TR')})`, '−' + tl(iGv), 'neg') + row('Damga vergisi', '−' + tl(iStamp), 'neg') +
+      row('<b>Net ihbar</b>', '<b>' + tl(iNet) + '</b>');
+    else h += row('Bu çıkış nedeni ile ödenmez', '—');
+    tbl.innerHTML = h + '</tbody>';
+  }
+
+  // Tavan tablosu
+  $('pCeil').innerHTML = '<thead><tr><th>Dönem</th><th class="num">Tavan</th></tr></thead><tbody>' + CEILS.map(([s, v], i) => {
+    const end = CEILS[i + 1] ? iso(new Date(pd(CEILS[i + 1][0]) - 864e5)).split('-').reverse().join('.') : '…';
+    return `<tr><td>${s.split('-').reverse().join('.')} – ${end}</td><td class="num">${tl(v)}</td></tr>`;
+  }).join('') + '</tbody>';
+
+  // Kopyalama
+  document.addEventListener('click', e => { const r = e.target.closest('.res[data-copy]'); if (r) Site.copy(r.dataset.copy); });
+
+  // ---- Sekmeler ----
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    document.querySelectorAll('section[data-sec]').forEach(s => s.hidden = s.dataset.sec !== t.dataset.sec);
+    history.replaceState(null, '', '#' + t.dataset.sec);
+  });
+  const h = location.hash.slice(1);
+  if (h) { const t = document.querySelector(`#tabs .tab[data-sec="${h}"]`); if (t) t.click(); }
+
+  calcMaas(); calcKidem();
+  window.__maas = { month, year, grossFor, tax, P, span };
+})();
+</script>
+</body>
+</html>

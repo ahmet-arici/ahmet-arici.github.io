@@ -13,7 +13,8 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 |---|---|
 | [Tetris](https://ahmetarici.tr/tetris.html) | Klasik Tetris, retro arcade tarzında |
 | [Void Sweeper](https://ahmetarici.tr/minesweeper.html) | Mayın tarlası, üç zorluk seviyesi |
-| [Kelime](https://ahmetarici.tr/wordle.html) | Türkçe Wordle: 5 harfli kelimeyi 6 denemede bul |
+| [Bağlantılar](https://ahmetarici.tr/baglantilar.html) | Günlük bulmaca: 16 kelimeyi ortak noktalarına göre 4 gruba ayır; seri, arşiv, emoji paylaşım |
+| [Kelime](https://ahmetarici.tr/wordle.html) | Türkçe Wordle: 5 harfli kelimeyi 6 denemede bul; **günlük kelime**, seri ve istatistik ya da serbest mod |
 | [Sudoku](https://ahmetarici.tr/sudoku.html) | Sudoku üretici ve çözücü, dört zorluk seviyesi |
 | [2048](https://ahmetarici.tr/2048.html) | Kaydır ve birleştir, 2048'e ulaş |
 | [Adam Asmaca](https://ahmetarici.tr/adam-asmaca.html) | Türkçe kelimelerle adam asmaca |
@@ -40,29 +41,34 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [Şifre Üretici](https://ahmetarici.tr/sifre-uretici.html) | Güçlü şifre ve parola cümlesi üretici, entropi ve kırılma süresi |
 | [Metin Araçları](https://ahmetarici.tr/metin-araclari.html) | Base64, URL, JSON, harf dönüştürme, satır işlemleri, hash, JWT |
 | [Birim Çevirici](https://ahmetarici.tr/birim-cevirici.html) | MB/MiB, bant genişliği (Mbps ↔ MB/s), indirme süresi |
+| [Atbash Çevirici](https://ahmetarici.tr/atbash.html) | Türk alfabesiyle (29 harf) ters alfabe şifreleme/çözme, harf tablosu, paylaşılabilir link |
 
 ### Ofis ve Belge
 
 | Proje | Açıklama |
 |---|---|
 | [PDF Araçları](https://ahmetarici.tr/pdf-araclari.html) | Birleştir, ayır, **PDF → Word / Excel (Türkçe OCR)**, sayfa sil/döndür/sırala, görselden PDF, PDF'den görsel, sayfa numarası, filigran, küçült |
+| [Ses ↔ Yazı](https://ahmetarici.tr/ses-yazi.html) | Sesi / videoyu yapay zekâ (Whisper) ile tarayıcıda yazıya dök, TXT/SRT indir; canlı dikte; metni sesli okut |
+| [Görsel Araçları](https://ahmetarici.tr/gorsel-araclari.html) | HEIC → JPG, toplu küçült / sıkıştır / JPG-PNG-WEBP dönüştür (hedef KB), EXIF ve GPS konumunu kayıpsız sil |
+| [Maaş Hesaplama](https://ahmetarici.tr/maas-hesaplama.html) | 2026 brüt ↔ net maaş, 12 aylık bordro, işveren maliyeti; kıdem ve ihbar tazminatı |
 | [KDV ve Yüzde Hesaplayıcı](https://ahmetarici.tr/kdv-hesaplayici.html) | KDV dahil ↔ hariç, çok satırlı fatura, yüzde hesapları, zincir iskonto |
 | [Tarih Hesaplayıcı](https://ahmetarici.tr/tarih-hesaplayici.html) | Gün ve iş günü farkı, tarihe gün ekleme, resmi tatiller (.ics) |
 | [QR Kod Üretici](https://ahmetarici.tr/qr-kod.html) | Link, Wi-Fi, kartvizit, e-posta, SMS için QR; PNG/SVG, Wi-Fi kartı |
 | [Pomodoro](https://ahmetarici.tr/pomodoro.html) | Odaklanma zamanlayıcısı, görev listesi ve istatistik |
-| [Renk Paleti](https://ahmetarici.tr/renk-paleti.html) | 5 farklı modda palet oluştur, hex kodlarını kopyala |
 
 ### Kişisel ve Eğlence
 
 | Proje | Açıklama |
 |---|---|
+| [Renk Paleti](https://ahmetarici.tr/renk-paleti.html) | 5 farklı modda palet oluştur, hex kodlarını kopyala |
 | [Beck Testleri](https://ahmetarici.tr/beck-testleri.html) | Beck Depresyon ve Anksiyete Envanterleri |
 | [IQ Test](https://ahmetarici.tr/iq-test.html) | Görsel mantık sorularından oluşan test |
 | [Bioritm](https://ahmetarici.tr/bioritm.html) | Fiziksel, duygusal ve zihinsel döngü grafiği |
 | [Doğum Haritası](https://ahmetarici.tr/dogum-haritasi.html) | Gezegen konumları, evler ve kişisel analiz |
-| [Atbash Çevirici](https://ahmetarici.tr/atbash.html) | Türk alfabesiyle (29 harf) ters alfabe şifreleme/çözme, harf tablosu, paylaşılabilir link |
 
 > **Not:** Beck testleri ve IQ testi yalnızca bilgi amaçlıdır; tıbbi veya psikolojik teşhis yerine geçmez.
+>
+> Maaş Hesaplama 2026 parametrelerini (asgari ücret, SGK tavanı, vergi dilimleri, kıdem tavanı) kullanır; bilgi amaçlıdır, hukuki veya mali danışmanlık değildir.
 >
 > Tarih Hesaplayıcı'daki dini bayram tarihleri 2020–2026 için Diyanet takviminden alınmıştır; diğer yıllar hesaplanmış **tahmini** tarihlerdir.
 
@@ -88,6 +94,8 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | `assets/vendor/pdf-lib.min.js` | pdf-lib v1.17.1 (MIT): PDF düzenleme |
 | `assets/vendor/pdfjs/` | PDF.js v6.5.438 legacy build (Apache-2.0): PDF görüntüleme; `wasm/` görüntü çözücüleri (BSD/MIT) |
 | `assets/vendor/tesseract/` | Tesseract.js v7.0.0 + core v7.0.0 (Apache-2.0) ve Türkçe dil verisi `tur` 4.0.0_best_int (Apache-2.0, @tesseract.js-data/tur): OCR; sadece taranmış sayfa okunurken yüklenir |
+| `assets/vendor/heic-to.js` | heic-to v1.6.7 (LGPL-3.0, libheif tabanlı): HEIC çözücü; sadece HEIC dosyası açılınca yüklenir |
+| `assets/ses-worker.js` | Whisper'ı tarayıcıda çalıştıran işçi. Transformers.js v4.3.2 (Apache-2.0) ve ONNX Runtime jsDelivr'den, model dosyaları (onnx-community/whisper-*) Hugging Face'ten ilk kullanımda indirilir ve önbellekte tutulur |
 | `sitemap.xml`, `robots.txt` | Arama motorları için sayfa listesi |
 
 ## Yeni proje ekleme
