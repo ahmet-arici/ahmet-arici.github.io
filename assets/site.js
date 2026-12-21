@@ -22,12 +22,12 @@
     var st = d.createElement('style');
     st.textContent =
       ".ahm-home{position:fixed;top:12px;left:12px;z-index:2147483000;font:700 11px/1 'Space Mono','Courier New',monospace;" +
-      "letter-spacing:.04em;color:#f0ece4;background:rgba(14,14,14,.82);border:1px solid #2a2a2a;border-radius:6px;" +
-      "padding:7px 11px;text-decoration:none;opacity:.7;transition:opacity .15s,border-color .15s,color .15s;" +
-      "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}" +
-      ".ahm-home:hover,.ahm-home:focus-visible{opacity:1;border-color:#c8f35a;color:#c8f35a}" +
+      "letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:#000;border:2px solid #fff;border-radius:0;" +
+      "padding:7px 11px;text-decoration:none}" +
+      ".ahm-home:hover,.ahm-home:focus-visible{background:#fff;color:#000;border-color:#fff}" +
       "@media print{.ahm-home{display:none}}" +
-      ":where([data-theme=light]) .ahm-home{background:rgba(255,253,248,.9);color:#1b1b1b;border-color:#d8d3c6}";
+      ":where([data-theme=light]) .ahm-home{background:#fff;color:#000;border-color:#000}" +
+      ":where([data-theme=light]) .ahm-home:hover{background:#000;color:#fff}";
     d.head.appendChild(st);
     var a = d.createElement('a');
     a.href = ROOT; a.className = 'ahm-home';
