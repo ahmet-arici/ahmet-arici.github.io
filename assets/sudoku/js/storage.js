@@ -27,6 +27,17 @@ export function load() {
   }
 }
 
+// Önceki sudoku sayfasının bu tarayıcıda bıraktığı kayıtlar.
+const LEGACY_KEYS = ['savedGame', ...['easy', 'medium', 'hard', 'expert'].map((d) => `bestScore_${d}`)];
+
+export function clearLegacy() {
+  try {
+    LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
+  } catch (error) {
+    console.warn('Eski kayıtlar silinemedi.', error);
+  }
+}
+
 export function save(data) {
   try {
     localStorage.setItem(KEY, JSON.stringify(data));

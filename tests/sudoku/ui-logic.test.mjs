@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generate, hintPath, createRng } from '../../assets/sudoku/js/engine.js';
 import { describe } from '../../assets/sudoku/js/hints.js';
-import { load, save, streakOf, DEFAULTS } from '../../assets/sudoku/js/storage.js';
+import { load, save, streakOf, clearLegacy, DEFAULTS } from '../../assets/sudoku/js/storage.js';
 
 test('her teknik eksiksiz bir Türkçe açıklama üretir', () => {
   const seen = new Set();
@@ -40,4 +40,11 @@ test('bozuk kayıt oyunu çökertmez', () => {
   assert.equal(load().game, null);
   data.set('cini-sudoku', '{bozuk');
   assert.deepEqual(load(), DEFAULTS);
+});
+
+test('eski sudokunun kayıtları silinir, diğerleri kalır', () => {
+  const data = new Map([['savedGame', '{}'], ['bestScore_easy', '90'], ['best2048', '512'], ['cini-sudoku', '{}']]);
+  globalThis.localStorage = { removeItem: (k) => data.delete(k) };
+  clearLegacy();
+  assert.deepEqual([...data.keys()], ['best2048', 'cini-sudoku']);
 });

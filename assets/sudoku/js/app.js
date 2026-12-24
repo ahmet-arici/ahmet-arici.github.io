@@ -1,7 +1,7 @@
 import { LEVELS, PEERS, UNITS, rowOf, colOf, candidatesOf, hintPath, dateKey } from './engine.js';
 import { tileSvg } from './motif.js';
 import { describe, cellName } from './hints.js';
-import { load, save, streakOf } from './storage.js';
+import { load, save, streakOf, clearLegacy } from './storage.js';
 import { printGames } from './print.js';
 
 const $ = (id) => document.getElementById(id);
@@ -357,6 +357,7 @@ function bind() {
   }, 1000);
 }
 
+clearLegacy();
 buildBoard();
 bind();
 const staleDaily = game()?.date && game().date !== dateKey(new Date());
