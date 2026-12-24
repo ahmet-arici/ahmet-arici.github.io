@@ -9,7 +9,7 @@
    - CSS/JS/görsel:   önbellekten hemen ver, arkada güncelle (stale-while-revalidate)
    - Google Fonts ve CDN kütüphaneleri: ilk kullanımda önbelleğe alınır
    ========================================================================== */
-const VERSION = 'v16-2026-12-21';
+const VERSION = 'v17-2026-12-24';
 const PRECACHE = 'precache-' + VERSION;
 const RUNTIME = 'runtime-' + VERSION;
 const EXTERNAL = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com'];
@@ -22,6 +22,14 @@ const FILES = [
   'assets/style.css',
   'assets/site.js',
   'assets/vendor/qrcode.js',
+  'assets/sudoku/style.css',
+  'assets/sudoku/js/app.js',
+  'assets/sudoku/js/engine.js',
+  'assets/sudoku/js/hints.js',
+  'assets/sudoku/js/motif.js',
+  'assets/sudoku/js/print.js',
+  'assets/sudoku/js/storage.js',
+  'assets/sudoku/js/worker.js',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-512.png',

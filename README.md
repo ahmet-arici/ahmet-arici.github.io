@@ -15,7 +15,7 @@ Site bir PWA'dır: telefona/bilgisayara uygulama olarak kurulabilir ve bir kez a
 | [Void Sweeper](https://ahmetarici.tr/minesweeper.html) | Mayın tarlası, üç zorluk seviyesi |
 | [Bağlantılar](https://ahmetarici.tr/baglantilar.html) | Günlük bulmaca: 16 kelimeyi ortak noktalarına göre 4 gruba ayır; seri, arşiv, emoji paylaşım |
 | [Kelime](https://ahmetarici.tr/wordle.html) | Türkçe Wordle: 5 harfli kelimeyi 6 denemede bul; **günlük kelime**, seri ve istatistik ya da serbest mod |
-| [Sudoku](https://ahmetarici.tr/sudoku.html) | Sudoku üretici ve çözücü, dört zorluk seviyesi |
+| [Sudoku](https://ahmetarici.tr/sudoku.html) | Çözdükçe çini panosu açılan sudoku, dört zorluk ve günün bulmacası |
 | [2048](https://ahmetarici.tr/2048.html) | Kaydır ve birleştir, 2048'e ulaş |
 | [Adam Asmaca](https://ahmetarici.tr/adam-asmaca.html) | Türkçe kelimelerle adam asmaca |
 | [Yılan](https://ahmetarici.tr/yilan.html) | Klasik yılan oyunu; klavye, kaydırma ve ekran tuşları |
